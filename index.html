@@ -458,21 +458,6 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .ptw .segw{margin:0 -16px}.ptw .seg{margin:0;background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .pg{gap:20px}
 @media(min-width:821px){.pg aside{position:sticky;top:120px}}
-.ib{border-radius:26px;background:color-mix(in srgb,var(--card) 86%,transparent);box-shadow:0 12px 34px rgba(0,0,0,.25);animation:vin .5s var(--ease) backwards}
-.ibhd{display:flex;gap:14px;align-items:center;padding:16px 16px 14px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--c) 28%,transparent),transparent 70%)}
-.ibhd h3{padding:0!important;margin:0 0 4px!important;font-size:21px!important}.ibhd .ibmeta{padding:0}
-.ibav{flex:none;width:64px;height:64px;border-radius:20px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:zoom-in}
-.ibav.hi{display:grid;place-items:center;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 35%,#000));color:#fff;font-size:26px;font-weight:700;cursor:default}
-.ibs{border-top:0;padding:4px 12px 12px}
-.ibs h4{text-align:left;margin:8px 6px 8px;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}.ibs h4::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
-.ibg{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ibg>.ibf+.ibf{border-top:0!important}
-.ibf{padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.ibf.w{grid-column:1/-1}
-.ibk{font-size:11px;margin-bottom:3px}
-.ibtabs{margin:0 0 8px;padding:0;border:0;justify-content:flex-start;gap:6px}
-.ibtabs button{border:0;margin:0;border-radius:999px;padding:7px 14px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.ibtabs button.on{background:var(--acc);color:var(--on)}
-@media(min-width:560px){.ib-o .ibg{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
 .rh{margin:20px 6px 10px}
 .rc{background:color-mix(in srgb,var(--card) 84%,transparent);border:.5px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:22px;padding:10px 14px 10px 10px;box-shadow:0 8px 22px rgba(0,0,0,.2)}
 .rc .th{width:48px;height:48px;border-radius:50%}
@@ -538,7 +523,7 @@ function applyTypes(){
   for(const t of CT){TC[t.n]=/^#[0-9a-f]{6}$/i.test(t.c)?t.c:'#8e8e93';PRE[t.n]=(t.f||[]).filter(Boolean);PL[t.n]=t.n}
 }
 applyTypes();
-const HSEC={wid:'Zahlen',neu:'Neu im Wiki',werke:'Werke',recent:'Zuletzt bearbeitet',wanted:'Gewünschte Seiten',rand:'Zufällige Seite'};
+const HSEC={neu:'Neu im Wiki',werke:'Werke',recent:'Zuletzt bearbeitet',wanted:'Gewünschte Seiten',rand:'Zufällige Seite'};
 function homeCfg(){let h=LS.get('kioku-home',null);if(!Array.isArray(h))h=[['wid',1],['neu',1],['werke',1],['recent',1],['wanted',1],['rand',0]];h=h.filter(x=>HSEC[x[0]]);for(const k in HSEC)if(!h.some(x=>x[0]===k))h.push([k,0]);return h}
 let MODE=LS.get('kioku-mode','dark');
 const mq=matchMedia('(prefers-color-scheme: light)');
@@ -773,8 +758,7 @@ function ibHTML(p){
     if(relF.length)G.push({title:RI.title||'Beziehungen',fields:relF})}
   const sec=g=>g.tabs?`<div class="ibs">${g.title?`<h4>${esc(g.title)}</h4>`:''}<div class="ibtabs" role="tablist">${g.tabs.map((s,i)=>`<button role="tab" aria-selected="${!i}" class="${i?'':'on'}" data-act="ibtab" data-i="${i}">${esc(s.name||'Tab '+(i+1))}</button>`).join('')}</div>${g.tabs.map((s,i)=>`<div class="ibp ibg"${i?' hidden':''}>${s.fields.map(ibF).join('')}</div>`).join('')}</div>`
     :`<div class="ibs${g.title?'':' nt'}">${g.title?`<h4>${esc(g.title)}</h4>`:''}<div class="ibg">${g.fields.map(ibF).join('')}</div></div>`;
-  const u=img(p.cover);
-  return `<div class="ib" style="--c:${tc(p.type)}"><div class="ibhd">${u?`<img class="ibav" src="${u}" alt="" style="${posCss(p.coverPos)}">`:`<span class="ibav hi">${esc(p.title.slice(0,1).toUpperCase())}</span>`}<div style="min-width:0"><h3>${esc(p.title)}</h3><div class="ibmeta">${bdg(p.type)}${p.parent?`<span>aus ${inl(esc(`[[${p.parent}]]`))}</span>`:''}</div></div></div>${G.map(sec).join('')}</div>`;
+  return `<div class="ib"><h3>${esc(p.title)}</h3><div class="ibmeta">${bdg(p.type)}${p.parent?`<span>aus ${inl(esc(`[[${p.parent}]]`))}</span>`:''}</div>${G.map(sec).join('')}</div>`;
 }
 function vPage(v){
   const p=S.pages.get(v.id);
