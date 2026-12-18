@@ -34,8 +34,8 @@ pre,.scroll{overflow-x:auto}
 .amb{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .amb i{position:absolute;border-radius:50%;filter:blur(80px);opacity:var(--ambo);will-change:transform}
 .amb i:nth-child(1){width:60vmax;height:60vmax;background:var(--acc);transition:background 1s;top:-28vmax;right:-22vmax;animation:f1 26s ease-in-out infinite alternate}
-.amb i:nth-child(2){width:52vmax;height:52vmax;background:#5e5ce6;bottom:-24vmax;left:-24vmax;animation:f2 32s ease-in-out infinite alternate}
-.amb i:nth-child(3){width:34vmax;height:34vmax;background:#64d2ff;top:42%;left:48%;opacity:.14;animation:f3 38s ease-in-out infinite alternate}
+.amb i:nth-child(2){width:52vmax;height:52vmax;background:color-mix(in srgb,var(--acc) 70%,#000);transition:background 1s;bottom:-24vmax;left:-24vmax;animation:f2 32s ease-in-out infinite alternate}
+.amb i:nth-child(3){width:34vmax;height:34vmax;background:var(--acc);transition:background 1s;top:42%;left:48%;opacity:.14;animation:f3 38s ease-in-out infinite alternate}
 @keyframes f1{to{transform:translate(-18vw,24vh) scale(1.15)}}
 @keyframes f2{to{transform:translate(24vw,-20vh) scale(1.1)}}
 @keyframes f3{to{transform:translate(-32vw,-26vh) scale(.85)}}
