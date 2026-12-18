@@ -308,12 +308,16 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:#fff;border-
 .edw{display:grid;gap:12px}
 .edw.pv-w #pv{display:none}.edw.pv-p #f-body{display:none}
 @media(min-width:900px){.edw.pv-b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.edw.pv-b #pv{max-height:70vh;overflow:auto}}
-.pop{position:fixed;z-index:80;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:270px;max-height:min(300px,46vh);overflow:auto;padding:6px;border-radius:18px;background:rgba(44,44,46,.9);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.6);animation:pop2 .3s var(--spring)}
+.pop{position:fixed;z-index:80;overflow:hidden;padding:6px;border-radius:18px;background:rgba(44,44,46,.9);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.6);animation:pop2 .3s var(--spring)}
 .pop button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:12px;padding:8px 10px;text-align:start;min-height:44px;font-size:15px}
 .pop button.on,.pop button:hover{background:rgba(255,255,255,.1)}
 .pop button:active{transform:none}
 .pop .pi{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:13px;font-weight:700;color:var(--acc)}
 .pop small{display:block;font-size:12px;color:var(--mut)}
+.pop.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:8px}
+.pop.grid button{flex-direction:column;justify-content:center;gap:5px;padding:8px 2px;min-height:64px;font-size:11.5px;font-weight:600;text-align:center;line-height:1.15}
+.pop.grid .pi{width:32px;height:32px;font-size:14px}
+@media(min-width:560px){.pop.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -767,16 +771,20 @@ function caretXY(ta){const m=document.createElement('div'),cs=getComputedStyle(t
   m.textContent=ta.value.slice(0,ta.selectionStart);const s=document.createElement('span');s.textContent='\u200b';m.append(s);document.body.append(m);
   const r={x:s.offsetLeft,y:s.offsetTop,h:parseFloat(cs.lineHeight)||24};m.remove();return r}
 function closePop(){S.pop=null;const p=$('#pop');if(p)p.hidden=true}
+const SHORT={'Überschrift':'Titel','Unterüberschrift':'Untertitel','Nummerierte Liste':'1. Liste','Charakter-Zitat':'Zitat mit Bild','Seiten-Karte':'Seiten-Karte','Ausklappbarer Abschnitt':'Ausklappbar','Bild links neben Text':'Bild links','Bild rechts neben Text':'Bild rechts','Bilder nebeneinander':'Bilder-Reihe','Bild-Slider':'Slider'};
 function showPop(items){
   const ta=$('#f-body'),p=$('#pop');if(!ta||!items.length)return closePop();
+  const grid=S.pop.mode==='cmd';if(!grid)items=items.slice(0,6);
   S.pop.items=items;S.pop.sel=Math.min(S.pop.sel||0,items.length-1);
-  p.innerHTML=items.map((it,i)=>`<button type="button" role="option" class="${i===S.pop.sel?'on':''}" data-pi="${i}"><span class="pi">${esc(it.ic)}</span><span>${esc(it.l)}${it.s?`<small>${esc(it.s)}</small>`:''}</span></button>`).join('');
+  p.className='pop'+(grid?' grid':'');
+  p.innerHTML=items.map((it,i)=>grid?`<button type="button" role="option" class="${i===S.pop.sel?'on':''}" data-pi="${i}"><span class="pi">${esc(it.ic)}</span>${esc(SHORT[it.l]||it.l)}</button>`:`<button type="button" role="option" class="${i===S.pop.sel?'on':''}" data-pi="${i}"><span class="pi">${esc(it.ic)}</span><span>${esc(it.l)}${it.s?`<small>${esc(it.s)}</small>`:''}</span></button>`).join('');
   p.hidden=false;
-  const c=caretXY(ta),r=ta.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height+vv.offsetTop:innerHeight,ph=p.offsetHeight,pw=p.offsetWidth;
-  let top=r.top+c.y-ta.scrollTop+c.h+6;if(top+ph>vh-8)top=Math.max(8,r.top+c.y-ta.scrollTop-ph-6);
-  p.style.top=top+'px';p.style.left=Math.max(8,Math.min(innerWidth-pw-8,r.left+c.x-20))+'px';
-  p.querySelector('.on')?.scrollIntoView({block:'nearest'});
+  const vv=window.visualViewport,vt=vv?vv.offsetTop:0,vh=vv?vv.height:innerHeight,w=Math.min(innerWidth-16,520);
+  p.style.width=w+'px';p.style.left=Math.round((innerWidth-w)/2)+'px';
+  p.style.top=Math.max(vt+8,vt+vh-p.offsetHeight-10)+'px';
 }
+window.visualViewport?.addEventListener('resize',()=>{if(S.pop?.items)showPop(S.pop.items)});
+window.visualViewport?.addEventListener('scroll',()=>{if(S.pop?.items)showPop(S.pop.items)});
 function bodyInput(){
   const ta=$('#f-body');if(!ta)return;const pos=ta.selectionStart,before=ta.value.slice(Math.max(0,pos-80),pos);let m;
   if(m=before.match(/\[\[(Zitat:|Karte:)?([^\[\]|\n]{0,40})$/i)){if(!m[1]&&/^(bild|reihe|slider)/i.test(m[2]))return closePop();
