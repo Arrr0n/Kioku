@@ -308,7 +308,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:#fff;border-
 .edw{display:grid;gap:12px}
 .edw.pv-w #pv{display:none}.edw.pv-p #f-body{display:none}
 @media(min-width:900px){.edw.pv-b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.edw.pv-b #pv{max-height:70vh;overflow:auto}}
-.pop{position:fixed;z-index:80;width:270px;max-height:min(300px,46vh);overflow:auto;padding:6px;border-radius:18px;background:rgba(44,44,46,.9);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.6);animation:pop2 .3s var(--spring)}
+.pop{position:fixed;z-index:80;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:270px;max-height:min(300px,46vh);overflow:auto;padding:6px;border-radius:18px;background:rgba(44,44,46,.9);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.6);animation:pop2 .3s var(--spring)}
 .pop button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:12px;padding:8px 10px;text-align:start;min-height:44px;font-size:15px}
 .pop button.on,.pop button:hover{background:rgba(255,255,255,.1)}
 .pop button:active{transform:none}
@@ -804,7 +804,12 @@ document.addEventListener('input',e=>{if(e.target.id==='f-body'){bodyInput();liv
 document.addEventListener('keydown',e=>{if(e.target.id!=='f-body'||!S.pop)return;const n=S.pop.items.length;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();S.pop.sel=(S.pop.sel+(e.key==='ArrowDown'?1:n-1))%n;showPop(S.pop.items)}
   else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();pickPop(S.pop.sel)}else if(e.key==='Escape'){closePop()}});
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('#pop button');if(b){e.preventDefault();pickPop(+b.dataset.pi);return}if(S.pop&&!e.target.closest('#pop')&&e.target.id!=='f-body')closePop()});
+let popTap=null;
+document.addEventListener('pointermove',e=>{if(popTap&&Math.hypot(e.clientX-popTap.x,e.clientY-popTap.y)>8)popTap.moved=true},{passive:true});
+document.addEventListener('pointerup',e=>{if(!popTap)return;const t=popTap;popTap=null;const b=e.target.closest('#pop button');if(!t.moved&&b&&+b.dataset.pi===t.i)pickPop(t.i)});
+document.addEventListener('pointercancel',()=>{popTap=null});
+document.addEventListener('scroll',e=>{if(popTap&&e.target.id==='pop')popTap.moved=true},true);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#pop button');if(b){e.preventDefault();popTap={i:+b.dataset.pi,x:e.clientX,y:e.clientY,moved:false};return}if(e.target.closest('#pop'))return;if(S.pop&&!e.target.closest('#pop')&&e.target.id!=='f-body')closePop()});
 document.addEventListener('scroll',e=>{const c=e.target;if(c.classList&&c.classList.contains('isc')){const i=Math.round(c.scrollLeft/c.clientWidth);c.parentElement.querySelectorAll('.idots i').forEach((d,k)=>d.classList.toggle('on',k===i))}},true);
 
 /* ---------- Klicks ---------- */
