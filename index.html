@@ -213,7 +213,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:lin
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.45);transition:transform .25s var(--spring)}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.45)}
-.row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) 44px;gap:6px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;margin-bottom:10px}.row .v{grid-column:1/-1;resize:none;line-height:1.45;min-height:46px}
 .x{border:0;background:var(--fill);border-radius:12px;font-size:20px;color:var(--mut);min-height:44px}
 .cvp{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.cvp .th{width:72px;height:96px;border-radius:14px}
 .up{display:none!important}body.canup .up{display:inline-flex!important}
@@ -370,6 +370,24 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .swi i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .35s var(--spring)}
 .swi.on{background:#34c759}.swi.on i{transform:translateX(20px)}
 .swi:active{transform:none}.swi:active i{width:31px}.swi.on:active i{transform:translateX(16px)}
+.ibmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 16px 12px;font-size:14px;color:var(--mut)}
+.ibs{border-top:.5px solid var(--line);padding:2px 16px 10px}
+.ibs h4{margin:14px 0 6px;text-align:center;font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--acc)}
+.ibf{padding:9px 0}.ibg>.ibf+.ibf{border-top:.5px solid var(--line)}
+.ibk{font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.ibv>div{padding:2px 0;font-size:15.5px;line-height:1.4}
+.ibv .wl{font-weight:600}
+.pn{color:var(--mut);font-size:.88em}
+.ibtabs{display:flex;justify-content:center;gap:2px;margin:4px -16px 4px;padding:0 16px;border-bottom:.5px solid var(--line)}
+.ibtabs button{background:none;border:0;padding:10px 16px;font-weight:600;font-size:14px;color:var(--mut);border-bottom:2.5px solid transparent;margin-bottom:-.5px;border-radius:0}
+.ibtabs button.on{color:var(--acc);border-color:var(--acc)}
+.ibtabs button:active{transform:none;opacity:.6}
+.ibp.in{animation:vin .35s var(--ease)}
+@media(min-width:560px){.ib-o .ibg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:24px}.ib-o .ibg>.ibf+.ibf{border-top:0}}
+.ibsec{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:16px;padding:10px;margin-bottom:10px}
+.ibsh{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;margin-bottom:10px}.ibsh .iss{grid-column:1/-1}
+.ibsh .ist{font-weight:600}
+.rel .rn{grid-column:1/-1}.rel{padding-bottom:8px;margin-bottom:8px;border-bottom:.5px solid var(--line)}
 </style>
 </head>
 <body>
@@ -554,7 +572,7 @@ function vHome(){
 }
 function tree(p,d=0){if(d>3)return[];const me=norm(p.title);return all().filter(x=>x.id!==p.id&&norm(x.parent)===me).flatMap(k=>[k,...tree(k,d+1)])}
 function relsOf(p){const me=norm(p.title),m=new Map();
-  for(const r of p.rels||[])if(r.t)m.set(norm(r.t)+'|'+r.k,{t:r.t,k:r.k});
+  for(const r of p.rels||[])if(r.t)m.set(norm(r.t)+'|'+r.k,{t:r.t,k:r.k,n:r.n||''});
   for(const x of all())if(x.id!==p.id)for(const r of x.rels||[])if(norm(r.t)===me){const k=RREV[r.k]||r.k,key=norm(x.title)+'|'+k;if(!m.has(key))m.set(key,{t:x.title,k})}
   return[...m.values()]}
 const ord=e=>{if(e.o!==''&&e.o!=null&&isFinite(+e.o))return +e.o;const m=String(e.w||'').match(/-?\d+(?:[.,]\d+)?/);return m?+m[0].replace(',','.'):Infinity};
@@ -601,6 +619,21 @@ function netStart(p){
   svg.onwheel=e=>{e.preventDefault();S.netZoom(e.deltaY<0?1.1:.9)};
   setV();draw();kick(1);
 }
+const RKP={Freund:'Freunde',Familie:'Familie',Partner:'Partner',Liebe:'Liebe',Verbündeter:'Verbündete',Mentor:'Mentoren',Schüler:'Schüler',Rivale:'Rivalen',Feind:'Feinde',Sonstiges:'Sonstige'};
+const PRESEC={Charakter:[{title:'',sub:'',fields:['Auch bekannt als','Alter','Geschlecht','Rasse','Status','Erster Auftritt']},{title:'Zugehörigkeit',sub:'',fields:['Fraktion','Position','Titel']},{title:'Kampf',sub:'',fields:['Fähigkeiten','Waffen']}]};
+const getIbox=p=>Array.isArray(p.ibox)&&p.ibox.length?p.ibox:[{title:'',sub:'',fields:p.info||[]}];
+function ibVal(line){const m=line.match(/^(.*?)\s*(\([^()]*\))\s*$/);return m&&m[1]?inl(esc(m[1]))+' <span class="pn">'+inl(esc(m[2]))+'</span>':inl(esc(line))}
+const ibF=f=>{const L=String(f.v||'').split('\n').map(x=>x.trim()).filter(Boolean);return L.length?`<div class="ibf">${f.k?`<div class="ibk">${esc(f.k)}</div>`:''}<div class="ibv">${L.map(l=>`<div>${ibVal(l)}</div>`).join('')}</div></div>`:''};
+function ibHTML(p){
+  const secs=getIbox(p).map(s=>({title:s.title||'',sub:s.sub||'',fields:(s.fields||[]).filter(f=>String(f.v||'').trim())})).filter(s=>s.fields.length);
+  const G=[];for(const s of secs){const l=G[G.length-1];if(s.sub&&l&&l.subs&&norm(l.title)===norm(s.title))l.subs.push(s);else G.push(s.sub?{title:s.title,subs:[s]}:s)}
+  const rg={};for(const r of relsOf(p))(rg[r.k]=rg[r.k]||[]).push(r);
+  const relF=Object.keys(rg).sort((a,b)=>RK.indexOf(a)-RK.indexOf(b)).map(k=>({k:RKP[k]||k,v:rg[k].map(r=>`[[${r.t}]]${r.n?' ('+r.n+')':''}`).join('\n')}));
+  if(relF.length)G.push({title:'Beziehungen',fields:relF});
+  const sec=(g,gi)=>g.subs?`<div class="ibs"><h4>${esc(g.title)}</h4><div class="ibtabs" role="tablist">${g.subs.map((s,i)=>`<button role="tab" aria-selected="${!i}" class="${i?'':'on'}" data-act="ibtab" data-i="${i}">${esc(s.sub)}</button>`).join('')}</div>${g.subs.map((s,i)=>`<div class="ibp ibg"${i?' hidden':''}>${s.fields.map(ibF).join('')}</div>`).join('')}</div>`
+    :`<div class="ibs${g.title?'':' nt'}">${g.title?`<h4>${esc(g.title)}</h4>`:''}<div class="ibg">${g.fields.map(ibF).join('')}</div></div>`;
+  return `<div class="ib"><h3>${esc(p.title)}</h3><div class="ibmeta">${bdg(p.type)}${p.parent?`<span>aus ${inl(esc(`[[${p.parent}]]`))}</span>`:''}</div>${G.map(sec).join('')}</div>`;
+}
 function vPage(v){
   const p=S.pages.get(v.id);
   if(!p)return `<div class="empty"><p>${S.loaded?'Diese Seite gibt es nicht (mehr).':'Lädt…'}</p></div>`;
@@ -619,19 +652,15 @@ function pBody(p,tab){
   const ps=all(),me=norm(p.title),med=MEDIA.includes(p.type),U=UNIT(p.type),st=epStats(p),u=img(p.cover);
   if(tab==='time')return `<ol class="tl">${evsOf(p).map((e,i)=>`<li style="--d:${Math.min(i,12)}">${e.w?`<span class="tw">${esc(e.w)}</span>`:''}<b>${esc(e.t)}</b>${e.x?`<p>${inl(esc(e.x))}</p>`:''}${e.src.id!==p.id?`<button class="src" data-id="${esc(e.src.id)}">${bdg(e.src.type)} ${esc(e.src.title)}</button>`:''}</li>`).join('')}</ol>`;
   if(tab==='rel'){const g={};for(const r of relsOf(p))(g[r.k]=g[r.k]||[]).push(r);
-    return netHTML(p)+Object.keys(g).sort((a,b)=>RK.indexOf(a)-RK.indexOf(b)).map(k=>`<h3 class="rh" style="--c:${RKC[k]||'#8e8e93'}"><i></i>${esc(k)}</h3><div class="rg">${g[k].sort((a,b)=>a.t.localeCompare(b.t,'de')).map(r=>{const q=P(r.t);return q?`<button class="rc" data-id="${esc(q.id)}">${cover(q,'th')}<span><b>${esc(q.title)}</b><small>${esc(q.type)}${q.parent?' · '+esc(q.parent):''}</small></span></button>`:`<button class="rc" data-t="${esc(r.t)}"><div class="th"></div><span><b class="red">${esc(r.t)}</b><small>noch keine Seite – antippen</small></span></button>`}).join('')}</div>`).join('')}
+    return netHTML(p)+Object.keys(g).sort((a,b)=>RK.indexOf(a)-RK.indexOf(b)).map(k=>`<h3 class="rh" style="--c:${RKC[k]||'#8e8e93'}"><i></i>${esc(k)}</h3><div class="rg">${g[k].sort((a,b)=>a.t.localeCompare(b.t,'de')).map(r=>{const q=P(r.t);return q?`<button class="rc" data-id="${esc(q.id)}">${cover(q,'th')}<span><b>${esc(q.title)}</b><small>${r.n?esc(r.n):esc(q.type)+(q.parent?' · '+esc(q.parent):'')}</small></span></button>`:`<button class="rc" data-t="${esc(r.t)}"><div class="th"></div><span><b class="red">${esc(r.t)}</b><small>noch keine Seite – antippen</small></span></button>`}).join('')}</div>`).join('')}
   if(/^c\d+$/.test(tab)){const x=(p.tabs||[])[+tab.slice(1)]||{},r=md(x.body||'','t'+tab);return `${r.heads.length>=2?`<div class="toc" role="navigation" aria-label="Inhalt"><b>Inhalt</b>${r.heads.map(h=>`<a href="#${h.id}" class="l${h.lv}" data-act="toc">${inl(h.x).replace(/<[^>]+>/g,'')}</a>`).join('')}</div>`:''}<div class="prose">${r.html||'<p class="hint">Dieser Tab ist noch leer.</p>'}</div>`}
   const {html,heads}=md(p.body||'');
   const subs=ps.filter(x=>x.id!==p.id&&norm(x.parent)===me);
   const groups={};for(const s of subs)(groups[s.type||'Sonstiges']=groups[s.type||'Sonstiges']||[]).push(s);
   const back=ps.filter(x=>x.id!==p.id&&pageLinks(x).some(t=>norm(t)===me)).sort(byTitle);
-  const info=(p.info||[]).filter(r=>r.v&&String(r.v).trim());
-  const rows=[['Typ',bdg(p.type)]];
-  if(p.parent)rows.push(['Werk',inl(esc(`[[${p.parent}]]`))]);
-  for(const r of info)rows.push([esc(r.k),inl(esc(r.v))]);
   const gal=(p.gallery||[]).filter(x=>img(x.id));
   return `<div class="pg ib-${(p.design||{}).ib||'r'}">
-     <aside><div class="ib"><h3>${esc(p.title)}</h3><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div></aside>
+     <aside>${ibHTML(p)}</aside>
      <div>
       ${heads.length>=2?`<div class="toc" role="navigation" aria-label="Inhalt"><b>Inhalt</b>${heads.map(h=>`<a href="#${h.id}" class="l${h.lv}" data-act="toc">${inl(h.x).replace(/<[^>]+>/g,'')}</a>`).join('')}</div>`:''}
       <div class="prose">${html||`<p class="hint">Diese Seite hat noch keinen Text. <a class="wl" data-act="edit" data-id="${esc(p.id)}">Jetzt schreiben</a></p>`}</div>
@@ -648,10 +677,11 @@ async function loadHist(id){
   el.innerHTML=l.length?l.map(h=>`<div class="hi"><div><b>${esc(when(h.ts))}</b><span class="hint"> · ${esc(h.data.title)} · ${(h.data.body||'').length} Zeichen</span></div><div class="acts"><button class="btn" data-act="hview" data-h="${h.hid}">Ansehen</button><button class="btn" data-act="hrest" data-h="${h.hid}">Wiederherstellen</button></div><div class="prose hv" hidden></div></div>`).join(''):'<p class="hint" style="padding:16px;margin:0">Noch keine früheren Fassungen – sie entstehen, sobald du die Seite bearbeitest und speicherst.</p>';
 }
 
-const rowH=r=>`<div class="row"><input class="k" value="${esc(r.k)}" placeholder="Feld" aria-label="Feldname"><input class="v" value="${esc(r.v)}" placeholder="Wert – [[Links]] gehen auch" aria-label="Wert"><button type="button" class="x" data-act="delrow" aria-label="Feld entfernen">×</button></div>`;
+const rowH=r=>`<div class="row"><input class="k" value="${esc(r.k)}" placeholder="Feld, z. B. Alias" aria-label="Feldname"><button type="button" class="x" data-act="delrow" aria-label="Feld entfernen">×</button><textarea class="v" rows="${Math.max(1,String(r.v||'').split('\n').length)}" placeholder="Wert – mehrere Werte je eine Zeile, Zusatz in (Klammern)" aria-label="Wert">${esc(r.v)}</textarea></div>`;
+const secH=x=>`<div class="ibsec"><div class="ibsh"><input class="ist" value="${esc(x.title)}" placeholder="Abschnitt (optional), z. B. Im echten Leben" aria-label="Überschrift des Abschnitts"><button type="button" class="x" data-act="delx" aria-label="Abschnitt entfernen">×</button><input class="iss" value="${esc(x.sub)}" placeholder="Unter-Tab (optional), z. B. Aktuell" aria-label="Unter-Tab"></div><div class="rows">${(x.fields||[]).map(rowH).join('')}</div><button type="button" class="btn" data-act="addrow">＋ Feld</button></div>`;
 const ctH=t=>`<div class="ctab"><div class="ssh"><input class="ctn" value="${esc(t.name)}" placeholder="Tab-Name, z. B. Geschichte" aria-label="Tab-Name"><button type="button" class="x" data-act="delx" aria-label="Tab entfernen">×</button></div><textarea class="ctb mdt" rows="6" placeholder="Inhalt … / für Befehle, [[ für Links" aria-label="Inhalt des Tabs">${esc(t.body)}</textarea></div>`;
 const segH=(id,opts,cur)=>{const i=Math.max(0,opts.findIndex(o=>o[0]===cur));return `<div class="seg" data-seg="${id}" style="--n:${opts.length};--i:${i}">${opts.map(([v,l],k)=>`<button type="button" class="${k===i?'on':''}" data-sv="${v}" data-i="${k}">${l}</button>`).join('')}</div>`};
-const relH=r=>`<div class="rel"><input class="rt" list="titles" value="${esc(r.t)}" placeholder="Seite, z. B. Zoro" aria-label="Verbundene Seite"><select class="rk" aria-label="Art der Beziehung">${RK.map(k=>`<option${k===r.k?' selected':''}>${k}</option>`).join('')}</select><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button></div>`;
+const relH=r=>`<div class="rel"><input class="rt" list="titles" value="${esc(r.t)}" placeholder="Seite, z. B. Zoro" aria-label="Verbundene Seite"><select class="rk" aria-label="Art der Beziehung">${RK.map(k=>`<option${k===r.k?' selected':''}>${k}</option>`).join('')}</select><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="rn" value="${esc(r.n||'')}" placeholder="Zusatz (optional), z. B. Schwester" aria-label="Zusatz"></div>`;
 const evH=e=>`<div class="evr"><input class="ew" value="${esc(e.w)}" placeholder="Wann? z. B. Folge 12" aria-label="Zeitpunkt"><input class="eo" type="number" step="any" inputmode="decimal" value="${esc(e.o)}" placeholder="Sortierzahl" aria-label="Sortierzahl"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="et2" value="${esc(e.t)}" placeholder="Was passiert?" aria-label="Ereignis"><textarea class="ex" rows="2" placeholder="Details (optional, [[Links]] gehen)" aria-label="Details">${esc(e.x)}</textarea></div>`;
 const epH=e=>`<div class="ep"${e.seen?' data-seen="1"':''}><input class="en" value="${esc(e.n)}" placeholder="Nr." aria-label="Nummer"><input class="et" value="${esc(e.t)}" placeholder="Titel" aria-label="Titel"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="ed2" value="${esc(e.d)}" placeholder="Kurzbeschreibung (optional)" aria-label="Kurzbeschreibung"></div>`;
 const ssH=s=>`<div class="ssn"><div class="ssh"><input class="sn" value="${esc(s.name)}" placeholder="Name, z. B. Staffel 1 oder Arc 1" aria-label="Name"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button></div><div class="eps">${(s.eps||[]).map(epH).join('')}</div><div class="acts"><button type="button" class="btn" data-act="addep">＋ Eintrag</button><button type="button" class="btn" data-act="addeps">＋ Mehrere</button></div></div>`;
@@ -659,7 +689,7 @@ const galH=x=>`<div data-gid="${esc(x.id)}"><img src="${img(x.id)}" alt=""><inpu
 function vEdit(v){
   const src=v.draft||(v.id&&S.pages.get(v.id))||{title:v.pre?.title||'',type:v.pre?.type||'Anime',parent:v.pre?.parent||''};
   const d={info:null,cats:[],tags:[],gallery:[],rels:[],events:[],seasons:[],tabs:[],design:{},body:'',status:'',progress:'',rating:'',cover:'',...src};
-  if(!d.info)d.info=(PRE[d.type]||[]).map(k=>({k,v:''}));
+  if(!d.ibox||!d.ibox.length)d.ibox=d.info?[{title:'',sub:'',fields:d.info}]:(PRESEC[d.type]||[{title:'',sub:'',fields:PRE[d.type]||[]}]).map(x=>({title:x.title,sub:x.sub,fields:x.fields.map(k=>({k,v:''}))}));
   const isNew=!v.id,D=d.design||{};
   return `<form class="wrap ed" id="ef" autocomplete="off">
   <h1 class="lt">${isNew?'Neue Seite':'Bearbeiten'}</h1>
@@ -685,7 +715,7 @@ function vEdit(v){
    <div class="acts" style="margin-top:10px"><label class="btn up" for="up-banner">Banner wählen</label><input type="file" id="up-banner" accept="image/*"><button type="button" class="btn" data-act="nobanner">Entfernen</button></div></div>
   <div class="box2"><b>Cover</b><p class="hint">Erscheint auf Karten, in Listen und im Beziehungsnetz – nicht auf der Seite selbst.</p><div class="cvp"><input type="hidden" id="f-cover" value="${esc(sid(d.cover))}"><div class="th" id="cvp" style="--c:${tc(d.type)}">${img(d.cover)?`<img src="${img(d.cover)}" alt="">`:''}</div>
    <label class="btn up" for="up-cover">Bild wählen</label><input type="file" id="up-cover" accept="image/*"><button type="button" class="btn" data-act="nocover">Entfernen</button></div></div>
-  <div class="box2"><b>Infobox</b><div id="rows">${d.info.map(rowH).join('')}</div><button type="button" class="btn" data-act="addrow">＋ Feld</button></div>
+  <div class="box2"><b>Infobox</b><p class="hint">Wie bei Fandom: Abschnitte mit Überschrift, mehrere Werte je eine Zeile, Zusätze in (Klammern). Abschnitte mit gleicher Überschrift und einem Unter-Tab werden umschaltbar, z. B. „Aktuell“ / „Früher“. Beziehungen erscheinen automatisch.</p><div id="ibs">${d.ibox.map(secH).join('')}</div><button type="button" class="btn" data-act="addsec">＋ Abschnitt</button></div>
   <div class="box2"><b>Design dieser Seite</b>
    <span class="gl">Seitenfarbe</span><input type="hidden" id="fd-acc" value="${esc(D.acc||'')}"><div class="sw sws"><button type="button" class="dot dz${D.acc?'':' on'}" data-act="pcol" data-v="" aria-label="Standard">∅</button>${ACC.map(([c,n])=>`<button type="button" class="dot${D.acc===c?' on':''}" style="--c:${c}" data-act="pcol" data-v="${c}" aria-label="${n}"></button>`).join('')}</div>
    <span class="gl">Hintergrund</span><input type="hidden" id="fd-bg" value="${esc(D.bg||'none')}">${segH('fd-bg',[['none','Standard'],['tint','Getönt'],['grad','Verlauf'],['img','Bild']],D.bg||'none')}
@@ -798,9 +828,9 @@ const split=s=>[...new Map(String(s||'').split(',').map(x=>x.trim()).filter(Bool
 function collect(){
   if(!$('#ef'))return S.view.draft||null;
   return{id:S.view.id||'',title:$('#f-title').value,type:$('#f-type').value,parent:$('#f-parent').value,cover:$('#f-cover').value,banner:$('#f-banner').value,
-    info:$$('#rows .row').map(r=>({k:r.querySelector('.k').value,v:r.querySelector('.v').value})),body:$('#f-body').value,cats:split($('#f-cats').value),tags:split($('#f-tags').value),
+    ibox:$$('#ibs .ibsec').map(x=>({title:x.querySelector('.ist').value,sub:x.querySelector('.iss').value,fields:[...x.querySelectorAll('.row')].map(r=>({k:r.querySelector('.k').value,v:r.querySelector('.v').value}))})),body:$('#f-body').value,cats:split($('#f-cats').value),tags:split($('#f-tags').value),
     gallery:$$('#gal [data-gid]').map(g=>({id:g.dataset.gid,cap:g.querySelector('input').value})),
-    rels:$$('#rels .rel').map(r=>({t:r.querySelector('.rt').value,k:r.querySelector('.rk').value})),
+    rels:$$('#rels .rel').map(r=>({t:r.querySelector('.rt').value,k:r.querySelector('.rk').value,n:r.querySelector('.rn').value})),
     events:$$('#evs .evr').map(r=>({w:r.querySelector('.ew').value,o:r.querySelector('.eo').value,t:r.querySelector('.et2').value,x:r.querySelector('.ex').value})),
     tabs:$$('#edw textarea.ctb').map(c=>({name:c.dataset.name||'',body:c.value})),
     design:{acc:$('#fd-acc').value,bg:$('#fd-bg').value,bgimg:$('#fd-bgimg').value,font:$('#fd-font').value,ib:$('#fd-ib').value,w:$('#fd-w').value}};
@@ -818,9 +848,9 @@ function initEdit(){
   f.addEventListener('input',()=>S.dirty=true);
   f.addEventListener('submit',e=>{e.preventDefault();save()});
   $('#f-type').addEventListener('change',e=>{const t=e.target.value;
-    const keep=$$('#rows .row').map(r=>({k:r.querySelector('.k').value,v:r.querySelector('.v').value})).filter(r=>r.v.trim());
+    const R0=$('#ibs .ibsec .rows');if(!R0)return;const keep=[...R0.querySelectorAll('.row')].map(r=>({k:r.querySelector('.k').value,v:r.querySelector('.v').value})).filter(r=>r.v.trim());
     for(const k of PRE[t]||[])if(!keep.some(r=>norm(r.k)===norm(k)))keep.push({k,v:''});
-    $('#rows').innerHTML=keep.map(rowH).join('');$('#cvp').style.setProperty('--c',tc(t))});
+    R0.innerHTML=keep.map(rowH).join('');$('#cvp').style.setProperty('--c',tc(t))});
   $('#up-cover').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const id=await up(fl);if(id){$('#f-cover').value=id;$('#cvp').innerHTML=`<img src="${img(id)}" alt="">`;S.dirty=true}});
   $('#up-body').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';const lay=S.upLay?.lay||'';S.upLay=null;if(!fl)return;const id=await up(fl);if(id){ins(`\n[[Bild:${id}|Bildunterschrift${lay?'|'+lay:''}]]\n`,'');S.dirty=true;livePv()}});
   $('#up-multi').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';const k=S.upLay?.kind||'Reihe';S.upLay=null;const ids=[];for(const fl of fs){const id=await up(fl);if(id)ids.push(id)}if(ids.length){ins(`\n[[${k}:${ids.join(',')}]]\n`,'');S.dirty=true;livePv()}});
@@ -854,7 +884,8 @@ async function save(){
   if(!S.db)return toast('Speichern ist hier nicht verfügbar');
   const old=d.id?S.pages.get(d.id):null,med=MEDIA.includes(d.type);
   const body={title,type:d.type,parent:d.parent.trim(),tabs:(d.tabs||[]).map((t,i)=>({name:t.name.trim()||'Tab '+(i+1),body:t.body})).filter(t=>t.body.trim()||t.name.trim()),design:{acc:ACC.some(a=>a[0]===d.design.acc)?d.design.acc:'',bg:['none','tint','grad','img'].includes(d.design.bg)?d.design.bg:'none',bgimg:sid(d.design.bgimg),font:FONTS[d.design.font]?d.design.font:'',ib:['r','l','o','x'].includes(d.design.ib)?d.design.ib:'r',w:['s','n','b'].includes(d.design.w)?d.design.w:'n'},cover:sid(d.cover),banner:sid(d.banner),
-    info:d.info.map(r=>({k:r.k.trim(),v:r.v.trim()})).filter(r=>r.k||r.v),cats:d.cats,tags:d.tags,gallery:d.gallery.filter(x=>sid(x.id)).map(x=>({id:x.id,cap:x.cap.trim()})),rels:d.rels.map(r=>({t:r.t.trim(),k:r.k})).filter(r=>r.t&&norm(r.t)!==norm(title)),
+    ibox:d.ibox.map(x=>({title:x.title.trim(),sub:x.sub.trim(),fields:x.fields.map(f=>({k:f.k.trim(),v:f.v.split('\n').map(l=>l.trim()).filter(Boolean).join('\n')})).filter(f=>f.k||f.v)})).filter(x=>x.title||x.fields.length),
+    info:d.ibox.flatMap(x=>x.fields).map(f=>({k:f.k.trim(),v:f.v.trim()})).filter(f=>f.k||f.v),cats:d.cats,tags:d.tags,gallery:d.gallery.filter(x=>sid(x.id)).map(x=>({id:x.id,cap:x.cap.trim()})),rels:d.rels.map(r=>({t:r.t.trim(),k:r.k,...(r.n.trim()?{n:r.n.trim()}:{})})).filter(r=>r.t&&norm(r.t)!==norm(title)),
     events:d.events.map(e=>({w:e.w.trim(),o:e.o===''?'':+e.o,t:e.t.trim(),x:e.x.trim()})).filter(e=>e.w||e.t||e.x),
     body:d.body,created:old?.created||Date.now(),updated:Date.now()};
   const btn=$('#sv');btn.disabled=true;btn.textContent='Speichert …';
@@ -870,8 +901,8 @@ async function save(){
 async function renameLinks(o,n,self){
   const re=new RegExp('\\[\\[((?:Zitat:|Karte:)?)'+reEsc(o)+'\\s*(\\||\\]\\])','gi');let c=0;
   for(const p of all()){if(p.id===self)continue;
-    const nb=String(p.body||'').replace(re,'[[$1'+n+'$2'),ni=(p.info||[]).map(r=>({k:r.k,v:String(r.v).replace(re,'[[$1'+n+'$2')})),np=norm(p.parent)===norm(o)?n:p.parent||'',nr=(p.rels||[]).map(r=>norm(r.t)===norm(o)?{...r,t:n}:r),nt=(p.tabs||[]).map(t=>({...t,body:String(t.body||'').replace(re,'[[$1'+n+'$2')})),ne=(p.events||[]).map(e=>({...e,x:String(e.x||'').replace(re,'[[$1'+n+'$2')}));
-    if(nb!==p.body||np!==(p.parent||'')||JSON.stringify(ni)!==JSON.stringify(p.info||[])||JSON.stringify(nr)!==JSON.stringify(p.rels||[])||JSON.stringify(ne)!==JSON.stringify(p.events||[])||JSON.stringify(nt)!==JSON.stringify(p.tabs||[])){try{await S.db.doc('pages/'+p.id).update({body:nb,info:ni,parent:np,rels:nr,events:ne,tabs:nt});c++}catch(e){}}}
+    const nb=String(p.body||'').replace(re,'[[$1'+n+'$2'),ni=(p.info||[]).map(r=>({k:r.k,v:String(r.v).replace(re,'[[$1'+n+'$2')})),nbx=Array.isArray(p.ibox)?p.ibox.map(x=>({...x,fields:(x.fields||[]).map(f=>({k:f.k,v:String(f.v||'').replace(re,'[[$1'+n+'$2')}))})):undefined,np=norm(p.parent)===norm(o)?n:p.parent||'',nr=(p.rels||[]).map(r=>norm(r.t)===norm(o)?{...r,t:n}:r),nt=(p.tabs||[]).map(t=>({...t,body:String(t.body||'').replace(re,'[[$1'+n+'$2')})),ne=(p.events||[]).map(e=>({...e,x:String(e.x||'').replace(re,'[[$1'+n+'$2')}));
+    if(nb!==p.body||np!==(p.parent||'')||JSON.stringify(ni)!==JSON.stringify(p.info||[])||JSON.stringify(nbx)!==JSON.stringify(p.ibox)||JSON.stringify(nr)!==JSON.stringify(p.rels||[])||JSON.stringify(ne)!==JSON.stringify(p.events||[])||JSON.stringify(nt)!==JSON.stringify(p.tabs||[])){try{await S.db.doc('pages/'+p.id).update({...(nbx?{ibox:nbx}:{}),body:nb,info:ni,parent:np,rels:nr,events:ne,tabs:nt});c++}catch(e){}}}
   if(c)toast(c+(c>1?' Seiten':' Seite')+' an den neuen Namen angepasst');
 }
 
@@ -944,6 +975,7 @@ function pickPop(i){
   runIns(c);
 }
 let pvT;function livePv(){if(!$('#pv')||S.pvm==='w')return;clearTimeout(pvT);pvT=setTimeout(()=>{const pv=$('#pv');if(!pv)return;const v=(S.ta&&document.body.contains(S.ta)?S.ta:$('#f-body'))?.value||'';pv.innerHTML=md(v).html||'<p class="hint">Hier erscheint die Vorschau.</p>'},150)}
+document.addEventListener('input',e=>{if(e.target.matches?.('.row textarea.v')){e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'}});
 document.addEventListener('focusin',e=>{if(isMdt(e.target))S.ta=e.target});
 document.addEventListener('input',e=>{if(isMdt(e.target)){S.ta=e.target;bodyInput();livePv()}});
 document.addEventListener('keydown',e=>{if(!isMdt(e.target)||!S.pop)return;const n=S.pop.items.length;
@@ -972,7 +1004,9 @@ document.addEventListener('click',e=>{
   if(a==='sub'){const p=S.pages.get(el.dataset.id);return go({v:'edit',pre:{type:'Charakter',parent:p.parent&&!MEDIA.includes(p.type)?p.parent:p.title}})}
   if(a==='del'){const p=S.pages.get(el.dataset.id);return modal('„'+p.title+'“ löschen?','Die Seite wird endgültig gelöscht. Links darauf werden rot.','Endgültig löschen',async()=>{try{await S.db.doc('pages/'+p.id).delete();S.pages.delete(p.id);reindex();S.view={v:'home'};render();toast('Gelöscht')}catch(er){toast('Löschen fehlgeschlagen');return false}})}
   if(a==='cancel')return S.hist.length?back():go({v:'home'},false);
-  if(a==='addrow'){$('#rows').insertAdjacentHTML('beforeend',rowH({k:'',v:''}));$('#rows .row:last-child .k').focus();return}
+  if(a==='addrow'){const rw=el.closest('.ibsec').querySelector('.rows');rw.insertAdjacentHTML('beforeend',rowH({k:'',v:''}));rw.lastElementChild.querySelector('.k').focus();S.dirty=true;return}
+  if(a==='addsec'){$('#ibs').insertAdjacentHTML('beforeend',secH({title:'',sub:'',fields:[{k:'',v:''}]}));$('#ibs .ibsec:last-child .ist').focus();S.dirty=true;return}
+  if(a==='ibtab'){const box=el.closest('.ibs'),i=+el.dataset.i;box.querySelectorAll('.ibtabs button').forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-selected',k===i)});box.querySelectorAll('.ibp').forEach((x,k)=>{x.hidden=k!==i;if(k===i){x.classList.remove('in');void x.offsetWidth;x.classList.add('in')}});return}
   if(a==='delrow'){el.closest('.row').remove();S.dirty=true;return}
   if(a==='mode'){MODE=el.dataset.v;LS.set('kioku-mode',MODE);applyMode();const sg=$('#modeseg');sg.style.setProperty('--i',el.dataset.i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));return}
   if(a==='hmv'||a==='hsw'){const h=homeCfg(),i=h.findIndex(x=>x[0]===el.dataset.k);if(a==='hsw'){h[i][1]=h[i][1]?0:1;el.classList.toggle('on',!!h[i][1]);el.setAttribute('aria-checked',!!h[i][1]);LS.set('kioku-home',h);return}
@@ -1000,7 +1034,7 @@ document.addEventListener('click',e=>{
   if(a==='addtab'){$('#ctabs').insertAdjacentHTML('beforeend',ctH({name:'',body:''}));$('#ctabs .ctab:last-child .ctn').focus();S.dirty=true;return}
   if(a==='pcol'){$('#fd-acc').value=el.dataset.v;$$('[data-act=pcol]').forEach(b=>b.classList.toggle('on',b===el));S.dirty=true;return}
   if(a==='pfont'){$('#fd-font').value=el.dataset.v;$$('[data-act=pfont]').forEach(b=>b.classList.toggle('on',b===el));S.dirty=true;return}
-  if(a==='delx'){el.closest('.ep,.rel,.evr,.ssn,.ctab').remove();S.dirty=true;return}
+  if(a==='delx'){el.closest('.ep,.rel,.evr,.ssn,.ctab,.ibsec').remove();S.dirty=true;return}
   if(a==='addrel'){$('#rels').insertAdjacentHTML('beforeend',relH({t:'',k:'Freund'}));$('#rels .rel:last-child .rt').focus();S.dirty=true;return}
   if(a==='addev'){const l=$$('#evs .eo').map(x=>+x.value).filter(x=>isFinite(x)&&x),nx=l.length?Math.max(...l)+1:'';$('#evs').insertAdjacentHTML('beforeend',evH({o:nx}));$('#evs .evr:last-child .ew').focus();S.dirty=true;return}
   if(a==='addssn'){const U=UNIT($('#f-type').value);$('#ssns').insertAdjacentHTML('beforeend',ssH({name:U[0].split(' ')[0]+' '+($$('#ssns .ssn').length+1),eps:[]}));S.dirty=true;return}
