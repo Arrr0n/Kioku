@@ -408,6 +408,11 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .crop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .crop::after{content:'';position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 2px color-mix(in srgb,#fff 70%,transparent);pointer-events:none;background:linear-gradient(transparent 33.2%,rgba(255,255,255,.25) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.25) 66.6%,transparent 66.8%),linear-gradient(90deg,transparent 33.2%,rgba(255,255,255,.25) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.25) 66.6%,transparent 66.8%)}
 .mo>div.wide{max-width:440px}
+.fr{line-height:0}.fr a{font-size:.7em;font-weight:700;color:var(--acc);text-decoration:none;padding:0 1px;cursor:pointer}
+.fns{margin-top:30px;max-width:70ch}.fns ol{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;overflow:hidden}
+.fns li{display:flex;gap:10px;align-items:baseline;padding:10px 14px;font-size:14px;color:var(--mut);line-height:1.45}.fns li+li{border-top:.5px solid var(--line)}
+.fns li span{color:var(--ink)}.fnn{flex:none;font-weight:700;color:var(--acc);text-decoration:none;font-size:13px;min-width:44px}
+.flash{animation:flash 1.6s var(--ease)}@keyframes flash{0%,40%{background:color-mix(in srgb,var(--acc) 30%,transparent)}100%{background:transparent}}
 </style>
 </head>
 <body>
@@ -512,7 +517,14 @@ const byTitle=(a,b)=>a.title.localeCompare(b.title,'de');
 /* ---------- Wiki-Text ---------- */
 const linksOf=s=>[...String(s||'').matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map(m=>m[1].trim()).map(t=>t.replace(/^(zitat|karte):/i,'').trim()).filter(t=>t&&!/^(bild|reihe|slider):/i.test(t));
 const pageLinks=p=>[...linksOf((p.body||'')+'\n'+(p.tabs||[]).map(t=>t.body).join('\n')+'\n'+(p.info||[]).map(r=>r.v).join('\n')+'\n'+(p.events||[]).map(e=>e.x).join('\n')),...(p.rels||[]).map(r=>r.t).filter(Boolean)];
+const FNRE=/\[\^((?:[^\[\]]|\[\[[^\]]*\]\])+)\]/g;
+function fnAdd(t){S.fn=S.fn||[];let i=S.fn.indexOf(t);if(i<0){S.fn.push(t);i=S.fn.length-1}return i+1}
+function fnList(){const L=S.fn||[];if(!L.length)return'';const out=`<section class="fns"><h2 class="sh">Anmerkungen</h2><ol>${L.map((t,i)=>`<li id="fn-${i+1}"><a class="fnn" href="#fr-${i+1}" data-act="fnb" data-n="${i+1}" aria-label="Zurück zur Stelle ${i+1}">[${i+1}] ↑</a><span>${inl(t)}</span></li>`).join('')}</ol></section>`;return out}
 function inl(s){
+  const seen=new Set();s=s.replace(FNRE,(m,t)=>{const n=fnAdd(t);return '\u0001'+n+'\u0002'});
+  return inlx(s).replace(/\u0001(\d+)\u0002/g,(m,n)=>{const first=!seen.has(n)&&!(S.fnSeen||(S.fnSeen=new Set())).has(n);seen.add(n);if(first)S.fnSeen.add(n);return `<sup class="fr"><a${first?` id="fr-${n}"`:''} href="#fn-${n}" data-act="fn" data-n="${n}">[${n}]</a></sup>`});
+}
+function inlx(s){
   return s
   .replace(/\[\[Bild:([\w-]+)(?:\|([^\]|]*))?(?:\|(links|rechts|klein))?\]\]/gi,(m,id,c,pos)=>`<span class="fig${pos?' '+pos.toLowerCase():''}"><img src="${img(id)}" alt="${c||''}" loading="lazy" data-zoom>${c?`<i>${c}</i>`:''}</span>`)
   .replace(/\[\[(?:Zitat:|Karte:)?([^\]|]+)(?:\|([^\]]+))?\]\]/gi,(m,t,x)=>{const ok=P(unesc(t));return `<a class="wl${ok?'':' red'}" data-t="${t.trim()}" title="${ok?'':'Seite existiert noch nicht – antippen zum Anlegen'}">${x||t}</a>`})
@@ -567,7 +579,7 @@ function md(src,pre='h'){
   }
   fa();return{html:o.join(''),heads};
 }
-const plain=s=>String(s||'').replace(/^:::.*$/gm,'').replace(/^::$/gm,'').replace(/\{!?\w+\|([^{}]+)\}/g,'$1').replace(/^(\[\w+\]\s*)+/gm,'').replace(/==([^=]+)==/g,'$1').replace(/\[\[(Bild|Reihe|Slider):[^\]]*\]\]/gi,'').replace(/\[\[(?:Zitat|Karte):([^\]|]+)(?:\|([^\]|]*))?[^\]]*\]\]/gi,(m,a,b)=>b?'„'+b+'“ – '+a:a).replace(/^\+\+\+\s*/gm,'').replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,'$2').replace(/\[\[([^\]]+)\]\]/g,'$1').replace(/[#*_~|`>]/g,'').replace(/\s+/g,' ').trim();
+const plain=s=>String(s||'').replace(FNRE,'').replace(/^:::.*$/gm,'').replace(/^::$/gm,'').replace(/\{!?\w+\|([^{}]+)\}/g,'$1').replace(/^(\[\w+\]\s*)+/gm,'').replace(/==([^=]+)==/g,'$1').replace(/\[\[(Bild|Reihe|Slider):[^\]]*\]\]/gi,'').replace(/\[\[(?:Zitat|Karte):([^\]|]+)(?:\|([^\]|]*))?[^\]]*\]\]/gi,(m,a,b)=>b?'„'+b+'“ – '+a:a).replace(/^\+\+\+\s*/gm,'').replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,'$2').replace(/\[\[([^\]]+)\]\]/g,'$1').replace(/[#*_~|`>]/g,'').replace(/\s+/g,' ').trim();
 
 /* ---------- Bausteine ---------- */
 function cover(p,cls='cv'){const u=img(p.cover);return `<div class="${cls}" style="--c:${tc(p.type)}">${u?`<img src="${u}" alt="" loading="lazy" style="${posCss(p.coverPos)}">`:cls==='cv'?`<span>${esc(p.title)}</span>`:''}</div>`}
@@ -705,19 +717,21 @@ function vPage(v){
    ${tabs.length>1?`<div class="segw"><div class="seg" id="ptabs" role="tablist" style="--n:${tabs.length};--i:${ti};min-width:max(100%,${tabs.length*96}px)">${tabs.map((t,i)=>`<button role="tab" aria-selected="${i===ti}" class="${i===ti?'on':''}" data-act="tab" data-v="${t[0]}" data-i="${i}">${esc(t[1])}</button>`).join('')}</div></div>`:''}
   </div></div><div class="wrap" id="pbody">${pBody(p,tab)}</div></div>`;
 }
-function pBody(p,tab){
+function pBody(p,tab){S.fn=[];S.fnSeen=new Set();const h=pBody0(p,tab);return h+fnList()}
+function pBody0(p,tab){
   const ps=all(),me=norm(p.title),med=MEDIA.includes(p.type),U=UNIT(p.type),st=epStats(p),u=img(p.cover);
   if(tab==='time')return `<ol class="tl">${evsOf(p).map((e,i)=>`<li style="--d:${Math.min(i,12)}">${e.w?`<span class="tw">${esc(e.w)}</span>`:''}<b>${esc(e.t)}</b>${e.x?`<p>${inl(esc(e.x))}</p>`:''}${e.src.id!==p.id?`<button class="src" data-id="${esc(e.src.id)}">${bdg(e.src.type)} ${esc(e.src.title)}</button>`:''}</li>`).join('')}</ol>`;
   if(tab==='rel'){
     return netHTML(p)+relGroups(p).map(g=>`<h3 class="rh">${g.ks.map(k=>`<i style="--c:${RKC[k.replace(/^ehem:/,'')]||'#8e8e93'}"${k.startsWith('ehem:')?' class="ex"':''}></i>`).join('')}${esc(relLabel(g.ks))}</h3><div class="rg">${g.items.sort((a,b)=>a.t.localeCompare(b.t,'de')).map(r=>{const q=P(r.t);return q?`<button class="rc" data-id="${esc(q.id)}">${cover(q,'th')}<span><b>${esc(q.title)}</b><small>${r.ns.length?esc(r.ns.join(', ')):esc(q.type)+(q.parent?' · '+esc(q.parent):'')}</small></span></button>`:`<button class="rc" data-t="${esc(r.t)}"><div class="th"></div><span><b class="red">${esc(r.t)}</b><small>noch keine Seite – antippen</small></span></button>`}).join('')}</div>`).join('')}
   if(/^c\d+$/.test(tab)){const x=(p.tabs||[])[+tab.slice(1)]||{},r=md(x.body||'','t'+tab);return `${r.heads.length>=2?`<div class="toc" role="navigation" aria-label="Inhalt"><b>Inhalt</b>${r.heads.map(h=>`<a href="#${h.id}" class="l${h.lv}" data-act="toc">${inl(h.x).replace(/<[^>]+>/g,'')}</a>`).join('')}</div>`:''}<div class="prose">${r.html||'<p class="hint">Dieser Tab ist noch leer.</p>'}</div>`}
+  const ibh=ibHTML(p);
   const {html,heads}=md(p.body||'');
   const subs=ps.filter(x=>x.id!==p.id&&norm(x.parent)===me);
   const groups={};for(const s of subs)(groups[s.type||'Sonstiges']=groups[s.type||'Sonstiges']||[]).push(s);
   const back=ps.filter(x=>x.id!==p.id&&pageLinks(x).some(t=>norm(t)===me)).sort(byTitle);
   const gal=(p.gallery||[]).filter(x=>img(x.id));
   return `<div class="pg ib-${(p.design||{}).ib||'r'}">
-     <aside>${ibHTML(p)}</aside>
+     <aside>${ibh}</aside>
      <div>
       ${heads.length>=2?`<div class="toc" role="navigation" aria-label="Inhalt"><b>Inhalt</b>${heads.map(h=>`<a href="#${h.id}" class="l${h.lv}" data-act="toc">${inl(h.x).replace(/<[^>]+>/g,'')}</a>`).join('')}</div>`:''}
       <div class="prose">${html||`<p class="hint">Diese Seite hat noch keinen Text. <a class="wl" data-act="edit" data-id="${esc(p.id)}">Jetzt schreiben</a></p>`}</div>
@@ -770,7 +784,7 @@ function vEdit(v){
   <div class="etname" id="etname" hidden><input id="etn" placeholder="Name des Tabs, z. B. Geschichte" aria-label="Name des Tabs" maxlength="40"><button type="button" class="mv" data-act="etmv" data-d="-1" aria-label="Tab nach links">←</button><button type="button" class="mv" data-act="etmv" data-d="1" aria-label="Tab nach rechts">→</button><button type="button" class="mv dan" data-act="etdel" aria-label="Tab löschen">×</button></div>
   <div class="seg" id="pvseg" style="--n:3;--i:${['w','b','p'].indexOf(S.pvm||'w')}">${[['w','Schreiben'],['b','Beides'],['p','Vorschau']].map(([k,l],i)=>`<button type="button" class="${(S.pvm||'w')===k?'on':''}" data-act="pvm" data-v="${k}" data-i="${i}">${l}</button>`).join('')}</div>
   <div class="tb" role="toolbar" aria-label="Formatieren">
-   <button type="button" data-act="slash" class="tbx" aria-label="Alle Befehle">/ Befehle</button><button type="button" data-w="**|**" aria-label="Fett">B</button><button type="button" data-w="*|*" aria-label="Kursiv"><i>I</i></button><button type="button" data-w="\n## |\n" aria-label="Überschrift">H</button><button type="button" data-w="[[|]]" data-link="1">[[Link]]</button><button type="button" data-w="||||">Spoiler</button><button type="button" data-act="cmd" data-v="Ausklappbarer Abschnitt">▾ Ausklappbar</button><button type="button" data-act="cmd" data-v="Charakter-Zitat">❞ Zitat</button><button type="button" data-act="cmd" data-v="Seiten-Karte">▭ Karte</button>
+   <button type="button" data-act="slash" class="tbx" aria-label="Alle Befehle">/ Befehle</button><button type="button" data-w="**|**" aria-label="Fett">B</button><button type="button" data-w="*|*" aria-label="Kursiv"><i>I</i></button><button type="button" data-w="\n## |\n" aria-label="Überschrift">H</button><button type="button" data-w="[[|]]" data-link="1">[[Link]]</button><button type="button" data-w="||||">Spoiler</button><button type="button" data-act="cmd" data-v="Fußnote">¹ Fußnote</button><button type="button" data-act="cmd" data-v="Ausklappbarer Abschnitt">▾ Ausklappbar</button><button type="button" data-act="cmd" data-v="Charakter-Zitat">❞ Zitat</button><button type="button" data-act="cmd" data-v="Seiten-Karte">▭ Karte</button>
    <label class="up" for="up-body" data-act="uplay">▣ Bild</label><input type="file" id="up-body" accept="image/*"><input type="file" id="up-multi" accept="image/*" multiple>
   </div>
   <div class="edw pv-${S.pvm||'w'}" id="edw"><textarea id="f-body" class="et-ta" placeholder="Schreib hier los … Tippe / für alle Befehle oder [[ für einen Link.">${esc(d.body)}</textarea>${(d.tabs||[]).map(t=>`<textarea class="ctb mdt et-ta" data-name="${esc(t.name)}" placeholder="Inhalt dieses Tabs … / für Befehle, [[ für Links" hidden>${esc(t.body)}</textarea>`).join('')}
@@ -837,7 +851,7 @@ function fillSearch(raw){
   ${P(raw)?'':`<p style="margin-top:18px"><button class="btn pri" data-t="${esc(raw.trim())}">＋ „${esc(raw.trim())}“ anlegen</button></p>`}`;
 }
 function vHelp(){
-  const H=[['## Überschrift','Abschnitt (### für Unterabschnitt) – ab 2 Abschnitten gibt es ein Inhaltsverzeichnis'],['[[Seitenname]]','Link auf eine Wiki-Seite. Rot = gibt es noch nicht, antippen legt sie an'],['[[Seite|Text]]','Link mit eigenem Text'],['**fett**  *kursiv*','Textauszeichnung'],['||Spoiler||','Verschwommen, bis man drauf tippt'],['- Punkt','Aufzählung (1. für nummeriert)'],['> Zitat','Zitat-Block'],['| A | B |','Tabelle – erste Zeile ist die Kopfzeile'],['{rot|Text}  {!blau|Text}','Farbiger Text bzw. farbig markiert (rot, orange, gelb, grün, mint, blau, lila, pink, grau)'],['==Text==','Mit Textmarker hervorheben'],['[mitte] [rechts] [groß] [klein] [riesig]','Am Zeilenanfang: Ausrichtung und Größe, kombinierbar'],[':::spalten … :: … :::','Spalten nebeneinander, getrennt durch eine Zeile mit ::'],[':::info Titel … :::','Farbige Box (info, tipp, warnung, wichtig, notiz oder box rot Titel)'],['+++ Titel … +++','Ausklappbarer Abschnitt (Inhalt zwischen den beiden +++-Zeilen)'],['[[Zitat:Name|Text|Quelle]]','Charakter-Zitat mit Bild'],['[[Karte:Seite]]','Seite als kleine Karte einbetten'],['[[Bild:…|Text|links]]','Bild links neben dem Text (oder rechts, klein)'],['[[Reihe:…]] / [[Slider:…]]','Mehrere Bilder nebeneinander oder zum Wischen'],['[Text](https://…)','Link ins Internet'],['---','Trennlinie'],['/','Im Text tippen: Menü mit allen Bausteinen']];
+  const H=[['## Überschrift','Abschnitt (### für Unterabschnitt) – ab 2 Abschnitten gibt es ein Inhaltsverzeichnis'],['[[Seitenname]]','Link auf eine Wiki-Seite. Rot = gibt es noch nicht, antippen legt sie an'],['[[Seite|Text]]','Link mit eigenem Text'],['**fett**  *kursiv*','Textauszeichnung'],['||Spoiler||','Verschwommen, bis man drauf tippt'],['- Punkt','Aufzählung (1. für nummeriert)'],['> Zitat','Zitat-Block'],['| A | B |','Tabelle – erste Zeile ist die Kopfzeile'],['{rot|Text}  {!blau|Text}','Farbiger Text bzw. farbig markiert (rot, orange, gelb, grün, mint, blau, lila, pink, grau)'],['==Text==','Mit Textmarker hervorheben'],['[mitte] [rechts] [groß] [klein] [riesig]','Am Zeilenanfang: Ausrichtung und Größe, kombinierbar'],[':::spalten … :: … :::','Spalten nebeneinander, getrennt durch eine Zeile mit ::'],[':::info Titel … :::','Farbige Box (info, tipp, warnung, wichtig, notiz oder box rot Titel)'],['+++ Titel … +++','Ausklappbarer Abschnitt (Inhalt zwischen den beiden +++-Zeilen)'],['[[Zitat:Name|Text|Quelle]]','Charakter-Zitat mit Bild'],['[[Karte:Seite]]','Seite als kleine Karte einbetten'],['[[Bild:…|Text|links]]','Bild links neben dem Text (oder rechts, klein)'],['[[Reihe:…]] / [[Slider:…]]','Mehrere Bilder nebeneinander oder zum Wischen'],['[Text](https://…)','Link ins Internet'],['Text[^Anmerkung]','Fußnote: hochgestellte Nummer – antippen springt nach unten zu „Anmerkungen“ und mit ↑ zurück. Geht überall, auch in der Infobox'],['---','Trennlinie'],['/','Im Text tippen: Menü mit allen Bausteinen']];
   const row=(attr,ic,c,t)=>`<li class="nt"><button ${attr}><span class="ic" style="--c:${c}">${SV(ic)}</span><span class="t">${t}</span></button></li>`;
   return `<div class="wrap"><h1 class="lt">Mehr</h1><p class="sub">Einstellungen, Sicherung und Formatierung.</p>
   <ul class="lst">${row('data-nav="all"',ICO.all,'#0a84ff','Alle Seiten')}${row('data-nav="rand"',ICO.rand,'#bf5af2','Zufällige Seite')}</ul>
@@ -1007,7 +1021,7 @@ const CMDS=[
  {n:'Textfarbe',s:'Farbe',ic:'A',color:'tc',cat:'Text'},{n:'Markieren',s:'Marker',ic:'▍',color:'hl',cat:'Text'},
  {n:'Großer Text',s:'Groß',ic:'A+',a:'\n[groß] ',b:'',cat:'Text'},{n:'Kleiner Text',s:'Klein',ic:'a',a:'\n[klein] ',b:'',cat:'Text'},
  {n:'Zentriert',s:'Mitte',ic:'≡',a:'\n[mitte] ',b:'',cat:'Text'},{n:'Rechtsbündig',s:'Rechts',ic:'⇥',a:'\n[rechts] ',b:'',cat:'Text'},
- {n:'Liste',ic:'•',a:'\n- ',b:'',cat:'Text'},{n:'Nummerierte Liste',s:'1. Liste',ic:'1.',a:'\n1. ',b:'',cat:'Text'},
+ {n:'Fußnote',s:'Fußnote',ic:'¹',a:'[^',b:']',cat:'Text'},{n:'Liste',ic:'•',a:'\n- ',b:'',cat:'Text'},{n:'Nummerierte Liste',s:'1. Liste',ic:'1.',a:'\n1. ',b:'',cat:'Text'},
  {n:'Zitat',ic:'❝',a:'\n> ',b:'',cat:'Bausteine'},{n:'Charakter-Zitat',s:'Zitat mit Bild',ic:'❞',a:'\n[[Zitat:',b:'|Was gesagt wurde|Folge 1]]\n',cat:'Bausteine'},
  {n:'Seiten-Karte',ic:'▭',a:'\n[[Karte:',b:']]\n',cat:'Bausteine'},{n:'Link',ic:'[[',a:'[[',b:']]',cat:'Bausteine'},
  {n:'Ausklappbarer Abschnitt',s:'Ausklappbar',ic:'▾',a:'\n+++ Titel\n',b:'\n+++\n',sel:5,cat:'Bausteine'},{n:'Spoiler',ic:'▒',a:'||',b:'||',cat:'Bausteine'},
@@ -1067,7 +1081,7 @@ function pickPop(i){
   if(c.up){S.upLay=c;$(c.up===2?'#up-multi':'#up-body').click();return}
   runIns(c);
 }
-let pvT;function livePv(){if(!$('#pv')||S.pvm==='w')return;clearTimeout(pvT);pvT=setTimeout(()=>{const pv=$('#pv');if(!pv)return;const v=(S.ta&&document.body.contains(S.ta)?S.ta:$('#f-body'))?.value||'';pv.innerHTML=md(v).html||'<p class="hint">Hier erscheint die Vorschau.</p>'},150)}
+let pvT;function livePv(){if(!$('#pv')||S.pvm==='w')return;clearTimeout(pvT);pvT=setTimeout(()=>{const pv=$('#pv');if(!pv)return;const v=(S.ta&&document.body.contains(S.ta)?S.ta:$('#f-body'))?.value||'';S.fn=[];S.fnSeen=new Set();const h=md(v).html;pv.innerHTML=h?h+fnList():'<p class="hint">Hier erscheint die Vorschau.</p>'},150)}
 document.addEventListener('input',e=>{if(e.target.matches?.('.row textarea.v')){e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'}});
 document.addEventListener('input',e=>{if(e.target.classList?.contains('itn')){const sec=e.target.closest('.ibsec'),pn=sec.querySelectorAll('.ipanel')[+sec.dataset.cur];pn.dataset.name=e.target.value;const b=sec.querySelector('.istabs .on');if(b)b.textContent=e.target.value||'Tab '+(+sec.dataset.cur+1);S.dirty=true}});
 document.addEventListener('focusin',e=>{if(isMdt(e.target))S.ta=e.target});
@@ -1152,6 +1166,7 @@ document.addEventListener('click',e=>{
   if(a==='slash'){const ta=TA();if(S.pvm==='p'&&ta.id==='f-body'){$$('#pvseg button')[0].click()}ta.focus();const v=ta.value,p0=ta.selectionStart;ins(p0&&!/\s/.test(v[p0-1])?' /':'/','');bodyInput();return}
   if(a==='nobanner'){$('#f-banner').value='';$('#bnp').style.backgroundImage='';$('#bnp').classList.remove('has');S.dirty=true;return}
   if(a==='pv'){const on=el.getAttribute('aria-pressed')!=='true';el.setAttribute('aria-pressed',on);el.textContent=on?'Bearbeiten':'Vorschau';$('#pv').hidden=!on;$('#f-body').hidden=on;if(on)$('#pv').innerHTML=md($('#f-body').value).html||'<p class="hint">Noch kein Text.</p>';return}
+  if(a==='fn'||a==='fnb'){e.preventDefault();const t=document.getElementById((a==='fn'?'fn-':'fr-')+el.dataset.n);if(t){t.scrollIntoView({behavior:'smooth',block:'center'});const f=a==='fn'?t:t.closest('sup')||t;f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}return}
   if(a==='toc'){e.preventDefault();document.getElementById(el.getAttribute('href').slice(1))?.scrollIntoView({behavior:'smooth'});return}
   if(a==='ftype'){S.ftype=el.dataset.v;$$('[data-act=ftype]').forEach(b=>b.classList.toggle('on',b===el));const media=all().filter(p=>MEDIA.includes(p.type)&&(!S.ftype||p.type===S.ftype)).sort(byTitle);$('#wgrid').innerHTML=media.map(card).join('');return}
   if(a==='sort'){S.sort=el.dataset.v;const sg=$('#sseg');sg.style.setProperty('--i',el.dataset.i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));const lb=$('#lbody');lb.innerHTML=listBody(S.view);lb.classList.remove('in');void lb.offsetWidth;lb.classList.add('in');return}
