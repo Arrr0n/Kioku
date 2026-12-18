@@ -506,9 +506,10 @@ const tc=t=>TC[t]||'#868e96';
 const PL={Charakter:'Charaktere',Ort:'Orte',Fraktion:'Fraktionen',Fähigkeit:'Fähigkeiten',Gegenstand:'Gegenstände',Ereignis:'Ereignisse',Sonstiges:'Weitere Seiten'};
 const PRE={Anime:['Studio','Staffeln','Episoden','Erstausstrahlung','Genre','Vorlage'],Manga:['Autor','Verlag','Bände','Kapitel','Erscheinungsjahr','Genre'],Manhwa:['Autor','Zeichner','Plattform','Kapitel','Genre'],Manhua:['Autor','Plattform','Kapitel','Genre'],'Light Novel':['Autor','Illustrator','Bände','Genre'],Serie:['Sender / Streaming','Staffeln','Episoden','Erstausstrahlung','Genre'],Film:['Regie','Studio','Erscheinungsjahr','Laufzeit','Genre'],Spiel:['Entwickler','Publisher','Plattformen','Erscheinungsjahr','Genre'],Buch:['Autor','Verlag','Erscheinungsjahr','Genre'],Charakter:['Auch bekannt als','Alter','Geschlecht','Zugehörigkeit','Fähigkeiten','Synchronstimme','Erster Auftritt','Status'],Ort:['Region','Bewohner','Erster Auftritt'],Fraktion:['Anführer','Mitglieder','Hauptquartier'],Fähigkeit:['Nutzer','Art','Erster Auftritt'],Gegenstand:['Besitzer','Art','Erster Auftritt'],Ereignis:['Zeitpunkt','Beteiligte','Ort'],Sonstiges:[]};
 const _x=0;const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,ICO={search:'<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4-4"/>',all:'<path d="M4 6h16M4 12h16M4 18h10"/>',rand:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',down:'<path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/>',up:'<path d="M12 21V9m0 0-5 5m5-5 5 5M5 3h14"/>'};
-const ACC=[['#ff375f','Pink'],['#ff453a','Rot'],['#ff9f0a','Orange'],['#ffd60a','Gelb'],['#30d158','Grün'],['#66d4cf','Mint'],['#64d2ff','Hellblau'],['#0a84ff','Blau'],['#5e5ce6','Indigo'],['#bf5af2','Lila']];
-const DARKON=['#ffd60a','#66d4cf','#64d2ff','#30d158','#ff9f0a'];
-function setAcc(c){const r=document.documentElement.style;r.setProperty('--acc',c);r.setProperty('--on',DARKON.includes(c)?'#000':'#fff')}
+const ACC=[['#ff375f','Pink'],['#ff453a','Rot'],['#ff9f0a','Orange'],['#ffd60a','Gelb'],['#30d158','Grün'],['#66d4cf','Mint'],['#64d2ff','Hellblau'],['#0a84ff','Blau'],['#5e5ce6','Indigo'],['#bf5af2','Lila'],['#a2845e','Braun'],['#ffffff','Weiß'],['#c7c7cc','Silber'],['#8e8e93','Grau'],['#48484a','Graphit']];
+const DARKON=['#ffd60a','#66d4cf','#64d2ff','#30d158','#ff9f0a','#ffffff','#c7c7cc'];
+const LIGHTSWAP={'#ffffff':'#1c1c1e','#c7c7cc':'#636366'};
+function setAcc(c){const r=document.documentElement.style,lt=document.documentElement.dataset.mode==='light';if(lt&&LIGHTSWAP[c])c=LIGHTSWAP[c];r.setProperty('--acc',c);r.setProperty('--on',DARKON.includes(c)?'#000':'#fff')}
 let ACCUR='#ff375f';try{const c=localStorage.getItem('kioku-acc');if(c&&ACC.some(a=>a[0]===c))ACCUR=c}catch(e){}
 setAcc(ACCUR);
 /* ---------- Einstellungen ---------- */
@@ -527,7 +528,7 @@ const HSEC={neu:'Neu im Wiki',werke:'Werke',recent:'Zuletzt bearbeitet',wanted:'
 function homeCfg(){let h=LS.get('kioku-home',null);if(!Array.isArray(h))h=[['wid',1],['neu',1],['werke',1],['recent',1],['wanted',1],['rand',0]];h=h.filter(x=>HSEC[x[0]]);for(const k in HSEC)if(!h.some(x=>x[0]===k))h.push([k,0]);return h}
 let MODE=LS.get('kioku-mode','dark');
 const mq=matchMedia('(prefers-color-scheme: light)');
-function applyMode(){const m=MODE==='system'?(mq.matches?'light':'dark'):MODE;document.documentElement.dataset.mode=m;document.querySelector('meta[name=theme-color]')?.setAttribute('content',m==='light'?'#f2f2f7':'#0b0a10')}
+function applyMode(){const m=MODE==='system'?(mq.matches?'light':'dark'):MODE;document.documentElement.dataset.mode=m;document.querySelector('meta[name=theme-color]')?.setAttribute('content',m==='light'?'#f2f2f7':'#0b0a10');setAcc(ACCUR)}
 mq.addEventListener?.('change',()=>{if(MODE==='system')applyMode()});
 applyMode();
 function typeForm(t){
