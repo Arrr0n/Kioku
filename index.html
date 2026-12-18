@@ -893,6 +893,7 @@ function collect(){
     gallery:$$('#gal [data-gid]').map(g=>({id:g.dataset.gid,cap:g.querySelector('input').value})),
     rels:$$('#rels .rel').map(r=>({t:r.querySelector('.rt').value,k:r.querySelector('.rk').value,n:r.querySelector('.rn').value})),
     events:$$('#evs .evr').map(r=>({w:r.querySelector('.ew').value,o:r.querySelector('.eo').value,t:r.querySelector('.et2').value,x:r.querySelector('.ex').value})),
+    body:$('#f-body').value,cats:split($('#f-cats').value),tags:split($('#f-tags').value),
     tabs:$$('#edw textarea.ctb').map(c=>({name:c.dataset.name||'',body:c.value})),
     design:{acc:$('#fd-acc').value,bg:$('#fd-bg').value,bgimg:$('#f-bgimg').value,bgimgPos:JSON.parse($('#f-bgimgpos').value||'{}'),font:$('#fd-font').value,ib:$('#fd-ib').value,w:$('#fd-w').value}};
 }
@@ -946,9 +947,9 @@ async function save(){
   const body={title,type:d.type,parent:d.parent.trim(),tabs:(d.tabs||[]).map((t,i)=>({name:t.name.trim()||'Tab '+(i+1),body:t.body})).filter(t=>t.body.trim()||t.name.trim()),design:{acc:ACC.some(a=>a[0]===d.design.acc)?d.design.acc:'',bg:['none','tint','grad','img'].includes(d.design.bg)?d.design.bg:'none',bgimg:sid(d.design.bgimg),bgimgPos:cpos(d.design.bgimgPos),font:FONTS[d.design.font]?d.design.font:'',ib:['r','l','o','x'].includes(d.design.ib)?d.design.ib:'r',w:['s','n','b'].includes(d.design.w)?d.design.w:'n'},cover:sid(d.cover),banner:sid(d.banner),coverPos:cpos(d.coverPos),bannerPos:cpos(d.bannerPos),
     ibox:d.ibox.map(x=>{const cf=F=>F.map(f=>({k:f.k.trim(),v:f.v.split('\n').map(l=>l.trim()).filter(Boolean).join('\n')})).filter(f=>f.k||f.v);return x.tabs?{title:x.title.trim(),tabs:x.tabs.map((t,i)=>({name:t.name.trim()||'Tab '+(i+1),fields:cf(t.fields)}))}:{title:x.title.trim(),fields:cf(x.fields)}}).filter(x=>x.title||(x.tabs?x.tabs.length:x.fields.length)),
     ibrel:{show:d.ibrel.show,title:d.ibrel.title.trim()},
-    info:ibFlat(d.ibox).map(f=>({k:f.k.trim(),v:f.v.trim()})).filter(f=>f.k||f.v),cats:d.cats,tags:d.tags,gallery:d.gallery.filter(x=>sid(x.id)).map(x=>({id:x.id,cap:x.cap.trim()})),rels:d.rels.map(r=>({t:r.t.trim(),k:r.k,...(r.n.trim()?{n:r.n.trim()}:{})})).filter(r=>r.t&&norm(r.t)!==norm(title)),
+    info:ibFlat(d.ibox).map(f=>({k:f.k.trim(),v:f.v.trim()})).filter(f=>f.k||f.v),cats:Array.isArray(d.cats)?d.cats:(old?.cats||[]),tags:Array.isArray(d.tags)?d.tags:(old?.tags||[]),gallery:d.gallery.filter(x=>sid(x.id)).map(x=>({id:x.id,cap:x.cap.trim()})),rels:d.rels.map(r=>({t:r.t.trim(),k:r.k,...(r.n.trim()?{n:r.n.trim()}:{})})).filter(r=>r.t&&norm(r.t)!==norm(title)),
     events:d.events.map(e=>({w:e.w.trim(),o:e.o===''?'':+e.o,t:e.t.trim(),x:e.x.trim()})).filter(e=>e.w||e.t||e.x),
-    body:d.body,created:old?.created||Date.now(),updated:Date.now()};
+    body:typeof d.body==='string'?d.body:(old?.body||''),created:old?.created||Date.now(),updated:Date.now()};
   const btn=$('#sv');btn.disabled=true;btn.textContent='Speichert …';
   if(!old){for(const x of all())for(const r of x.rels||[])if(norm(r.t)===norm(title)){const rk=RREV[r.k]||r.k;if(!body.rels.some(y=>relKey(y.t,y.k)===relKey(x.title,rk)))body.rels.push({t:x.title,k:rk})}}
   const ref=d.id?S.db.doc('pages/'+d.id):S.db.collection('pages').doc();
