@@ -427,8 +427,8 @@ const plain=s=>String(s||'').replace(/\[\[(Bild|Reihe|Slider):[^\]]*\]\]/gi,'').
 /* ---------- Bausteine ---------- */
 function cover(p,cls='cv'){const u=img(p.cover);return `<div class="${cls}" style="--c:${tc(p.type)}">${u?`<img src="${u}" alt="" loading="lazy">`:cls==='cv'?`<span>${esc(p.title)}</span>`:''}</div>`}
 const stars=r=>r?`<span class="stars">★ ${esc(r)}/10</span>`:'';
-const card=(p,i=0)=>`<button class="card" style="--d:${Math.min(i,12)}" data-id="${esc(p.id)}">${cover(p)}<div class="ct">${esc(p.title)}</div><div class="cm">${bdg(p.type)}${p.rating?' ★ '+esc(p.rating):''}${p.progress?' · '+esc(p.progress):''}</div></button>`;
-const li=p=>`<li><button data-id="${esc(p.id)}">${cover(p,'th')}<span><span class="t">${esc(p.title)}</span><span class="m">${esc(p.type||'Seite')}${p.parent?' · '+esc(p.parent):''}${p.status?' · '+esc(p.status):''}${p.rating?' · ★ '+esc(p.rating):''}</span></span></button></li>`;
+const card=(p,i=0)=>`<button class="card" style="--d:${Math.min(i,12)}" data-id="${esc(p.id)}">${cover(p)}<div class="ct">${esc(p.title)}</div><div class="cm">${bdg(p.type)}</div></button>`;
+const li=p=>`<li><button data-id="${esc(p.id)}">${cover(p,'th')}<span><span class="t">${esc(p.title)}</span><span class="m">${esc(p.type||'Seite')}${p.parent?' · '+esc(p.parent):''}</span></span></button></li>`;
 function wanted(){const c=new Map();for(const p of all())for(const t of new Set(pageLinks(p).map(norm)))if(!S.idx.has(t)){const k=t;const o=c.get(k)||{t:pageLinks(p).find(x=>norm(x)===t),n:0};o.n++;c.set(k,o)}return[...c.values()].sort((a,b)=>b.n-a.n)}
 function countBy(f){const m=new Map();for(const p of all())for(const v of f(p)||[])if(v){const k=norm(v),o=m.get(k)||{v,n:0};o.n++;m.set(k,o)}return[...m.values()].sort((a,b)=>a.v.localeCompare(b.v,'de'))}
 
@@ -440,18 +440,18 @@ function vHome(){
    <button class="btn pri" data-act="new">＋ Erste Seite anlegen</button>
    <div class="two">
    <div class="box"><b>So funktioniert's</b><ol><li>Lege ein <b>Werk</b> an, z. B. einen Anime oder ein Manhwa.</li><li>Auf seiner Seite tippst du <b>＋ Unterseite</b> und legst Charaktere, Orte oder Fraktionen an.</li><li>Verlinke Seiten im Text mit <code>[[Seitenname]]</code>. Rote Links führen zu Seiten, die es noch nicht gibt.</li></ol></div>
-   <div class="box"><b>Extras</b><ul><li>Staffeln & Folgen zum Abhaken</li><li>Beziehungen und Zeitleisten</li><li>Spoiler mit <code>||Text||</code></li><li>Cover, Bilder und Galerien</li></ul></div>
+   <div class="box"><b>Extras</b><ul><li>Infobox mit passenden Feldern</li><li>Beziehungen und Zeitleisten</li><li>Spoiler mit <code>||Text||</code></li><li>Cover, Bilder und Galerien</li></ul></div>
   </div></div>`;
-  const media=ps.filter(p=>MEDIA.includes(p.type)),dabei=media.filter(p=>p.status==='Dabei').sort((a,b)=>(b.updated||0)-(a.updated||0));
-  const strip=dabei.length?dabei:[...media].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,12);
+  const media=ps.filter(p=>MEDIA.includes(p.type)),dabei=[];
+  const strip=[...media].sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,12);
   const types=[...new Set(media.map(p=>p.type))];
   const shown=media.filter(p=>!S.ftype||p.type===S.ftype).sort(byTitle);
   const recent=[...ps].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,6),w=wanted().slice(0,8);
   const n=t=>ps.filter(p=>p.type===t).length;
-  let eps=0;for(const p of media)eps+=epStats(p).s;
+  let eps=0;for(const p of ps)eps+=(p.rels||[]).length;
   return `<div class="wrap"><h1 class="lt">Kioku</h1><p class="sub">${esc(dt)}</p>
-   <div class="wid"><div><b>${ps.length}</b><span>Seiten</span></div><div><b>${media.length}</b><span>Werke</span></div><div><b>${n('Charakter')}</b><span>Charaktere</span></div><div><b>${eps}</b><span>Folgen & Kapitel</span></div></div>
-   ${strip.length?`<h2 class="sh">${dabei.length?'Gerade dabei':'Zuletzt bearbeitet'}</h2><div class="row-s">${strip.map(card).join('')}</div>`:''}
+   <div class="wid"><div><b>${ps.length}</b><span>Seiten</span></div><div><b>${media.length}</b><span>Werke</span></div><div><b>${n('Charakter')}</b><span>Charaktere</span></div><div><b>${eps}</b><span>Beziehungen</span></div></div>
+   ${strip.length?`<h2 class="sh">Neu im Wiki</h2><div class="row-s">${strip.map(card).join('')}</div>`:''}
    ${media.length?`<h2 class="sh">Werke</h2>${types.length>1?`<div class="chips"><button class="chip${S.ftype?'':' on'}" data-act="ftype" data-v="">Alle<small>${media.length}</small></button>${types.map(t=>`<button class="chip${S.ftype===t?' on':''}" data-act="ftype" data-v="${esc(t)}">${esc(t)}<small>${n(t)}</small></button>`).join('')}</div>`:''}<div class="grid" id="wgrid">${shown.map(card).join('')}</div>`:''}
    <div class="two">
     <div><h2 class="sh">Zuletzt bearbeitet</h2><ul class="lst">${recent.map(li).join('')}</ul></div>
@@ -466,7 +466,7 @@ function relsOf(p){const me=norm(p.title),m=new Map();
 const ord=e=>{if(e.o!==''&&e.o!=null&&isFinite(+e.o))return +e.o;const m=String(e.w||'').match(/-?\d+(?:[.,]\d+)?/);return m?+m[0].replace(',','.'):Infinity};
 function evsOf(p){const o=[];for(const s of [p,...tree(p)])for(const e of s.events||[])o.push({...e,src:s});return o.sort((a,b)=>ord(a)-ord(b))}
 function epStats(p){let n=0,s=0;for(const x of p.seasons||[])for(const e of x.eps||[]){n++;if(e.seen)s++}return{n,s}}
-function pTabs(p){const med=MEDIA.includes(p.type),t=[['info','Übersicht']];if(med&&epStats(p).n)t.push(['eps',UNIT(p.type)[2]]);if(evsOf(p).length)t.push(['time','Zeitleiste']);if(relsOf(p).length||netData(p).edges.length)t.push(['rel','Beziehungen']);return t}
+function pTabs(p){const med=MEDIA.includes(p.type),t=[['info','Übersicht']];if(evsOf(p).length)t.push(['time','Zeitleiste']);if(relsOf(p).length||netData(p).edges.length)t.push(['rel','Beziehungen']);return t}
 function netData(p){
   const pages=[p,...tree(p)],inT=new Set(pages.map(s=>norm(s.title))),ids=new Map(),nodes=[],edges=[],seen=new Set();
   const add=t=>{const k=norm(t);if(!ids.has(k)){const q=P(t);ids.set(k,nodes.length);nodes.push({k,t:q?q.title:t,q})}return ids.get(k)};
@@ -523,9 +523,6 @@ function vPage(v){
 }
 function pBody(p,tab){
   const ps=all(),me=norm(p.title),med=MEDIA.includes(p.type),U=UNIT(p.type),st=epStats(p),u=img(p.cover);
-  if(tab==='eps'){const vb=VERB(p.type);
-    return `<div class="pbar" aria-hidden="true"><div id="pbf" style="width:${st.n?Math.round(st.s/st.n*100):0}%"></div></div><p class="hint" id="epc">${st.s} von ${st.n} ${esc(U[2])} ${vb}</p>
-    ${(p.seasons||[]).map((s,si)=>`<details class="ssv" open><summary>${esc(s.name||U[0]+' '+(si+1))} <span class="hint">${(s.eps||[]).filter(e=>e.seen).length}/${(s.eps||[]).length}</span></summary><ul class="epl">${(s.eps||[]).map((e,ei)=>`<li class="${e.seen?'seen':''}"><button class="ck" data-act="seen" data-s="${si}" data-e="${ei}" aria-pressed="${!!e.seen}" aria-label="${esc(U[1]+' '+(e.n||''))} als ${vb} markieren">${e.seen?'✓':''}</button><div><b>${esc(e.n)}${e.n&&e.t?' · ':''}${esc(e.t)}</b>${e.d?`<p>${inl(esc(e.d))}</p>`:''}</div></li>`).join('')}</ul></details>`).join('')}`}
   if(tab==='time')return `<ol class="tl">${evsOf(p).map((e,i)=>`<li style="--d:${Math.min(i,12)}">${e.w?`<span class="tw">${esc(e.w)}</span>`:''}<b>${esc(e.t)}</b>${e.x?`<p>${inl(esc(e.x))}</p>`:''}${e.src.id!==p.id?`<button class="src" data-id="${esc(e.src.id)}">${bdg(e.src.type)} ${esc(e.src.title)}</button>`:''}</li>`).join('')}</ol>`;
   if(tab==='rel'){const g={};for(const r of relsOf(p))(g[r.k]=g[r.k]||[]).push(r);
     return netHTML(p)+Object.keys(g).sort((a,b)=>RK.indexOf(a)-RK.indexOf(b)).map(k=>`<h3 class="rh" style="--c:${RKC[k]||'#8e8e93'}"><i></i>${esc(k)}</h3><div class="rg">${g[k].sort((a,b)=>a.t.localeCompare(b.t,'de')).map(r=>{const q=P(r.t);return q?`<button class="rc" data-id="${esc(q.id)}">${cover(q,'th')}<span><b>${esc(q.title)}</b><small>${esc(q.type)}${q.parent?' · '+esc(q.parent):''}</small></span></button>`:`<button class="rc" data-t="${esc(r.t)}"><div class="th"></div><span><b class="red">${esc(r.t)}</b><small>noch keine Seite – antippen</small></span></button>`}).join('')}</div>`).join('')}
@@ -536,10 +533,6 @@ function pBody(p,tab){
   const info=(p.info||[]).filter(r=>r.v&&String(r.v).trim());
   const rows=[['Typ',bdg(p.type)]];
   if(p.parent)rows.push(['Werk',inl(esc(`[[${p.parent}]]`))]);
-  if(med&&p.status)rows.push(['Status',esc(p.status)]);
-  if(med&&p.progress)rows.push(['Fortschritt',esc(p.progress)]);
-  if(med&&st.n)rows.push([esc(U[2]),`${st.s} / ${st.n} ${VERB(p.type)}`]);
-  if(med&&p.rating)rows.push(['Bewertung',stars(p.rating)]);
   for(const r of info)rows.push([esc(r.k),inl(esc(r.v))]);
   const gal=(p.gallery||[]).filter(x=>img(x.id));
   return `<div class="pg">
@@ -579,17 +572,11 @@ function vEdit(v){
    <label class="f">Gehört zu (Werk / übergeordnete Seite)<input id="f-parent" list="titles" value="${esc(d.parent)}" placeholder="optional, z. B. One Piece"></label>
   </div>
   <datalist id="titles">${all().sort(byTitle).map(p=>`<option value="${esc(p.title)}">`).join('')}</datalist>
-  <div class="box2" id="media" ${MEDIA.includes(d.type)?'':'hidden'}><b>Mein Stand</b>
-   <span class="gl">Status</span><input type="hidden" id="f-status" value="${esc(d.status)}"><div class="seg" data-seg="f-status" style="--n:6;--i:${Math.max(0,['',...STAT].indexOf(d.status||''))}">${['–','Geplant','Dabei','Fertig','Pause','Drop'].map((l,i)=>`<button type="button" class="${['',...STAT].indexOf(d.status||'')===i?'on':''}" data-sv="${esc(['',...STAT][i])}" data-i="${i}">${l}</button>`).join('')}</div>
-   <span class="gl">Bewertung</span><div class="rate"><input type="range" id="f-rating" min="0" max="10" step="1" value="${+d.rating||0}" style="--p:${(+d.rating||0)*10}%" aria-label="Bewertung"><output id="rto">${+d.rating?'★ '+(+d.rating):'–'}</output></div>
-   <label class="f" style="margin-top:14px">Fortschritt<input id="f-progress" value="${esc(d.progress)}" placeholder="z. B. Ep. 12/24 oder Kap. 110"></label>
-  </div>
   <div class="box2"><b>Banner</b><p class="hint">Breites Titelbild oben auf der Seite – am besten im Querformat.</p><input type="hidden" id="f-banner" value="${esc(sid(d.banner))}"><div class="bnp${img(d.banner)?' has':''}" id="bnp" style="${img(d.banner)?`background-image:url('${img(d.banner)}')`:''}"></div>
    <div class="acts" style="margin-top:10px"><label class="btn up" for="up-banner">Banner wählen</label><input type="file" id="up-banner" accept="image/*"><button type="button" class="btn" data-act="nobanner">Entfernen</button></div></div>
   <div class="box2"><b>Cover</b><p class="hint">Erscheint auf Karten, in Listen und im Beziehungsnetz – nicht auf der Seite selbst.</p><div class="cvp"><input type="hidden" id="f-cover" value="${esc(sid(d.cover))}"><div class="th" id="cvp" style="--c:${tc(d.type)}">${img(d.cover)?`<img src="${img(d.cover)}" alt="">`:''}</div>
    <label class="btn up" for="up-cover">Bild wählen</label><input type="file" id="up-cover" accept="image/*"><button type="button" class="btn" data-act="nocover">Entfernen</button></div></div>
   <div class="box2"><b>Infobox</b><div id="rows">${d.info.map(rowH).join('')}</div><button type="button" class="btn" data-act="addrow">＋ Feld</button></div>
-  <div class="box2" id="epsbox" ${MEDIA.includes(d.type)?'':'hidden'}><b id="epslab">${esc(UNIT(d.type)[0])} &amp; ${esc(UNIT(d.type)[2])}</b><p class="hint">Später auf der Seite abhaken, was du schon ${VERB(d.type)} hast.</p><div id="ssns">${d.seasons.map(ssH).join('')}</div><button type="button" class="btn" data-act="addssn" id="addssnb">＋ ${esc(UNIT(d.type)[0])}</button></div>
   <div class="box2"><b>Beziehungen</b><p class="hint">Die Gegenseite zeigt die Beziehung automatisch auch an.</p><div id="rels">${d.rels.map(relH).join('')}</div><button type="button" class="btn" data-act="addrel">＋ Beziehung</button></div>
   <div class="box2"><b>Zeitleiste</b><p class="hint">Auf der Seite des Werks werden die Ereignisse aller Unterseiten zusammengeführt, sortiert nach der Sortierzahl (z. B. Jahr oder Folgennummer).</p><div id="evs">${d.events.map(evH).join('')}</div><button type="button" class="btn" data-act="addev">＋ Ereignis</button></div>
   <span class="gl" style="margin-bottom:8px">Text</span>
@@ -610,23 +597,21 @@ function vEdit(v){
   </form>`;
 }
 
-const SORTS=[['az','A–Z'],['neu','Neueste'],['rat','Bewertung']];
+const SORTS=[['az','A–Z'],['neu','Neueste']];
 function listData(v){
   let ps=all(),h='Alle Seiten';
   if(v.k==='media'){ps=ps.filter(p=>MEDIA.includes(p.type));h='Werke'}
   if(v.k==='type'){ps=ps.filter(p=>p.type===v.val);h=PL[v.val]||v.val}
   if(v.k==='cat'){ps=ps.filter(p=>(p.cats||[]).some(x=>norm(x)===norm(v.val)));h=v.val}
   if(v.k==='tag'){ps=ps.filter(p=>(p.tags||[]).some(x=>norm(x)===norm(v.val)));h='#'+v.val}
-  if(v.k==='status'){ps=ps.filter(p=>p.status===v.val);h=v.val}
-  const so={az:byTitle,neu:(a,b)=>(b.updated||0)-(a.updated||0),rat:(a,b)=>(+b.rating||0)-(+a.rating||0)};
+  const so={az:byTitle,neu:(a,b)=>(b.updated||0)-(a.updated||0)};
   return{h,ps:ps.sort(so[S.sort]||byTitle)};
 }
 const listBody=v=>{const {ps}=listData(v);return ps.length?(v.k==='media'||v.k==='status'?`<div class="grid">${ps.map(card).join('')}</div>`:`<ul class="lst">${ps.map(li).join('')}</ul>`):'<p class="hint">Noch keine Seiten hier.</p>'};
 function vList(v){
   const {h,ps}=listData(v),si=Math.max(0,SORTS.findIndex(x=>x[0]===S.sort));
   return `<div class="wrap"><h1 class="lt">${esc(h)}</h1><p class="sub">${ps.length} ${ps.length===1?'Seite':'Seiten'}</p>
-  ${v.k==='media'||v.k==='status'?`<div class="chips">${['',...STAT].map(s=>`<button class="chip${(v.k==='status'?v.val:'')===s?' on':''}" data-act="${s?'list':'stat0'}" data-k="status" data-v="${s}">${s||'Alle'}</button>`).join('')}</div>`:''}
-  <div class="seg" id="sseg" style="--n:3;--i:${si};margin-bottom:18px">${SORTS.map(([k,l],i)=>`<button class="${i===si?'on':''}" data-act="sort" data-v="${k}" data-i="${i}">${l}</button>`).join('')}</div>
+  <div class="seg" id="sseg" style="--n:2;--i:${si};margin-bottom:18px">${SORTS.map(([k,l],i)=>`<button class="${i===si?'on':''}" data-act="sort" data-v="${k}" data-i="${i}">${l}</button>`).join('')}</div>
   <div id="lbody">${listBody(v)}</div></div>`;
 }
 function vCats(){
@@ -698,22 +683,20 @@ const openT=t=>{const p=P(t);p?go({v:'page',id:p.id}):go({v:'edit',pre:{title:t.
 const split=s=>[...new Map(String(s||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>[norm(x),x])).values()];
 function collect(){
   if(!$('#ef'))return S.view.draft||null;
-  return{id:S.view.id||'',title:$('#f-title').value,type:$('#f-type').value,parent:$('#f-parent').value,status:$('#f-status').value,progress:$('#f-progress').value,rating:$('#f-rating').value,cover:$('#f-cover').value,banner:$('#f-banner').value,
+  return{id:S.view.id||'',title:$('#f-title').value,type:$('#f-type').value,parent:$('#f-parent').value,cover:$('#f-cover').value,banner:$('#f-banner').value,
     info:$$('#rows .row').map(r=>({k:r.querySelector('.k').value,v:r.querySelector('.v').value})),body:$('#f-body').value,cats:split($('#f-cats').value),tags:split($('#f-tags').value),
     gallery:$$('#gal [data-gid]').map(g=>({id:g.dataset.gid,cap:g.querySelector('input').value})),
     rels:$$('#rels .rel').map(r=>({t:r.querySelector('.rt').value,k:r.querySelector('.rk').value})),
-    events:$$('#evs .evr').map(r=>({w:r.querySelector('.ew').value,o:r.querySelector('.eo').value,t:r.querySelector('.et2').value,x:r.querySelector('.ex').value})),
-    seasons:$$('#ssns .ssn').map(s=>({name:s.querySelector('.sn').value,eps:[...s.querySelectorAll('.ep')].map(e=>({n:e.querySelector('.en').value,t:e.querySelector('.et').value,d:e.querySelector('.ed2').value,seen:!!e.dataset.seen}))}))};
+    events:$$('#evs .evr').map(r=>({w:r.querySelector('.ew').value,o:r.querySelector('.eo').value,t:r.querySelector('.et2').value,x:r.querySelector('.ex').value}))};
 }
 function initEdit(){
   const f=$('#ef');
   f.addEventListener('input',()=>S.dirty=true);
   f.addEventListener('submit',e=>{e.preventDefault();save()});
-  const rg=$('#f-rating');rg.addEventListener('input',()=>{rg.style.setProperty('--p',rg.value*10+'%');$('#rto').textContent=+rg.value?'★ '+rg.value:'–'});
   $('#f-type').addEventListener('change',e=>{const t=e.target.value;
     const keep=$$('#rows .row').map(r=>({k:r.querySelector('.k').value,v:r.querySelector('.v').value})).filter(r=>r.v.trim());
     for(const k of PRE[t]||[])if(!keep.some(r=>norm(r.k)===norm(k)))keep.push({k,v:''});
-    $('#rows').innerHTML=keep.map(rowH).join('');$('#media').hidden=!MEDIA.includes(t);$('#cvp').style.setProperty('--c',tc(t));const U=UNIT(t);$('#epsbox').hidden=!MEDIA.includes(t);$('#epslab').textContent=U[0]+' & '+U[2];$('#addssnb').textContent='＋ '+U[0]});
+    $('#rows').innerHTML=keep.map(rowH).join('');$('#cvp').style.setProperty('--c',tc(t))});
   $('#up-cover').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const id=await up(fl);if(id){$('#f-cover').value=id;$('#cvp').innerHTML=`<img src="${img(id)}" alt="">`;S.dirty=true}});
   $('#up-body').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';const lay=S.upLay?.lay||'';S.upLay=null;if(!fl)return;const id=await up(fl);if(id){ins(`\n[[Bild:${id}|Bildunterschrift${lay?'|'+lay:''}]]\n`,'');S.dirty=true;livePv()}});
   $('#up-multi').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';const k=S.upLay?.kind||'Reihe';S.upLay=null;const ids=[];for(const fl of fs){const id=await up(fl);if(id)ids.push(id)}if(ids.length){ins(`\n[[${k}:${ids.join(',')}]]\n`,'');S.dirty=true;livePv()}});
@@ -736,10 +719,9 @@ async function save(){
   const dup=P(title);if(dup&&dup.id!==d.id)return toast('Es gibt schon eine Seite „'+dup.title+'“');
   if(!S.db)return toast('Speichern ist hier nicht verfügbar');
   const old=d.id?S.pages.get(d.id):null,med=MEDIA.includes(d.type);
-  const body={title,type:d.type,parent:d.parent.trim(),status:med?d.status:'',progress:med?d.progress.trim():'',rating:med&&d.rating?+d.rating:0,cover:sid(d.cover),banner:sid(d.banner),
+  const body={title,type:d.type,parent:d.parent.trim(),cover:sid(d.cover),banner:sid(d.banner),
     info:d.info.map(r=>({k:r.k.trim(),v:r.v.trim()})).filter(r=>r.k||r.v),cats:d.cats,tags:d.tags,gallery:d.gallery.filter(x=>sid(x.id)).map(x=>({id:x.id,cap:x.cap.trim()})),rels:d.rels.map(r=>({t:r.t.trim(),k:r.k})).filter(r=>r.t&&norm(r.t)!==norm(title)),
     events:d.events.map(e=>({w:e.w.trim(),o:e.o===''?'':+e.o,t:e.t.trim(),x:e.x.trim()})).filter(e=>e.w||e.t||e.x),
-    seasons:med?d.seasons.map(s=>({name:s.name.trim(),eps:s.eps.map(e=>({n:e.n.trim(),t:e.t.trim(),d:e.d.trim(),seen:e.seen})).filter(e=>e.n||e.t||e.d)})).filter(s=>s.name||s.eps.length):[],
     body:d.body,created:old?.created||Date.now(),updated:Date.now()};
   const btn=$('#sv');btn.disabled=true;btn.textContent='Speichert …';
   const ref=d.id?S.db.doc('pages/'+d.id):S.db.collection('pages').doc();
