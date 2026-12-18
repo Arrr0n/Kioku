@@ -567,6 +567,28 @@ const relLabel=ks=>{const P0=ks.map(x=>({ex:x.startsWith('ehem:'),k:x.replace(/^
   const base=a=>one?(RKP[a[0]]||a[0]):a.every(k=>/ von$/.test(k))?a.map(k=>k.replace(/ von$/,'')).join(' & ')+' von':a.join(' & ');
   const cur=P0.filter(x=>!x.ex).map(x=>x.k),old=P0.filter(x=>x.ex).map(x=>x.k),parts=[];if(cur.length)parts.push(base(cur));if(old.length)parts.push((cur.length?'ehem. ':'Ehem. ')+base(old));return parts.join(' & ')};
 const RREV={...FWD,...Object.fromEntries(Object.entries(FWD).map(([a,b])=>[b,a]))};
+/* ---------- eigene Beziehungsarten ---------- */
+const RK0=[...RK],FWD0={...FWD},EDGEL0={...EDGEL},RKC0={...RKC};
+let CR=LS.get('kioku-rkinds',[]);if(!Array.isArray(CR))CR=[];
+const RKSEL={p:[],g:[],c:[]};
+function applyRK(){const H=LS.get('kioku-hrk',[]);CR=CR.filter(c=>c&&typeof c.n==='string'&&c.n.trim());
+  RK.length=0;RK.push(...RK0.filter(k=>k!=='Sonstiges'),...CR.flatMap(c=>c.rev?[c.n,c.rev]:[c.n]),'Sonstiges');
+  for(const k in FWD)delete FWD[k];Object.assign(FWD,FWD0);for(const k in EDGEL)delete EDGEL[k];Object.assign(EDGEL,EDGEL0);
+  for(const k in RKC)delete RKC[k];Object.assign(RKC,RKC0);
+  for(const c of CR){const col=/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#8e8e93';RKC[c.n]=col;if(c.rev){FWD[c.n]=c.rev;RKC[c.rev]=col;EDGEL[c.n]=c.n+' von'}}
+  for(const k in RREV)delete RREV[k];Object.assign(RREV,FWD,Object.fromEntries(Object.entries(FWD).map(([a,b])=>[b,a])));
+  RKSEL.p=RKP1.filter(k=>!H.includes(k));RKSEL.g=RKG.filter(k=>!H.includes(k));RKSEL.c=CR.flatMap(c=>c.rev?[c.n,c.rev]:[c.n]);
+}
+function rkForm(c){const cur=c||{n:'',rev:'',c:'#bf5af2'};
+  modal(c?'Beziehungsart bearbeiten':'Neue Beziehungsart','Gibt es ein Gegenstück (z. B. Meister ↔ Lehrling), trag es ein. Sonst leer lassen – dann heißt es auf beiden Seiten gleich (z. B. Erzfeind).',c?'Speichern':'Anlegen',()=>{
+    const n=$('#rk-n').value.trim().replace(/\s+/g,' '),rev=$('#rk-r').value.trim().replace(/\s+/g,' '),col=$('#rk-c').value;
+    const bad=x=>!x||x.length>30||/[\[\]|{}<>]/.test(x);if(bad(n)||(rev&&bad(rev))){toast('Bitte einen gültigen Namen eingeben');return false}
+    const taken=x=>RK0.some(k=>norm(k)===norm(x))||CR.some(o=>o!==c&&(norm(o.n)===norm(x)||norm(o.rev||'')===norm(x)));
+    if(taken(n)||(rev&&(taken(rev)||norm(rev)===norm(n)))){toast('Diesen Namen gibt es schon');return false}
+    if(c)Object.assign(c,{n,rev,c:col});else CR.push({n,rev,c:col});LS.set('kioku-rkinds',CR);applyRK();const y=scrollY;render();scrollTo(0,y);toast(c?'Gespeichert':'Beziehungsart angelegt')},
+  `<div style="text-align:left;margin-top:14px;display:grid;gap:10px"><input id="rk-n" value="${esc(cur.n)}" placeholder="Name, z. B. Meister oder Erzfeind" aria-label="Name" maxlength="30"><input id="rk-r" value="${esc(cur.rev||'')}" placeholder="Gegenstück (optional), z. B. Lehrling" aria-label="Gegenstück" maxlength="30">
+   <input type="hidden" id="rk-c" value="${esc(cur.c)}"><div class="sw sws" style="justify-content:center">${ACC.map(([v,l])=>`<button type="button" class="dot${v===cur.c?' on':''}" style="--c:${v}" data-act="rkcol" data-v="${v}" aria-label="${l}"></button>`).join('')}</div></div>`)}
+applyRK();
 const when=ts=>new Date(ts).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
 const bdg=t=>`<span class="bdg" style="--c:${tc(t)}">${esc(t||'Seite')}</span>`;
 const day=ts=>ts?new Date(ts).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'}):'';
@@ -827,7 +849,7 @@ function secRefresh(sec){const P0=[...sec.querySelectorAll('.ipanel')],tab=P0.le
   P0.forEach((x,i)=>x.hidden=i!==cur)}
 const ctH=t=>`<div class="ctab"><div class="ssh"><input class="ctn" value="${esc(t.name)}" placeholder="Tab-Name, z. B. Geschichte" aria-label="Tab-Name"><button type="button" class="x" data-act="delx" aria-label="Tab entfernen">×</button></div><textarea class="ctb mdt" rows="6" placeholder="Inhalt … / für Befehle, [[ für Links" aria-label="Inhalt des Tabs">${esc(t.body)}</textarea></div>`;
 const segH=(id,opts,cur)=>{const i=Math.max(0,opts.findIndex(o=>o[0]===cur));return `<div class="seg" data-seg="${id}" style="--n:${opts.length};--i:${i}">${opts.map(([v,l],k)=>`<button type="button" class="${k===i?'on':''}" data-sv="${v}" data-i="${k}">${l}</button>`).join('')}</div>`};
-const relH=r=>`<div class="rel"><input class="rt" list="titles" value="${esc(r.t)}" placeholder="Seite, z. B. Zoro" aria-label="Verbundene Seite"><select class="rk" aria-label="Art der Beziehung"><optgroup label="Personen">${RKP1.map(k=>`<option${k===r.k?' selected':''}>${k}</option>`).join('')}</optgroup><optgroup label="Gruppen, Orte, Gegenstände">${RKG.map(k=>`<option${k===r.k?' selected':''}>${k}</option>`).join('')}</optgroup><option${r.k==='Sonstiges'?' selected':''}>Sonstiges</option></select><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="rn" value="${esc(r.n||'')}" placeholder="Zusatz (optional), z. B. Schwester" aria-label="Zusatz"><label class="exl"><input type="checkbox" class="rex"${r.ex?' checked':''}><span>ehemalig</span></label></div>`;
+const relH=r=>`<div class="rel"><input class="rt" list="titles" value="${esc(r.t)}" placeholder="Seite, z. B. Zoro" aria-label="Verbundene Seite"><select class="rk" aria-label="Art der Beziehung">${(()=>{const o=k=>`<option${k===r.k?' selected':''}>${esc(k)}</option>`,all0=[...RKSEL.p,...RKSEL.g,...RKSEL.c,'Sonstiges'];return (r.k&&!all0.includes(r.k)?o(r.k):'')+(RKSEL.p.length?`<optgroup label="Personen">${RKSEL.p.map(o).join('')}</optgroup>`:'')+(RKSEL.g.length?`<optgroup label="Gruppen, Orte, Gegenstände">${RKSEL.g.map(o).join('')}</optgroup>`:'')+(RKSEL.c.length?`<optgroup label="Eigene">${RKSEL.c.map(o).join('')}</optgroup>`:'')+o('Sonstiges')})()}</select><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="rn" value="${esc(r.n||'')}" placeholder="Zusatz (optional), z. B. Schwester" aria-label="Zusatz"><label class="exl"><input type="checkbox" class="rex"${r.ex?' checked':''}><span>ehemalig</span></label></div>`;
 const evH=e=>`<div class="evr"><input class="ew" value="${esc(e.w)}" placeholder="Wann? z. B. Folge 12" aria-label="Zeitpunkt"><input class="eo" type="number" step="any" inputmode="decimal" value="${esc(e.o)}" placeholder="Sortierzahl" aria-label="Sortierzahl"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="et2" value="${esc(e.t)}" placeholder="Was passiert?" aria-label="Ereignis"><textarea class="ex" rows="2" placeholder="Details (optional, [[Links]] gehen)" aria-label="Details">${esc(e.x)}</textarea></div>`;
 const epH=e=>`<div class="ep"${e.seen?' data-seen="1"':''}><input class="en" value="${esc(e.n)}" placeholder="Nr." aria-label="Nummer"><input class="et" value="${esc(e.t)}" placeholder="Titel" aria-label="Titel"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="ed2" value="${esc(e.d)}" placeholder="Kurzbeschreibung (optional)" aria-label="Kurzbeschreibung"></div>`;
 const ssH=s=>`<div class="ssn"><div class="ssh"><input class="sn" value="${esc(s.name)}" placeholder="Name, z. B. Staffel 1 oder Arc 1" aria-label="Name"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button></div><div class="eps">${(s.eps||[]).map(epH).join('')}</div><div class="acts"><button type="button" class="btn" data-act="addep">＋ Eintrag</button><button type="button" class="btn" data-act="addeps">＋ Mehrere</button></div></div>`;
@@ -948,6 +970,11 @@ function vHelp(){
     const cu=CT.map((t,i)=>`<li class="nt"><div class="hrow"><span class="ic" style="--c:${esc(TC[t.n])}">${esc(t.n.slice(0,1).toUpperCase())}</span><span class="t">${esc(t.n)}<span class="m" style="display:block">Eigener Typ${cnt(t.n)?' · '+cnt(t.n)+' Seiten':''}</span></span><button class="mv" data-act="tedit" data-i="${i}" aria-label="${esc(t.n)} bearbeiten">✎</button><button class="mv dan" data-act="tdel" data-i="${i}" aria-label="${esc(t.n)} löschen">×</button></div></li>`).join('');
     return cu+bi+`<li class="nt"><button data-act="tnew"><span class="ic" style="--c:var(--acc)">＋</span><span class="t" style="color:var(--acc)">Neuer Seitentyp</span></button></li>`+(HT.length?`<li class="nt"><button data-act="trestore"><span class="ic" style="--c:#8e8e93">↺</span><span class="t">Entfernte Standard-Typen zurückholen (${HT.length})</span></button></li>`:'')})()}</ul>
   <p class="gf">Entfernte Typen verschwinden nur aus der Auswahl – Seiten mit diesem Typ bleiben erhalten.</p>
+  <h2 class="gh">Beziehungsarten</h2><ul class="lst">${(()=>{const H=LS.get('kioku-hrk',[]),used=k=>{let n=0;for(const p of all())for(const r of p.rels||[])if(r.k===k)n++;return n};
+    const cu=CR.map((c,i)=>`<li class="nt"><div class="hrow"><span class="ic" style="--c:${esc(RKC[c.n])}">${esc(c.n.slice(0,1).toUpperCase())}</span><span class="t">${esc(c.n)}${c.rev?' ↔ '+esc(c.rev):''}<span class="m" style="display:block">Eigene Art</span></span><button class="mv" data-act="rkedit" data-i="${i}" aria-label="${esc(c.n)} bearbeiten">✎</button><button class="mv dan" data-act="rkdel" data-i="${i}" aria-label="${esc(c.n)} löschen">×</button></div></li>`).join('');
+    const revs=Object.values(FWD0),bi=[...RKP1,...RKG].filter(k=>!H.includes(k)&&!revs.includes(k)).map(k=>{const u=used(k)+(FWD0[k]?used(FWD0[k]):0);return `<li class="nt"><div class="hrow"><span class="ic" style="--c:${RKC[k]||'#8e8e93'}">${esc(k.slice(0,1))}</span><span class="t">${esc(k)}${FWD0[k]?' ↔ '+esc(FWD0[k]):''}<span class="m" style="display:block">Standard${u?' · '+u+'× benutzt':''}</span></span><button class="mv dan" data-act="rkhide" data-k="${esc(k)}" aria-label="${esc(k)} entfernen">×</button></div></li>`}).join('');
+    return cu+bi+`<li class="nt"><button data-act="rknew"><span class="ic" style="--c:var(--acc)">＋</span><span class="t" style="color:var(--acc)">Neue Beziehungsart</span></button></li>`+(H.length?`<li class="nt"><button data-act="rkrestore"><span class="ic" style="--c:#8e8e93">↺</span><span class="t">Entfernte Standard-Arten zurückholen (${H.filter(k=>!revs.includes(k)).length})</span></button></li>`:'')})()}</ul>
+  <p class="gf">Entfernte Arten verschwinden nur aus der Auswahl – eingetragene Beziehungen bleiben erhalten.</p>
   <h2 class="gh">Daten</h2>
   <ul class="lst">${row('data-act="exp"',ICO.down,'#30d158','Sicherung herunterladen')}<li class="nt"><label class="lr" for="impf"><span class="ic" style="--c:#ff9f0a">${SV(ICO.up)}</span><span class="t">Sicherung laden</span></label><input type="file" id="impf" accept=".json,application/json"></li></ul>
   <p class="gf">Nur auf diesem Gerät gespeichert – lade regelmäßig eine Sicherung herunter.</p>
@@ -1232,6 +1259,12 @@ document.addEventListener('click',e=>{
     const j=i+(+el.dataset.d);if(j<0||j>=h.length)return;[h[i],h[j]]=[h[j],h[i]];LS.set('kioku-home',h);const y=scrollY;render();scrollTo(0,y);return}
   if(a==='tnew')return typeForm(null);
   if(a==='tedit')return typeForm(CT[+el.dataset.i]);
+  if(a==='rknew')return rkForm(null);
+  if(a==='rkedit'){const c=CR[+el.dataset.i],old={...c};rkForm(c);return}
+  if(a==='rkdel'){const c=CR[+el.dataset.i];return modal('„'+c.n+'“ löschen?','Eingetragene Beziehungen dieser Art bleiben erhalten, werden aber grau angezeigt.','Löschen',()=>{CR.splice(CR.indexOf(c),1);LS.set('kioku-rkinds',CR);applyRK();const y=scrollY;render();scrollTo(0,y)})}
+  if(a==='rkhide'){const k=el.dataset.k;return modal('„'+k+'“ entfernen?','Die Art verschwindet aus der Auswahl. Eingetragene Beziehungen bleiben erhalten.','Entfernen',()=>{const H=LS.get('kioku-hrk',[]);if(!H.includes(k))H.push(k);const fw=FWD0[k]||Object.keys(FWD0).find(x=>FWD0[x]===k);if(fw){const pair=FWD0[k]?FWD0[k]:fw;if(!H.includes(pair))H.push(pair)}LS.set('kioku-hrk',H);applyRK();const y=scrollY;render();scrollTo(0,y)})}
+  if(a==='rkrestore'){LS.set('kioku-hrk',[]);applyRK();const y=scrollY;render();scrollTo(0,y);toast('Standard-Arten sind wieder da');return}
+  if(a==='rkcol'){$('#rk-c').value=el.dataset.v;$$('[data-act=rkcol]').forEach(b=>b.classList.toggle('on',b===el));return}
   if(a==='thide'){const t=el.dataset.n;return modal('„'+t+'“ entfernen?','Der Typ verschwindet aus der Auswahl. Seiten mit diesem Typ bleiben erhalten.','Entfernen',()=>{const H=LS.get('kioku-htypes',[]);if(!H.includes(t))H.push(t);LS.set('kioku-htypes',H);applyTypes();const y=scrollY;render();scrollTo(0,y)})}
   if(a==='trestore'){LS.set('kioku-htypes',[]);applyTypes();const y=scrollY;render();scrollTo(0,y);toast('Standard-Typen sind wieder da');return}
   if(a==='tdel'){const t=CT[+el.dataset.i];return modal('„'+t.n+'“ löschen?','Seiten mit diesem Typ bleiben erhalten, werden aber grau angezeigt, bis du ihnen einen anderen Typ gibst.','Löschen',()=>{CT.splice(CT.indexOf(t),1);delete TC[t.n];delete PRE[t.n];delete PL[t.n];LS.set('kioku-types',CT);applyTypes();const y=scrollY;render();scrollTo(0,y)})}
@@ -1314,7 +1347,7 @@ async function exportAll(){
   toast('Sicherung wird erstellt …');
   const im=await tx('images','readonly',o=>o.getAll()),images={};
   for(const x of im)images[x.id]=await toData(x.blob);
-  const blob=new Blob([JSON.stringify({app:'mein-wiki',v:2,date:Date.now(),pages:all(),images,settings:{acc:ACCUR,mode:MODE,home:homeCfg(),types:CT,htypes:LS.get('kioku-htypes',[])}})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'mein-wiki',v:2,date:Date.now(),pages:all(),images,settings:{acc:ACCUR,mode:MODE,home:homeCfg(),types:CT,htypes:LS.get('kioku-htypes',[]),rkinds:CR,hrk:LS.get('kioku-hrk',[])}})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kioku-sicherung-'+new Date().toLocaleDateString('sv')+'.json';document.body.append(a);a.click();a.remove();
   toast('Sicherung heruntergeladen');
 }
@@ -1326,7 +1359,7 @@ document.addEventListener('change',async e=>{
   modal('Sicherung laden?',pages.length+' Seiten und '+Object.keys(images).length+' Bilder werden geladen. Seiten mit gleicher ID werden überschrieben.','Laden',async()=>{
     for(const [id,u] of Object.entries(images)){if(!sid(id)||typeof u!=='string'||!u.startsWith('data:image/'))continue;const [h,b64]=u.split(',');const bin=atob(b64),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);const blob=new Blob([arr],{type:h.slice(5).split(';')[0]});await tx('images','readwrite',o=>o.put({id,blob}));S.urls.set(id,URL.createObjectURL(blob))}
     let c=0;for(const p of pages){if(!p||typeof p.title!=='string'||!sid(p.id))continue;const {id,...rest}=p;await ref(id).set(rest);c++}
-    const st=d&&d.settings;if(st){if(Array.isArray(st.htypes))LS.set('kioku-htypes',st.htypes);if(Array.isArray(st.types)){CT=st.types;LS.set('kioku-types',CT)}applyTypes();if(Array.isArray(st.home))LS.set('kioku-home',st.home);if(['dark','light','system'].includes(st.mode)){MODE=st.mode;LS.set('kioku-mode',MODE);applyMode()}if(ACC.some(a=>a[0]===st.acc)){ACCUR=st.acc;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}}}
+    const st=d&&d.settings;if(st){if(Array.isArray(st.htypes))LS.set('kioku-htypes',st.htypes);if(Array.isArray(st.hrk))LS.set('kioku-hrk',st.hrk);if(Array.isArray(st.rkinds)){CR=st.rkinds;LS.set('kioku-rkinds',CR)}applyRK();if(Array.isArray(st.types)){CT=st.types;LS.set('kioku-types',CT)}applyTypes();if(Array.isArray(st.home))LS.set('kioku-home',st.home);if(['dark','light','system'].includes(st.mode)){MODE=st.mode;LS.set('kioku-mode',MODE);applyMode()}if(ACC.some(a=>a[0]===st.acc)){ACCUR=st.acc;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}}}
     render();toast(c+' Seiten geladen');
   });
 });
