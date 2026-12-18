@@ -42,6 +42,7 @@ header{position:sticky;top:0;z-index:30;padding-top:var(--sat);background:var(--
 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:52px;max-width:1000px;margin:0 auto;padding:0 8px}
 .logo{background:none;border:0;font-weight:700;font-size:17px;letter-spacing:-.02em}
 .logo i{font-style:normal;color:var(--acc)}
+.nb[hidden]{visibility:hidden}
 .nb{justify-self:start;display:flex;align-items:center;background:none;border:0;color:var(--acc);font-size:17px;min-height:44px;padding:0 6px}
 .nb svg{width:26px;height:26px}
 .nb.plus{justify-self:end;width:36px;height:36px;min-height:0;padding:0;justify-content:center;border-radius:50%;background:var(--acc);color:#fff;box-shadow:0 4px 16px rgba(255,55,95,.45)}
@@ -630,7 +631,7 @@ document.addEventListener('click',e=>{
   const w=e.target.closest('[data-w]');if(w){const [a,b]=w.dataset.w.replace(/\\n/g,'\n').split(/\|(?=[^|]*$)/);w.dataset.w==='||||'?ins('||','||'):ins(a,b);return}
   const el=e.target.closest('[data-act],[data-nav],[data-id],[data-t]');if(!el)return;
   const a=el.dataset.act,n=el.dataset.nav;
-  if(n){if(['home','werke','cats','more','search'].includes(n)&&!(S.view.v==='edit'&&S.dirty)){S.hist=[]}const top=['home','werke','cats','more','search'].includes(n);const go0=go;const go=(v)=>go0(v,!top);if(n==='home')go({v:'home'});if(n==='werke')go({v:'list',k:'media'});if(n==='all')go({v:'list',k:'all'});if(n==='cats')go({v:'cats'});if(n==='more')go({v:'help'});if(n==='search')go({v:'search',q:''});
+  if(n){const top=['home','werke','cats','more','search'].includes(n),gt=v=>{if(top&&!(S.view.v==='edit'&&S.dirty))S.hist=[];go(v,!top)};if(n==='home')gt({v:'home'});if(n==='werke')gt({v:'list',k:'media'});if(n==='all')gt({v:'list',k:'all'});if(n==='cats')gt({v:'cats'});if(n==='more')gt({v:'help'});if(n==='search')gt({v:'search',q:''});
     if(n==='rand'){const ps=all();ps.length?go({v:'page',id:ps[Math.floor(Math.random()*ps.length)].id}):toast('Noch keine Seiten')}return}
   if(a==='home')return go({v:'home'});
   if(a==='new')return go({v:'edit',pre:{type:'Anime'}});
