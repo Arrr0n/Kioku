@@ -413,6 +413,10 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .fns li{display:flex;gap:10px;align-items:baseline;padding:10px 14px;font-size:14px;color:var(--mut);line-height:1.45}.fns li+li{border-top:.5px solid var(--line)}
 .fns li span{color:var(--ink)}.fnn{flex:none;font-weight:700;color:var(--acc);text-decoration:none;font-size:13px;min-width:44px}
 .flash{animation:flash 1.6s var(--ease)}@keyframes flash{0%,40%{background:color-mix(in srgb,var(--acc) 30%,transparent)}100%{background:transparent}}
+.fbar{position:fixed;z-index:79;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px;border-radius:18px;background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:0 12px 34px rgba(0,0,0,.45);animation:pop2 .3s var(--spring)}
+.fbar[hidden]{display:none}.btn[hidden]{display:none!important}.fbar::-webkit-scrollbar{display:none}
+.fbar button{flex:none;min-height:40px;min-width:42px;padding:0 12px;border:0;border-radius:12px;background:var(--fill);font-size:14px;font-weight:600}
+.fbar button:active{transform:scale(.92)}
 </style>
 </head>
 <body>
@@ -431,6 +435,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 
 <div id="toast" hidden></div>
 <div id="pop" class="pop" role="listbox" aria-label="Vorschläge" hidden></div>
+<div id="fbar" class="fbar" role="toolbar" aria-label="Infobox-Feld formatieren" hidden><button type="button" data-fb="Fett"><b>B</b></button><button type="button" data-fb="Kursiv"><i>I</i></button><button type="button" data-fb="Durchgestrichen"><s>S</s></button><button type="button" data-fb="Fußnote">¹ Fußnote</button><button type="button" data-fb="Link">[[ ]]</button><button type="button" data-fb="Textfarbe">Farbe</button><button type="button" data-fb="Markieren">Marker</button><button type="button" data-fb="Spoiler">Spoiler</button></div>
 <div id="mo"></div>
 
 <script>
@@ -748,7 +753,7 @@ async function loadHist(id){
   el.innerHTML=l.length?l.map(h=>`<div class="hi"><div><b>${esc(when(h.ts))}</b><span class="hint"> · ${esc(h.data.title)} · ${(h.data.body||'').length} Zeichen</span></div><div class="acts"><button class="btn" data-act="hview" data-h="${h.hid}">Ansehen</button><button class="btn" data-act="hrest" data-h="${h.hid}">Wiederherstellen</button></div><div class="prose hv" hidden></div></div>`).join(''):'<p class="hint" style="padding:16px;margin:0">Noch keine früheren Fassungen – sie entstehen, sobald du die Seite bearbeitest und speicherst.</p>';
 }
 
-const rowH=r=>`<div class="row"><input class="k" value="${esc(r.k)}" placeholder="Feld, z. B. Alias" aria-label="Feldname"><button type="button" class="x" data-act="delrow" aria-label="Feld entfernen">×</button><textarea class="v" rows="${Math.max(1,String(r.v||'').split('\n').length)}" placeholder="Wert (mehrere: je eine Zeile)" aria-label="Wert">${esc(r.v)}</textarea></div>`;
+const rowH=r=>`<div class="row"><input class="k" value="${esc(r.k)}" placeholder="Feld, z. B. Alias" aria-label="Feldname"><button type="button" class="x" data-act="delrow" aria-label="Feld entfernen">×</button><textarea class="v mdt" rows="${Math.max(1,String(r.v||'').split('\n').length)}" placeholder="Wert (mehrere: je eine Zeile)" aria-label="Wert">${esc(r.v)}</textarea></div>`;
 const panH=t=>`<div class="ipanel" data-name="${esc(t.name||'')}"><div class="rows">${(t.fields||[]).map(rowH).join('')}</div></div>`;
 const secH=x=>`<div class="ibsec" data-cur="0"><div class="ibsh"><input class="ist" value="${esc(x.title)}" placeholder="Überschrift (optional), z. B. Im echten Leben" aria-label="Überschrift des Abschnitts"><button type="button" class="x" data-act="delx" aria-label="Abschnitt entfernen">×</button></div>
  <div class="istabs" role="tablist"></div><div class="istn" hidden><input class="itn" placeholder="Name des Unter-Tabs, z. B. Aktuell" aria-label="Name des Unter-Tabs" maxlength="30"><button type="button" class="mv" data-act="istmv" data-d="-1" aria-label="Unter-Tab nach links">←</button><button type="button" class="mv" data-act="istmv" data-d="1" aria-label="Unter-Tab nach rechts">→</button><button type="button" class="mv dan" data-act="istdel" aria-label="Unter-Tab löschen">×</button></div>
@@ -792,7 +797,7 @@ function vEdit(v){
   </div>
   <div class="box2"><b>Banner</b><p class="hint">Breites Titelbild oben auf der Seite – am besten im Querformat.</p>${slotH('banner',d.banner,d.bannerPos)}</div>
   <div class="box2"><b>Cover</b><p class="hint">Erscheint auf Karten, in Listen und im Beziehungsnetz – nicht auf der Seite selbst.</p><div class="slotc">${slotH('cover',d.cover,d.coverPos)}</div></div>
-  <div class="box2"><b>Infobox</b><p class="hint">Wie bei Fandom: Abschnitte mit Überschrift, mehrere Werte je eine Zeile, Zusätze in (Klammern). Mit „＋ Unter-Tab“ wird ein Abschnitt umschaltbar, z. B. „Aktuell“ / „Früher“. Alle Namen kannst du selbst vergeben.</p><div id="ibs">${d.ibox.map(secH).join('')}</div>${d.ibox.length?'':'<p class="hint" id="ibempty">Noch keine Abschnitte – leg den ersten an.</p>'}<button type="button" class="btn" data-act="addsec">＋ Abschnitt</button>
+  <div class="box2"><b>Infobox</b><p class="hint">Wie bei Fandom: Abschnitte mit Überschrift, mehrere Werte je eine Zeile, Zusätze in (Klammern). In den Feldern gehen Fett, Durchstreichen, Fußnoten, Links und Farben – über die Leiste unten oder mit /. Mit „＋ Unter-Tab“ wird ein Abschnitt umschaltbar, z. B. „Aktuell“ / „Früher“. Alle Namen kannst du selbst vergeben.</p><div id="ibs">${d.ibox.map(secH).join('')}</div>${d.ibox.length?'':'<p class="hint" id="ibempty">Noch keine Abschnitte – leg den ersten an.</p>'}<button type="button" class="btn" data-act="addsec">＋ Abschnitt</button>
    <div class="ibrow"><span><b>Beziehungen in der Infobox</b><br><span class="hint">Werden automatisch als eigener Abschnitt angezeigt.</span></span><input type="hidden" id="f-ibrel" value="${(d.ibrel||{}).show===false?0:1}"><button type="button" class="swi${(d.ibrel||{}).show===false?'':' on'}" role="switch" aria-checked="${(d.ibrel||{}).show!==false}" aria-label="Beziehungen in der Infobox zeigen" data-act="ibrelsw"><i></i></button></div>
    <input id="f-ibrelt" value="${esc((d.ibrel||{}).title||'')}" placeholder="Überschrift dafür (Standard: Beziehungen)" aria-label="Überschrift des Beziehungen-Abschnitts" maxlength="40"></div>
   <div class="box2"><b>Design dieser Seite</b>
@@ -1017,14 +1022,14 @@ document.addEventListener('change',async e=>{const k=e.target.dataset?.slotup;if
 const TXC={rot:'#ff453a',orange:'#ff9f0a',gelb:'#ffd60a',grün:'#30d158',mint:'#66d4cf',blau:'#0a84ff',lila:'#bf5af2',pink:'#ff375f',grau:'#8e8e93'};
 const CMDS=[
  {n:'Überschrift',s:'Titel',ic:'H2',a:'\n## ',b:'',cat:'Text'},{n:'Unterüberschrift',s:'Untertitel',ic:'H3',a:'\n### ',b:'',cat:'Text'},
- {n:'Fett',ic:'B',a:'**',b:'**',cat:'Text'},{n:'Kursiv',ic:'I',a:'*',b:'*',cat:'Text'},
- {n:'Textfarbe',s:'Farbe',ic:'A',color:'tc',cat:'Text'},{n:'Markieren',s:'Marker',ic:'▍',color:'hl',cat:'Text'},
+ {n:'Fett',ic:'B',a:'**',b:'**',cat:'Text',il:1},{n:'Kursiv',ic:'I',a:'*',b:'*',cat:'Text',il:1},{n:'Durchgestrichen',s:'Durch',ic:'S̶',a:'~~',b:'~~',cat:'Text',il:1},
+ {n:'Textfarbe',s:'Farbe',ic:'A',color:'tc',cat:'Text',il:1},{n:'Markieren',s:'Marker',ic:'▍',color:'hl',cat:'Text',il:1},
  {n:'Großer Text',s:'Groß',ic:'A+',a:'\n[groß] ',b:'',cat:'Text'},{n:'Kleiner Text',s:'Klein',ic:'a',a:'\n[klein] ',b:'',cat:'Text'},
  {n:'Zentriert',s:'Mitte',ic:'≡',a:'\n[mitte] ',b:'',cat:'Text'},{n:'Rechtsbündig',s:'Rechts',ic:'⇥',a:'\n[rechts] ',b:'',cat:'Text'},
- {n:'Fußnote',s:'Fußnote',ic:'¹',a:'[^',b:']',cat:'Text'},{n:'Liste',ic:'•',a:'\n- ',b:'',cat:'Text'},{n:'Nummerierte Liste',s:'1. Liste',ic:'1.',a:'\n1. ',b:'',cat:'Text'},
+ {n:'Fußnote',s:'Fußnote',ic:'¹',a:'[^',b:']',cat:'Text',il:1},{n:'Liste',ic:'•',a:'\n- ',b:'',cat:'Text'},{n:'Nummerierte Liste',s:'1. Liste',ic:'1.',a:'\n1. ',b:'',cat:'Text'},
  {n:'Zitat',ic:'❝',a:'\n> ',b:'',cat:'Bausteine'},{n:'Charakter-Zitat',s:'Zitat mit Bild',ic:'❞',a:'\n[[Zitat:',b:'|Was gesagt wurde|Folge 1]]\n',cat:'Bausteine'},
- {n:'Seiten-Karte',ic:'▭',a:'\n[[Karte:',b:']]\n',cat:'Bausteine'},{n:'Link',ic:'[[',a:'[[',b:']]',cat:'Bausteine'},
- {n:'Ausklappbarer Abschnitt',s:'Ausklappbar',ic:'▾',a:'\n+++ Titel\n',b:'\n+++\n',sel:5,cat:'Bausteine'},{n:'Spoiler',ic:'▒',a:'||',b:'||',cat:'Bausteine'},
+ {n:'Seiten-Karte',ic:'▭',a:'\n[[Karte:',b:']]\n',cat:'Bausteine'},{n:'Link',ic:'[[',a:'[[',b:']]',cat:'Bausteine',il:1},
+ {n:'Ausklappbarer Abschnitt',s:'Ausklappbar',ic:'▾',a:'\n+++ Titel\n',b:'\n+++\n',sel:5,cat:'Bausteine'},{n:'Spoiler',ic:'▒',a:'||',b:'||',cat:'Bausteine',il:1},
  {n:'Spalten',ic:'▥',a:'\n:::spalten\n',b:'\n::\nRechte Spalte\n:::\n',cat:'Bausteine'},
  {n:'Info-Box',s:'Info',ic:'i',a:'\n:::info Info\n',b:'\n:::\n',sel:4,cat:'Bausteine'},{n:'Tipp-Box',s:'Tipp',ic:'✓',a:'\n:::tipp Tipp\n',b:'\n:::\n',sel:4,cat:'Bausteine'},
  {n:'Warn-Box',s:'Achtung',ic:'!',a:'\n:::warnung Achtung\n',b:'\n:::\n',sel:7,cat:'Bausteine'},{n:'Farbige Box',s:'Farb-Box',ic:'◼',color:'box',cat:'Bausteine'},
@@ -1039,7 +1044,7 @@ function caretXY(ta){const m=document.createElement('div'),cs=getComputedStyle(t
   Object.assign(m.style,{position:'absolute',visibility:'hidden',whiteSpace:'pre-wrap',overflowWrap:'break-word',top:'0',left:'-9999px'});
   m.textContent=ta.value.slice(0,ta.selectionStart);const s=document.createElement('span');s.textContent='\u200b';m.append(s);document.body.append(m);
   const r={x:s.offsetLeft,y:s.offsetTop,h:parseFloat(cs.lineHeight)||24};m.remove();return r}
-function closePop(){S.pop=null;const p=$('#pop');if(p)p.hidden=true}
+function closePop(){S.pop=null;const p=$('#pop');if(p)p.hidden=true;fbarShow()}
 function showPop(items){
   const ta=TA(),p=$('#pop');if(!ta||!items.length)return closePop();
   const mode=S.pop.mode,grid=mode!=='link';if(!grid)items=items.slice(0,6);
@@ -1048,7 +1053,7 @@ function showPop(items){
   const head=mode==='cmd'&&!S.pop.q?`<div class="pcat">${PCATS.map(c=>`<button type="button" data-pc="${c}" class="${(S.popCat||'Text')===c?'on':''}">${c}</button>`).join('')}</div>`:mode==='color'?`<div class="pcat"><span>${esc(S.pop.c.n)}: Farbe wählen</span></div>`:'';
   p.innerHTML=head+items.map((it,i)=>grid?`<button type="button" role="option" class="${i===S.pop.sel?'on':''}" data-pi="${i}"><span class="pi"${it.col?` style="background:${it.col};color:#fff"`:''}>${esc(it.ic)}</span>${esc(it.l)}</button>`:`<button type="button" role="option" class="${i===S.pop.sel?'on':''}" data-pi="${i}"><span class="pi">${esc(it.ic)}</span><span>${esc(it.l)}${it.s?`<small>${esc(it.s)}</small>`:''}</span></button>`).join('')
     +(grid?'<button type="button" class="px" data-pi="x" aria-label="Menü schließen"><span class="pi">✕</span>Schließen</button>':'');
-  p.hidden=false;
+  p.hidden=false;const fb=$('#fbar');if(fb)fb.hidden=true;
   const vv=window.visualViewport,vt=vv?vv.offsetTop:0,vh=vv?vv.height:innerHeight,w=Math.min(innerWidth-16,520);
   p.style.width=w+'px';p.style.left=Math.round((innerWidth-w)/2)+'px';
   p.style.top=Math.max(vt+8,vt+vh-p.offsetHeight-10)+'px';
@@ -1063,8 +1068,8 @@ function bodyInput(){
     const it=hits.map(p=>({l:p.title,s:p.type,ic:p.type.slice(0,1),t:p.title}));if(m[2].trim()&&!P(m[2]))it.push({l:m[2].trim(),s:'Neue Seite (noch nicht angelegt)',ic:'＋',t:m[2].trim()});
     return showPop(it)}
   if(m=before.match(/(^|\s)\/([a-zäöüß\- ]{0,24})$/i)){const q=norm(m[2]);
-    const it=CMDS.filter(c=>q?(norm(c.n).includes(q)||norm(c.s||'').includes(q)):c.cat===(S.popCat||'Text')).map(c=>({l:c.s||c.n,ic:c.ic,c}));if(!it.length)return closePop();
-    const st=pos-m[2].length-1;if(S.popOff===st)return closePop();S.pop={mode:'cmd',q,start:st,sel:S.pop?.mode==='cmd'?S.pop.sel:null};return showPop(it)}
+    const ibf=ta.classList.contains('v');const it=CMDS.filter(c=>ibf?c.il&&(!q||norm(c.n).includes(q)||norm(c.s||'').includes(q)):q?(norm(c.n).includes(q)||norm(c.s||'').includes(q)):c.cat===(S.popCat||'Text')).map(c=>({l:c.s||c.n,ic:c.ic,c}));if(!it.length)return closePop();
+    const st=pos-m[2].length-1;if(S.popOff===st)return closePop();S.pop={mode:'cmd',q:q||(ta.classList.contains('v')?' ':''),start:st,sel:S.pop?.mode==='cmd'?S.pop.sel:null};return showPop(it)}
   closePop();
 }
 function runIns(c){ins(c.a,c.b);if(c.sel){const ta=TA(),e=ta.selectionStart;ta.setSelectionRange(e-c.sel-1,e-1)}livePv();bodyInput()}
@@ -1084,7 +1089,15 @@ function pickPop(i){
 let pvT;function livePv(){if(!$('#pv')||S.pvm==='w')return;clearTimeout(pvT);pvT=setTimeout(()=>{const pv=$('#pv');if(!pv)return;const v=(S.ta&&document.body.contains(S.ta)?S.ta:$('#f-body'))?.value||'';S.fn=[];S.fnSeen=new Set();const h=md(v).html;pv.innerHTML=h?h+fnList():'<p class="hint">Hier erscheint die Vorschau.</p>'},150)}
 document.addEventListener('input',e=>{if(e.target.matches?.('.row textarea.v')){e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'}});
 document.addEventListener('input',e=>{if(e.target.classList?.contains('itn')){const sec=e.target.closest('.ibsec'),pn=sec.querySelectorAll('.ipanel')[+sec.dataset.cur];pn.dataset.name=e.target.value;const b=sec.querySelector('.istabs .on');if(b)b.textContent=e.target.value||'Tab '+(+sec.dataset.cur+1);S.dirty=true}});
-document.addEventListener('focusin',e=>{if(isMdt(e.target))S.ta=e.target});
+function fbarShow(){const fb=$('#fbar'),a=document.activeElement;if(!fb)return;if(!(a&&a.matches?.('.row textarea.v'))||S.pop){fb.hidden=true;return}
+  fb.hidden=false;const vv=window.visualViewport,vt=vv?vv.offsetTop:0,vh=vv?vv.height:innerHeight,w=Math.min(innerWidth-16,520);fb.style.width=w+'px';fb.style.left=Math.round((innerWidth-w)/2)+'px';fb.style.top=(vt+vh-fb.offsetHeight-10)+'px'}
+document.addEventListener('focusin',e=>{if(isMdt(e.target))S.ta=e.target;fbarShow()});
+document.addEventListener('focusout',()=>setTimeout(fbarShow,120));
+window.visualViewport?.addEventListener('resize',fbarShow);window.visualViewport?.addEventListener('scroll',fbarShow);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#fbar'))e.preventDefault()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('#fbar [data-fb]');if(!b)return;e.preventDefault();e.stopPropagation();const ta=TA();const c=CMDS.find(x=>x.n===b.dataset.fb);if(!c||!ta)return;ta.focus();
+  if(c.color){S.pop={mode:'color',c,start:ta.selectionStart,sel:null};return showPop(Object.entries(TXC).map(([k,v])=>({l:k[0].toUpperCase()+k.slice(1),ic:'',col:v,k})))}
+  runIns(c);S.dirty=true},true);
 document.addEventListener('input',e=>{if(isMdt(e.target)){S.ta=e.target;bodyInput();livePv()}});
 document.addEventListener('keydown',e=>{if(!isMdt(e.target)||!S.pop)return;const n=S.pop.items.length;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();S.pop.sel=((S.pop.sel<0?(e.key==='ArrowDown'?-1:0):S.pop.sel)+(e.key==='ArrowDown'?1:n-1))%n;showPop(S.pop.items)}
