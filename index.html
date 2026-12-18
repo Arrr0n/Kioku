@@ -431,6 +431,59 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .grp{padding:0}.gr{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 16px;min-height:56px}.gr+.gr{border-top:.5px solid var(--line)}
 .gr .t{font-weight:600;font-size:16px}.gr.col{flex-direction:column;align-items:flex-start;gap:12px;padding:14px 16px}
 .rv{margin-left:auto;margin-right:4px}
+.gc{background:color-mix(in srgb,var(--card) 84%,transparent);border:.5px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:26px;box-shadow:0 12px 34px rgba(0,0,0,.22);padding:6px 20px;margin:0 0 14px;animation:vin .55s var(--ease) backwards;animation-delay:calc(var(--d,0)*50ms)}
+.gc.prose{max-width:none}.gc.prose>h2:first-child{margin-top:16px}.gc.prose>:last-child{margin-bottom:16px}
+.gc.prose h2{display:flex;align-items:center;gap:10px}.gc.prose h2::before{content:'';width:8px;height:22px;border-radius:4px;background:var(--acc);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 60%,transparent);flex:none}
+.gcs{padding:16px 20px 12px}.gh2{font-size:20px;font-weight:700;letter-spacing:-.025em;margin:0 0 12px}
+.gh3{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 8px}.gh3 i{width:8px;height:8px;border-radius:50%;background:var(--c)}.gh3 span{margin-left:auto;font-weight:500}
+.row-s.sm{margin:0 -20px;padding:4px 20px 12px}.row-s.sm .card{flex-basis:112px}.row-s.sm .cv{border-radius:16px}.row-s.sm .cv span{font-size:14px}.row-s.sm .ct{font-size:14px}
+.pch{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px}
+.pchip{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border:0;border-radius:999px;background:var(--fill);font-weight:600;font-size:14px}.pchip .th{width:30px;height:30px;border-radius:50%}
+.tocc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:2px 16px}.tocc::-webkit-scrollbar{display:none}
+.tocc a{flex:none;padding:8px 14px;border-radius:999px;background:color-mix(in srgb,var(--card) 84%,transparent);border:.5px solid color-mix(in srgb,var(--ink) 9%,transparent);text-decoration:none;color:var(--ink);font-size:14px;font-weight:600}
+.hero2{position:relative;margin:12px 0 14px;border-radius:30px;overflow:hidden;background:color-mix(in srgb,var(--card) 80%,transparent);border:.5px solid color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:0 16px 44px rgba(0,0,0,.3);animation:vin .5s var(--ease)}
+.hbn{position:relative;height:clamp(170px,48vw,330px);overflow:hidden}.hbn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hbn::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 35%,color-mix(in srgb,var(--card) 96%,transparent))}
+.hglow{position:absolute;inset:0;overflow:hidden;pointer-events:none}.hglow i{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55}
+.hglow i:first-child{width:260px;height:260px;background:var(--c);top:-120px;left:-60px;animation:f1 18s ease-in-out infinite alternate}.hglow i:last-child{width:200px;height:200px;background:var(--acc);right:-70px;top:-60px;opacity:.35;animation:f2 22s ease-in-out infinite alternate}
+.hin{position:relative;padding:18px 20px 18px}.hb .hin{margin-top:-64px}
+.hero2 .crumb{margin:0 0 6px}.hero2 .lt{margin:2px 0 6px;font-size:clamp(30px,8vw,44px)}
+.hb .lt{text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.htop{display:flex;align-items:flex-end;gap:14px}
+.hav{flex:none;width:72px;height:72px;border-radius:22px;object-fit:cover;box-shadow:0 0 0 3px var(--card),0 8px 24px rgba(0,0,0,.4)}
+.hav.hi{display:grid;place-items:center;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 35%,#000));color:#fff;font-size:30px;font-weight:700}
+.hero2 .cm{gap:8px}.hero2 .acts{margin-top:14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.btn.ico{width:44px;padding:0;font-size:16px;letter-spacing:1px}
+.ptw{position:sticky;top:calc(52px + var(--sat));z-index:9;padding:6px 0 10px;background:linear-gradient(var(--bg) 55%,color-mix(in srgb,var(--bg) 0%,transparent))}
+.ptw .segw{margin:0 -16px}.ptw .seg{margin:0;background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.pg{gap:20px}
+@media(min-width:821px){.pg aside{position:sticky;top:120px}}
+.ib{border-radius:26px;background:color-mix(in srgb,var(--card) 86%,transparent);box-shadow:0 12px 34px rgba(0,0,0,.25);animation:vin .5s var(--ease) backwards}
+.ibhd{display:flex;gap:14px;align-items:center;padding:16px 16px 14px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--c) 28%,transparent),transparent 70%)}
+.ibhd h3{padding:0!important;margin:0 0 4px!important;font-size:21px!important}.ibhd .ibmeta{padding:0}
+.ibav{flex:none;width:64px;height:64px;border-radius:20px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:zoom-in}
+.ibav.hi{display:grid;place-items:center;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 35%,#000));color:#fff;font-size:26px;font-weight:700;cursor:default}
+.ibs{border-top:0;padding:4px 12px 12px}
+.ibs h4{text-align:left;margin:8px 6px 8px;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}.ibs h4::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.ibg{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ibg>.ibf+.ibf{border-top:0!important}
+.ibf{padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.ibf.w{grid-column:1/-1}
+.ibk{font-size:11px;margin-bottom:3px}
+.ibtabs{margin:0 0 8px;padding:0;border:0;justify-content:flex-start;gap:6px}
+.ibtabs button{border:0;margin:0;border-radius:999px;padding:7px 14px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.ibtabs button.on{background:var(--acc);color:var(--on)}
+@media(min-width:560px){.ib-o .ibg{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+.rh{margin:20px 6px 10px}
+.rc{background:color-mix(in srgb,var(--card) 84%,transparent);border:.5px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:22px;padding:10px 14px 10px 10px;box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.rc .th{width:48px;height:48px;border-radius:50%}
+.gal img{border-radius:18px}
+.fns ol{border-radius:22px}
+.mo.sh{align-items:flex-end;padding:10px 10px calc(10px + var(--sab))}
+.mo.sh>.sheet{width:100%;max-width:440px;display:grid;gap:8px;animation:sup .45s var(--spring);background:none;border:0;padding:0;border-radius:0;text-align:center;-webkit-backdrop-filter:none;backdrop-filter:none}
+@keyframes sup{from{transform:translateY(110%)}}
+.sgrp{background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-radius:20px;overflow:hidden}
+.sgrp button{display:block;width:100%;min-height:56px;border:0;background:none;font-size:17px;color:var(--acc)}.sgrp button+button{border-top:.5px solid var(--line)}.sgrp button.dan{color:var(--red)}
+.sgrp button:active{background:var(--fill);transform:none}
 </style>
 </head>
 <body>
@@ -711,7 +764,7 @@ function normIbox(arr){const G=[];for(const s of arr||[]){
 const getIbox=p=>normIbox(Array.isArray(p.ibox)&&p.ibox.length?p.ibox:[{title:'',fields:p.info||[]}]);
 const ibFlat=bx=>bx.flatMap(x=>x.tabs?x.tabs.flatMap(t=>t.fields):x.fields||[]);
 function ibVal(line){const m=line.match(/^(.*?)\s*(\([^()]*\))\s*$/);return m&&m[1]?inl(esc(m[1]))+' <span class="pn">'+inl(esc(m[2]))+'</span>':inl(esc(line))}
-const ibF=f=>{const L=String(f.v||'').split('\n').map(x=>x.trim()).filter(Boolean);return L.length?`<div class="ibf">${f.k?`<div class="ibk">${esc(f.k)}</div>`:''}<div class="ibv">${L.map(l=>`<div>${ibVal(l)}</div>`).join('')}</div></div>`:''};
+const ibF=f=>{const L=String(f.v||'').split('\n').map(x=>x.trim()).filter(Boolean);return L.length?`<div class="ibf${L.length>2||L.some(l=>l.replace(/\[\^[^\]]*\]|[\[\]~*|]/g,'').length>22)?' w':''}">${f.k?`<div class="ibk">${esc(f.k)}</div>`:''}<div class="ibv">${L.map(l=>`<div>${ibVal(l)}</div>`).join('')}</div></div>`:''};
 const hasV=f=>String(f.v||'').trim();
 function ibHTML(p){
   const G=getIbox(p).map(s=>s.tabs?{title:s.title,tabs:s.tabs.map(t=>({name:t.name,fields:t.fields.filter(hasV)})).filter(t=>t.fields.length)}:{title:s.title,fields:(s.fields||[]).filter(hasV)}).filter(s=>s.tabs?s.tabs.length:s.fields.length);
@@ -720,43 +773,48 @@ function ibHTML(p){
     if(relF.length)G.push({title:RI.title||'Beziehungen',fields:relF})}
   const sec=g=>g.tabs?`<div class="ibs">${g.title?`<h4>${esc(g.title)}</h4>`:''}<div class="ibtabs" role="tablist">${g.tabs.map((s,i)=>`<button role="tab" aria-selected="${!i}" class="${i?'':'on'}" data-act="ibtab" data-i="${i}">${esc(s.name||'Tab '+(i+1))}</button>`).join('')}</div>${g.tabs.map((s,i)=>`<div class="ibp ibg"${i?' hidden':''}>${s.fields.map(ibF).join('')}</div>`).join('')}</div>`
     :`<div class="ibs${g.title?'':' nt'}">${g.title?`<h4>${esc(g.title)}</h4>`:''}<div class="ibg">${g.fields.map(ibF).join('')}</div></div>`;
-  return `<div class="ib"><h3>${esc(p.title)}</h3><div class="ibmeta">${bdg(p.type)}${p.parent?`<span>aus ${inl(esc(`[[${p.parent}]]`))}</span>`:''}</div>${G.map(sec).join('')}</div>`;
+  const u=img(p.cover);
+  return `<div class="ib" style="--c:${tc(p.type)}"><div class="ibhd">${u?`<img class="ibav" src="${u}" alt="" style="${posCss(p.coverPos)}">`:`<span class="ibav hi">${esc(p.title.slice(0,1).toUpperCase())}</span>`}<div style="min-width:0"><h3>${esc(p.title)}</h3><div class="ibmeta">${bdg(p.type)}${p.parent?`<span>aus ${inl(esc(`[[${p.parent}]]`))}</span>`:''}</div></div></div>${G.map(sec).join('')}</div>`;
 }
 function vPage(v){
   const p=S.pages.get(v.id);
   if(!p)return `<div class="empty"><p>${S.loaded?'Diese Seite gibt es nicht (mehr).':'Lädt…'}</p></div>`;
   const tabs=pTabs(p),ti=Math.max(0,tabs.findIndex(t=>t[0]===v.tab)),tab=tabs[ti][0];
   const crumbs=[];let c=p,g=0;while(c&&c.parent&&g++<5){const par=P(c.parent);crumbs.unshift(par?`<button data-id="${esc(par.id)}">${esc(par.title)}</button>`:`<a class="wl red" data-t="${esc(c.parent)}">${esc(c.parent)}</a>`);c=par}
-  const u=img(p.cover);
-  const bn=img(p.banner),D=p.design||{},pacc=D.acc&&ACC.some(a=>a[0]===D.acc)?D.acc:'',bgu=D.bg==='img'?img(D.bgimg):'';
-  return `<div class="pgd${pacc?' pa':''}${D.font&&FONTS[D.font]?' f-'+D.font:''} w-${D.w||'n'}"${pacc?` style="--acc:${pacc};--on:${DARKON.includes(pacc)?'#000':'#fff'}"`:''}>${D.bg&&D.bg!=='none'?`<div class="pbgl pb-${D.bg==='img'&&!bgu?'none':esc(D.bg)}" style="${pacc?`--acc:${pacc};`:''}">${bgu?`<img src="${bgu}" alt="" style="${posCss(D.bgimgPos)}">`:''}</div>`:''}<div class="phd${bn?' hasban':''}" style="--c:${tc(p.type)}">${bn?`<div class="ban"><img src="${bn}" alt="" style="${posCss(p.bannerPos)}"></div>`:''}<div class="wrap"><div class="pgh">${crumbs.length?`<div class="crumb">${crumbs.join(' › ')}</div>`:''}
-   <h1 class="lt">${esc(p.title)}</h1>
-   <div class="cm">${bdg(p.type)} zuletzt bearbeitet ${esc(day(p.updated))}</div>
-   <div class="acts"><button class="btn pri" data-act="edit" data-id="${esc(p.id)}">Bearbeiten</button><button class="btn" data-act="sub" data-id="${esc(p.id)}">＋ Unterseite</button><button class="btn" data-act="hist" data-id="${esc(p.id)}">Verlauf</button><button class="btn dan" data-act="del" data-id="${esc(p.id)}">Löschen</button></div></div>
-   ${tabs.length>1?`<div class="segw"><div class="seg" id="ptabs" role="tablist" style="--n:${tabs.length};--i:${ti};min-width:max(100%,${tabs.length*96}px)">${tabs.map((t,i)=>`<button role="tab" aria-selected="${i===ti}" class="${i===ti?'on':''}" data-act="tab" data-v="${t[0]}" data-i="${i}">${esc(t[1])}</button>`).join('')}</div></div>`:''}
-  </div></div><div class="wrap" id="pbody">${pBody(p,tab)}</div></div>`;
+  const u=img(p.cover),bn=img(p.banner),D=p.design||{},pacc=D.acc&&ACC.some(a=>a[0]===D.acc)?D.acc:'',bgu=D.bg==='img'?img(D.bgimg):'',ibx=(D.ib||'r')==='x';
+  return `<div class="pgd${pacc?' pa':''}${D.font&&FONTS[D.font]?' f-'+D.font:''} w-${D.w||'n'}"${pacc?` style="--acc:${pacc};--on:${DARKON.includes(pacc)?'#000':'#fff'}"`:''}>${D.bg&&D.bg!=='none'?`<div class="pbgl pb-${D.bg==='img'&&!bgu?'none':esc(D.bg)}" style="${pacc?`--acc:${pacc};`:''}">${bgu?`<img src="${bgu}" alt="" style="${posCss(D.bgimgPos)}">`:''}</div>`:''}
+  <div class="wrap"><header class="hero2${bn?' hb':''}" style="--c:${pacc||tc(p.type)}">
+   ${bn?`<div class="hbn"><img src="${bn}" alt="" style="${posCss(p.bannerPos)}"></div>`:'<div class="hglow" aria-hidden="true"><i></i><i></i></div>'}
+   <div class="hin">${crumbs.length?`<div class="crumb">${crumbs.join(' › ')}</div>`:''}
+    <div class="htop">${ibx?(u?`<img class="hav" src="${u}" alt="" style="${posCss(p.coverPos)}">`:`<span class="hav hi">${esc(p.title.slice(0,1).toUpperCase())}</span>`):''}<div style="min-width:0"><h1 class="lt">${esc(p.title)}</h1><div class="cm">${bdg(p.type)}<span>bearbeitet ${esc(day(p.updated))}</span></div></div></div>
+    <div class="acts"><button class="btn pri" data-act="edit" data-id="${esc(p.id)}">Bearbeiten</button><button class="btn" data-act="sub" data-id="${esc(p.id)}">＋ Unterseite</button><button class="btn ico" data-act="pmenu" data-id="${esc(p.id)}" aria-label="Weitere Aktionen">•••</button></div>
+   </div></header></div>
+  ${tabs.length>1?`<div class="ptw"><div class="wrap"><div class="segw"><div class="seg" id="ptabs" role="tablist" style="--n:${tabs.length};--i:${ti};min-width:max(100%,${tabs.length*96}px)">${tabs.map((t,i)=>`<button role="tab" aria-selected="${i===ti}" class="${i===ti?'on':''}" data-act="tab" data-v="${t[0]}" data-i="${i}">${esc(t[1])}</button>`).join('')}</div></div></div></div>`:''}
+  <div class="wrap" id="pbody">${pBody(p,tab)}</div></div>`;
 }
+const cardify=html=>html.split(/(?=<h2 )/).filter(x=>x.replace(/<[^>]+>/g,'').trim()||/<img|<details|class="cb|class="zq|class="cols/.test(x)).map((x,i)=>`<section class="gc prose" style="--d:${Math.min(i,8)}">${x}</section>`).join('');
+const tocH=heads=>{const H=heads.filter(h=>h.lv===2);return H.length>=2?`<nav class="tocc" aria-label="Inhalt">${H.map(h=>`<a href="#${h.id}" data-act="toc">${inl(h.x).replace(/<[^>]+>/g,'')}</a>`).join('')}</nav>`:''};
+function subsH(p){const me=norm(p.title),subs=all().filter(x=>x.id!==p.id&&norm(x.parent)===me);if(!subs.length)return'';const G={};for(const s of subs)(G[s.type||'Sonstiges']=G[s.type||'Sonstiges']||[]).push(s);
+  return `<section class="gc gcs"><h2 class="gh2">Zu ${esc(p.title)}</h2>${Object.keys(G).sort((a,b)=>TYPES.indexOf(a)-TYPES.indexOf(b)).map(t=>`<h3 class="gh3"><i style="--c:${tc(t)}"></i>${esc(PL[t]||t)} <span>${G[t].length}</span></h3><div class="row-s sm">${G[t].sort(byTitle).map(card).join('')}</div>`).join('')}</section>`}
+function backH(p){const me=norm(p.title),back=all().filter(x=>x.id!==p.id&&pageLinks(x).some(t=>norm(t)===me)).sort(byTitle);if(!back.length)return'';
+  return `<section class="gc gcs"><h2 class="gh2">Erwähnt in</h2><div class="pch">${back.map(q=>`<button class="pchip" data-id="${esc(q.id)}">${cover(q,'th')}<span>${esc(q.title)}</span></button>`).join('')}</div></section>`}
 function pBody(p,tab){S.fn=[];S.fnSeen=new Set();const h=pBody0(p,tab);return h+fnList()}
 function pBody0(p,tab){
   const ps=all(),me=norm(p.title),med=MEDIA.includes(p.type),U=UNIT(p.type),st=epStats(p),u=img(p.cover);
   if(tab==='time')return `<ol class="tl">${evsOf(p).map((e,i)=>`<li style="--d:${Math.min(i,12)}">${e.w?`<span class="tw">${esc(e.w)}</span>`:''}<b>${esc(e.t)}</b>${e.x?`<p>${inl(esc(e.x))}</p>`:''}${e.src.id!==p.id?`<button class="src" data-id="${esc(e.src.id)}">${bdg(e.src.type)} ${esc(e.src.title)}</button>`:''}</li>`).join('')}</ol>`;
   if(tab==='rel'){
     return netHTML(p)+relGroups(p).map(g=>`<h3 class="rh">${g.ks.map(k=>`<i style="--c:${RKC[k.replace(/^ehem:/,'')]||'#8e8e93'}"${k.startsWith('ehem:')?' class="ex"':''}></i>`).join('')}${esc(relLabel(g.ks))}</h3><div class="rg">${g.items.sort((a,b)=>a.t.localeCompare(b.t,'de')).map(r=>{const q=P(r.t);return q?`<button class="rc" data-id="${esc(q.id)}">${cover(q,'th')}<span><b>${esc(q.title)}</b><small>${r.ns.length?esc(r.ns.join(', ')):esc(q.type)+(q.parent?' · '+esc(q.parent):'')}</small></span></button>`:`<button class="rc" data-t="${esc(r.t)}"><div class="th"></div><span><b class="red">${esc(r.t)}</b><small>noch keine Seite – antippen</small></span></button>`}).join('')}</div>`).join('')}
-  if(/^c\d+$/.test(tab)){const x=(p.tabs||[])[+tab.slice(1)]||{},r=md(x.body||'','t'+tab);return `${r.heads.length>=2?`<div class="toc" role="navigation" aria-label="Inhalt"><b>Inhalt</b>${r.heads.map(h=>`<a href="#${h.id}" class="l${h.lv}" data-act="toc">${inl(h.x).replace(/<[^>]+>/g,'')}</a>`).join('')}</div>`:''}<div class="prose">${r.html||'<p class="hint">Dieser Tab ist noch leer.</p>'}</div>`}
+  if(/^c\d+$/.test(tab)){const x=(p.tabs||[])[+tab.slice(1)]||{},r=md(x.body||'','t'+tab);return `<div class="pcol solo">${tocH(r.heads)}${r.html?cardify(r.html):'<section class="gc prose"><p class="hint">Dieser Tab ist noch leer.</p></section>'}</div>`}
   const ibh=ibHTML(p);
   const {html,heads}=md(p.body||'');
-  const subs=ps.filter(x=>x.id!==p.id&&norm(x.parent)===me);
-  const groups={};for(const s of subs)(groups[s.type||'Sonstiges']=groups[s.type||'Sonstiges']||[]).push(s);
-  const back=ps.filter(x=>x.id!==p.id&&pageLinks(x).some(t=>norm(t)===me)).sort(byTitle);
   const gal=(p.gallery||[]).filter(x=>img(x.id));
   return `<div class="pg ib-${(p.design||{}).ib||'r'}">
      <aside>${ibh}</aside>
-     <div>
-      ${heads.length>=2?`<div class="toc" role="navigation" aria-label="Inhalt"><b>Inhalt</b>${heads.map(h=>`<a href="#${h.id}" class="l${h.lv}" data-act="toc">${inl(h.x).replace(/<[^>]+>/g,'')}</a>`).join('')}</div>`:''}
-      <div class="prose">${html||`<p class="hint">Diese Seite hat noch keinen Text. <a class="wl" data-act="edit" data-id="${esc(p.id)}">Jetzt schreiben</a></p>`}</div>
-      ${gal.length?`<h2 class="sh">Galerie</h2><div class="gal">${gal.map(x=>`<figure><img src="${img(x.id)}" alt="${esc(x.cap)}" loading="lazy" data-zoom>${x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:''}
-      ${subs.length?`<h2 class="sh">Zu ${esc(p.title)}</h2>${Object.keys(groups).sort().map(t=>`<div class="sub"><h3>${esc(PL[t]||t)} · ${groups[t].length}</h3><ul class="lst">${groups[t].sort(byTitle).map(li).join('')}</ul></div>`).join('')}`:''}
-      ${back.length?`<h2 class="sh">Links auf diese Seite</h2><ul class="lst">${back.map(li).join('')}</ul>`:''}
+     <div class="pcol">
+      ${tocH(heads)}
+      ${html?cardify(html):`<section class="gc prose"><p class="hint">Diese Seite hat noch keinen Text. <a class="wl" data-act="edit" data-id="${esc(p.id)}">Jetzt schreiben</a></p></section>`}
+      ${gal.length?`<section class="gc gcs"><h2 class="gh2">Galerie</h2><div class="gal">${gal.map(x=>`<figure><img src="${img(x.id)}" alt="${esc(x.cap)}" loading="lazy" data-zoom>${x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:''}</figure>`).join('')}</div></section>`:''}
+      ${subsH(p)}${backH(p)}
       ${(p.cats||[]).length||(p.tags||[]).length?`<div class="tags">${(p.cats||[]).length?`<span>Kategorien</span>${p.cats.map(x=>`<button class="chip" data-act="list" data-k="cat" data-v="${esc(x)}">${esc(x)}</button>`).join('')}`:''}${(p.tags||[]).length?`<span>Tags</span>${p.tags.map(x=>`<button class="chip" data-act="list" data-k="tag" data-v="${esc(x)}">#${esc(x)}</button>`).join('')}`:''}</div>`:''}
      </div></div>`;
 }
@@ -1141,6 +1199,7 @@ document.addEventListener('scroll',e=>{const c=e.target;if(c.classList&&c.classL
 /* ---------- Klicks ---------- */
 document.addEventListener('click',e=>{
   const z=e.target.closest('[data-zoom]');if(z&&!e.target.closest('#ef')){$('#mo').innerHTML=`<div class="lb" role="dialog" aria-label="Bild"><img src="${esc(z.getAttribute('src'))}" alt=""></div>`;$('.lb').onclick=()=>$('#mo').innerHTML='';return}
+  if(e.target.closest('.mo.sh')){const inS=e.target.closest('.sheet button');if(e.target.closest('[data-close]')||inS){$('#mo').innerHTML='';if(!inS||inS.dataset.close)return}}
   const sb=e.target.closest('[data-seg] [data-sv]');if(sb){const sg=sb.parentElement;sg.style.setProperty('--i',sb.dataset.i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===sb));$('#'+sg.dataset.seg).value=sb.dataset.sv;if(sg.dataset.seg==='fd-bg')$('#bgimgbox').hidden=sb.dataset.sv!=='img';S.dirty=true;return}
   const sp=e.target.closest('.sp');if(sp){sp.classList.toggle('on');return}
   const w=e.target.closest('[data-w]');if(w){const [a,b]=w.dataset.w.replace(/\\n/g,'\n').split(/\|(?=[^|]*$)/);w.dataset.w==='||||'?ins('||','||'):ins(a,b);livePv();if(w.dataset.link)bodyInput();return}
@@ -1156,6 +1215,7 @@ document.addEventListener('click',e=>{
   if(a==='cancel')return S.hist.length?back():go({v:'home'},false);
   if(a==='addrow'){const rw=el.closest('.ibsec').querySelector('.ipanel:not([hidden]) .rows');rw.insertAdjacentHTML('beforeend',rowH({k:'',v:''}));rw.lastElementChild.querySelector('.k').focus();S.dirty=true;return}
   if(a==='addsec'){$('#ibempty')?.remove();$('#ibs').insertAdjacentHTML('beforeend',secH({title:'',fields:[{k:'',v:''}]}));secRefresh($('#ibs .ibsec:last-child'));$('#ibs .ibsec:last-child .ist').focus();S.dirty=true;return}
+  if(a==='pmenu'){const id=el.dataset.id;$('#mo').innerHTML=`<div class="mo sh" data-close="1"><div class="sheet" role="dialog" aria-label="Aktionen"><div class="sgrp"><button data-act="hist" data-id="${esc(id)}">Verlauf</button><button data-act="sub" data-id="${esc(id)}">＋ Unterseite anlegen</button><button class="dan" data-act="del" data-id="${esc(id)}">Seite löschen</button></div><div class="sgrp"><button data-close="1"><b>Abbrechen</b></button></div></div></div>`;return}
   if(a==='epane'){S.view.pane=el.dataset.v;const sg=$('#edtabs');sg.style.setProperty('--i',el.dataset.i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});$$('.epane').forEach(p=>{const on=p.dataset.pane===el.dataset.v;p.hidden=!on;if(on){p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}});return}
   if(a==='hint'){const h=el.closest('.box2').querySelector(':scope>p.hint');if(h){h.hidden=!h.hidden;el.classList.toggle('on',!h.hidden)}return}
   if(a==='crop')return cropEditor(el.dataset.k);
