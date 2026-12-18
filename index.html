@@ -218,9 +218,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .cvp{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.cvp .th{width:72px;height:96px;border-radius:14px}
 .up{display:none!important}body.canup .up{display:inline-flex!important}
 .noup{font-size:13px;color:var(--mut)}body.canup .noup{display:none}
-.tb{display:flex;gap:6px;overflow-x:auto;margin:6px -16px 8px;padding:2px 16px;scrollbar-width:none}
+.tb{display:flex;gap:6px;overflow-x:auto;margin:6px -14px 8px;padding:2px 14px;scrollbar-width:none}
 .tb button,.tb label{flex:none;min-height:38px;min-width:38px;padding:0 12px;border-radius:999px;border:0;background:var(--fill);font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-#f-body{min-height:320px;line-height:1.55;resize:vertical}
+#f-body,.edw textarea.ctb{min-height:320px;line-height:1.55;resize:vertical}
 #pv{background:var(--card);border-radius:16px;padding:6px 16px;min-height:200px}
 .gi{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .gi div{position:relative}.gi img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px}
@@ -308,7 +308,12 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .tbx{background:var(--acc)!important;color:var(--on)!important}
 #pvseg{margin-bottom:4px}
 .edw{display:grid;gap:12px}
-.edw.pv-w #pv{display:none}.edw.pv-p #f-body{display:none}
+.edw.pv-w #pv{display:none}.edw.pv-p textarea{display:none!important}
+.etabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 10px;padding:2px 14px}.etabs::-webkit-scrollbar{display:none}
+.etabs button{flex:none;min-height:38px;padding:0 15px;border-radius:999px;border:0;background:var(--fill);font-weight:600;font-size:14px;color:var(--mut)}
+.etabs button.on{background:var(--acc);color:var(--on)}
+.etabs .add{background:none;box-shadow:inset 0 0 0 1.5px var(--fill);color:var(--acc)}
+.etname{display:flex;gap:6px;align-items:center;margin-bottom:10px}.etname input{flex:1}
 @media(min-width:900px){.edw.pv-b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.edw.pv-b #pv{max-height:70vh;overflow:auto}}
 .pop{position:fixed;z-index:80;overflow:hidden;touch-action:none;padding:6px;border-radius:18px;background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:0 16px 40px rgba(0,0,0,.6);animation:pop2 .3s var(--spring)}
 .pop button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:12px;padding:8px 10px;text-align:start;min-height:44px;font-size:15px}
@@ -664,12 +669,23 @@ function vEdit(v){
    <label class="f">Gehört zu (Werk / übergeordnete Seite)<input id="f-parent" list="titles" value="${esc(d.parent)}" placeholder="optional, z. B. One Piece"></label>
   </div>
   <datalist id="titles">${all().sort(byTitle).map(p=>`<option value="${esc(p.title)}">`).join('')}</datalist>
+  <div class="box2 ebox">
+  <span class="gl" style="margin:0 2px 10px;font-size:15px;color:var(--ink)">Inhalt der Seite</span>
+  <div class="etabs" id="etabs" role="tablist" aria-label="Tabs der Seite"></div>
+  <div class="etname" id="etname" hidden><input id="etn" placeholder="Name des Tabs, z. B. Geschichte" aria-label="Name des Tabs" maxlength="40"><button type="button" class="mv" data-act="etmv" data-d="-1" aria-label="Tab nach links">←</button><button type="button" class="mv" data-act="etmv" data-d="1" aria-label="Tab nach rechts">→</button><button type="button" class="mv dan" data-act="etdel" aria-label="Tab löschen">×</button></div>
+  <div class="seg" id="pvseg" style="--n:3;--i:${['w','b','p'].indexOf(S.pvm||'w')}">${[['w','Schreiben'],['b','Beides'],['p','Vorschau']].map(([k,l],i)=>`<button type="button" class="${(S.pvm||'w')===k?'on':''}" data-act="pvm" data-v="${k}" data-i="${i}">${l}</button>`).join('')}</div>
+  <div class="tb" role="toolbar" aria-label="Formatieren">
+   <button type="button" data-act="slash" class="tbx" aria-label="Alle Befehle">/ Befehle</button><button type="button" data-w="**|**" aria-label="Fett">B</button><button type="button" data-w="*|*" aria-label="Kursiv"><i>I</i></button><button type="button" data-w="\n## |\n" aria-label="Überschrift">H</button><button type="button" data-w="[[|]]" data-link="1">[[Link]]</button><button type="button" data-w="||||">Spoiler</button><button type="button" data-act="cmd" data-v="Ausklappbarer Abschnitt">▾ Ausklappbar</button><button type="button" data-act="cmd" data-v="Charakter-Zitat">❞ Zitat</button><button type="button" data-act="cmd" data-v="Seiten-Karte">▭ Karte</button>
+   <label class="up" for="up-body" data-act="uplay">▣ Bild</label><input type="file" id="up-body" accept="image/*"><input type="file" id="up-multi" accept="image/*" multiple>
+  </div>
+  <div class="edw pv-${S.pvm||'w'}" id="edw"><textarea id="f-body" class="et-ta" placeholder="Schreib hier los … Tippe / für alle Befehle oder [[ für einen Link.">${esc(d.body)}</textarea>${(d.tabs||[]).map(t=>`<textarea class="ctb mdt et-ta" data-name="${esc(t.name)}" placeholder="Inhalt dieses Tabs … / für Befehle, [[ für Links" hidden>${esc(t.body)}</textarea>`).join('')}
+  <div id="pv" class="prose">${(S.pvm||'w')!=='w'?md(d.body).html:''}</div></div>
+  </div>
   <div class="box2"><b>Banner</b><p class="hint">Breites Titelbild oben auf der Seite – am besten im Querformat.</p><input type="hidden" id="f-banner" value="${esc(sid(d.banner))}"><div class="bnp${img(d.banner)?' has':''}" id="bnp" style="${img(d.banner)?`background-image:url('${img(d.banner)}')`:''}"></div>
    <div class="acts" style="margin-top:10px"><label class="btn up" for="up-banner">Banner wählen</label><input type="file" id="up-banner" accept="image/*"><button type="button" class="btn" data-act="nobanner">Entfernen</button></div></div>
   <div class="box2"><b>Cover</b><p class="hint">Erscheint auf Karten, in Listen und im Beziehungsnetz – nicht auf der Seite selbst.</p><div class="cvp"><input type="hidden" id="f-cover" value="${esc(sid(d.cover))}"><div class="th" id="cvp" style="--c:${tc(d.type)}">${img(d.cover)?`<img src="${img(d.cover)}" alt="">`:''}</div>
    <label class="btn up" for="up-cover">Bild wählen</label><input type="file" id="up-cover" accept="image/*"><button type="button" class="btn" data-act="nocover">Entfernen</button></div></div>
   <div class="box2"><b>Infobox</b><div id="rows">${d.info.map(rowH).join('')}</div><button type="button" class="btn" data-act="addrow">＋ Feld</button></div>
-  <div class="box2"><b>Eigene Tabs</b><p class="hint">Zusätzliche Tabs auf der Seite, z. B. „Geschichte“, „Fähigkeiten“ oder „Trivia“. Im Text gehen alle Befehle mit /.</p><div id="ctabs">${(d.tabs||[]).map(ctH).join('')}</div><button type="button" class="btn" data-act="addtab">＋ Tab</button></div>
   <div class="box2"><b>Design dieser Seite</b>
    <span class="gl">Seitenfarbe</span><input type="hidden" id="fd-acc" value="${esc(D.acc||'')}"><div class="sw sws"><button type="button" class="dot dz${D.acc?'':' on'}" data-act="pcol" data-v="" aria-label="Standard">∅</button>${ACC.map(([c,n])=>`<button type="button" class="dot${D.acc===c?' on':''}" style="--c:${c}" data-act="pcol" data-v="${c}" aria-label="${n}"></button>`).join('')}</div>
    <span class="gl">Hintergrund</span><input type="hidden" id="fd-bg" value="${esc(D.bg||'none')}">${segH('fd-bg',[['none','Standard'],['tint','Getönt'],['grad','Verlauf'],['img','Bild']],D.bg||'none')}
@@ -680,14 +696,6 @@ function vEdit(v){
   </div>
   <div class="box2"><b>Beziehungen</b><p class="hint">Die Gegenseite zeigt die Beziehung automatisch auch an.</p><div id="rels">${d.rels.map(relH).join('')}</div><button type="button" class="btn" data-act="addrel">＋ Beziehung</button></div>
   <div class="box2"><b>Zeitleiste</b><p class="hint">Auf der Seite des Werks werden die Ereignisse aller Unterseiten zusammengeführt, sortiert nach der Sortierzahl (z. B. Jahr oder Folgennummer).</p><div id="evs">${d.events.map(evH).join('')}</div><button type="button" class="btn" data-act="addev">＋ Ereignis</button></div>
-  <span class="gl" style="margin-bottom:8px">Text</span>
-  <div class="seg" id="pvseg" style="--n:3;--i:${['w','b','p'].indexOf(S.pvm||'w')}">${[['w','Schreiben'],['b','Beides'],['p','Vorschau']].map(([k,l],i)=>`<button type="button" class="${(S.pvm||'w')===k?'on':''}" data-act="pvm" data-v="${k}" data-i="${i}">${l}</button>`).join('')}</div>
-  <div class="tb" role="toolbar" aria-label="Formatieren">
-   <button type="button" data-act="slash" class="tbx" aria-label="Alle Befehle">/ Befehle</button><button type="button" data-w="**|**" aria-label="Fett">B</button><button type="button" data-w="*|*" aria-label="Kursiv"><i>I</i></button><button type="button" data-w="\n## |\n" aria-label="Überschrift">H</button><button type="button" data-w="[[|]]" data-link="1">[[Link]]</button><button type="button" data-w="||||">Spoiler</button><button type="button" data-act="cmd" data-v="Ausklappbarer Abschnitt">▾ Ausklappbar</button><button type="button" data-act="cmd" data-v="Charakter-Zitat">❞ Zitat</button><button type="button" data-act="cmd" data-v="Seiten-Karte">▭ Karte</button>
-   <label class="up" for="up-body" data-act="uplay">▣ Bild</label><input type="file" id="up-body" accept="image/*"><input type="file" id="up-multi" accept="image/*" multiple>
-  </div>
-  <div class="edw pv-${S.pvm||'w'}" id="edw"><textarea id="f-body" placeholder="Schreib hier los … Tippe / für alle Befehle oder [[ für einen Link.">${esc(d.body)}</textarea>
-  <div id="pv" class="prose">${(S.pvm||'w')!=='w'?md(d.body).html:''}</div></div>
   <div class="fl" style="margin-top:14px">
    <label class="f">Kategorien <span class="hint">mit Komma trennen</span><input id="f-cats" value="${esc((d.cats||[]).join(', '))}" placeholder="z. B. Shōnen, Isekai, Lieblinge"></label>
    <label class="f">Tags <span class="hint">mit Komma trennen</span><input id="f-tags" value="${esc((d.tags||[]).join(', '))}" placeholder="z. B. Schwertkämpfer, Antagonist"></label>
@@ -794,10 +802,18 @@ function collect(){
     gallery:$$('#gal [data-gid]').map(g=>({id:g.dataset.gid,cap:g.querySelector('input').value})),
     rels:$$('#rels .rel').map(r=>({t:r.querySelector('.rt').value,k:r.querySelector('.rk').value})),
     events:$$('#evs .evr').map(r=>({w:r.querySelector('.ew').value,o:r.querySelector('.eo').value,t:r.querySelector('.et2').value,x:r.querySelector('.ex').value})),
-    tabs:$$('#ctabs .ctab').map(c=>({name:c.querySelector('.ctn').value,body:c.querySelector('.ctb').value})),
+    tabs:$$('#edw textarea.ctb').map(c=>({name:c.dataset.name||'',body:c.value})),
     design:{acc:$('#fd-acc').value,bg:$('#fd-bg').value,bgimg:$('#fd-bgimg').value,font:$('#fd-font').value,ib:$('#fd-ib').value,w:$('#fd-w').value}};
 }
+function etList(){return $$('#edw textarea.ctb')}
+function etRender(){const b=$('#etabs');if(!b)return;const L=etList(),cur=S.etab??-1;
+  b.innerHTML=`<button type="button" role="tab" class="${cur<0?'on':''}" data-act="etab" data-i="-1">Übersicht</button>`+L.map((t,i)=>`<button type="button" role="tab" class="${cur===i?'on':''}" data-act="etab" data-i="${i}">${esc(t.dataset.name||'Tab '+(i+1))}</button>`).join('')+`<button type="button" class="add" data-act="etadd">＋ Tab</button>`;
+  const nm=$('#etname');nm.hidden=cur<0;if(cur>=0){$('#etn').value=L[cur]?.dataset.name||''}
+  $$('#edw .et-ta').forEach(t=>t.hidden=true);const act=cur<0?$('#f-body'):L[cur];if(act){act.hidden=false;S.ta=act}
+  b.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'});livePv()}
 function initEdit(){
+  S.etab=S.view.etab??-1;etRender();
+  $('#etn').addEventListener('input',e=>{const t=etList()[S.etab];if(t){t.dataset.name=e.target.value;const pb=$('#etabs .on');if(pb)pb.textContent=e.target.value||'Tab '+(S.etab+1);S.dirty=true}});
   const f=$('#ef');
   f.addEventListener('input',()=>S.dirty=true);
   f.addEventListener('submit',e=>{e.preventDefault();save()});
@@ -821,6 +837,15 @@ async function up(fl){
 }
 function ins(a,b){const t=TA(),s=t.selectionStart,e=t.selectionEnd,sel=t.value.slice(s,e);t.setRangeText(a+sel+b,s,e,'end');if(!sel)t.selectionStart=t.selectionEnd=s+a.length;t.focus();S.dirty=true}
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function relKey(t,k){return norm(t)+'|'+k}
+async function syncRels(me,oldRels){
+  const N=new Map((me.rels||[]).map(r=>[relKey(r.t,r.k),r])),O=new Map((oldRels||[]).map(r=>[relKey(r.t,r.k),r]));
+  const touched=new Map();const get=q=>{if(!touched.has(q.id))touched.set(q.id,JSON.parse(JSON.stringify(q.rels||[])));return touched.get(q.id)};
+  for(const [k,r] of N)if(!O.has(k)){const q=P(r.t);if(!q||q.id===me.id)continue;const rk=RREV[r.k]||r.k,L=get(q);if(!L.some(x=>relKey(x.t,x.k)===relKey(me.title,rk)))L.push({t:me.title,k:rk})}
+  for(const [k,r] of O)if(!N.has(k)){const q=P(r.t);if(!q||q.id===me.id)continue;const rk=RREV[r.k]||r.k,L=get(q);const i=L.findIndex(x=>relKey(x.t,x.k)===relKey(me.title,rk));if(i>=0)L.splice(i,1)}
+  for(const [id,L] of touched){const q=S.pages.get(id);if(JSON.stringify(L)!==JSON.stringify(q.rels||[])){try{await ref(id).update({rels:L})}catch(e){}}}
+}
+async function syncAllRels(){let c=0;for(const p of all())for(const r of p.rels||[]){const q=P(r.t);if(!q||q.id===p.id)continue;const rk=RREV[r.k]||r.k;if(!(q.rels||[]).some(x=>relKey(x.t,x.k)===relKey(p.title,rk))){try{await ref(q.id).update({rels:[...(q.rels||[]),{t:p.title,k:rk}]});c++}catch(e){}}}return c}
 async function save(){
   const d=collect(),title=d.title.trim().replace(/\s+/g,' ');
   if(!title)return toast('Bitte gib einen Titel ein');
@@ -833,12 +858,14 @@ async function save(){
     events:d.events.map(e=>({w:e.w.trim(),o:e.o===''?'':+e.o,t:e.t.trim(),x:e.x.trim()})).filter(e=>e.w||e.t||e.x),
     body:d.body,created:old?.created||Date.now(),updated:Date.now()};
   const btn=$('#sv');btn.disabled=true;btn.textContent='Speichert …';
+  if(!old){for(const x of all())for(const r of x.rels||[])if(norm(r.t)===norm(title)){const rk=RREV[r.k]||r.k;if(!body.rels.some(y=>relKey(y.t,y.k)===relKey(x.title,rk)))body.rels.push({t:x.title,k:rk})}}
   const ref=d.id?S.db.doc('pages/'+d.id):S.db.collection('pages').doc();
   try{await ref.set(body)}catch(e){btn.disabled=false;btn.textContent='Speichern';return toast(e?.code==='quota_exceeded'?'Speicher voll – lösch alte Seiten oder Bilder.':'Speichern fehlgeschlagen ('+(e?.code||e?.message||'Fehler')+')')}
   S.pages.set(ref.id,{...body,id:ref.id});reindex();S.dirty=false;
   const top=S.hist[S.hist.length-1];if(top&&top.v==='page'&&top.id===ref.id)S.hist.pop();
   S.view={v:'page',id:ref.id};render();scrollTo(0,0);toast('Gespeichert');
-  if(old&&norm(old.title)!==norm(title))renameLinks(old.title,title,ref.id);
+  if(old&&norm(old.title)!==norm(title))await renameLinks(old.title,title,ref.id);
+  await syncRels(S.pages.get(ref.id),old?old.rels:[]);
 }
 async function renameLinks(o,n,self){
   const re=new RegExp('\\[\\[((?:Zitat:|Karte:)?)'+reEsc(o)+'\\s*(\\||\\]\\])','gi');let c=0;
@@ -916,9 +943,9 @@ function pickPop(i){
   if(c.up){S.upLay=c;$(c.up===2?'#up-multi':'#up-body').click();return}
   runIns(c);
 }
-let pvT;function livePv(){if(!$('#pv')||S.pvm==='w')return;clearTimeout(pvT);pvT=setTimeout(()=>{const pv=$('#pv');if(!pv)return;const v=$('#f-body')?.value||'';pv.innerHTML=md(v).html||'<p class="hint">Hier erscheint die Vorschau.</p>'},150)}
+let pvT;function livePv(){if(!$('#pv')||S.pvm==='w')return;clearTimeout(pvT);pvT=setTimeout(()=>{const pv=$('#pv');if(!pv)return;const v=(S.ta&&document.body.contains(S.ta)?S.ta:$('#f-body'))?.value||'';pv.innerHTML=md(v).html||'<p class="hint">Hier erscheint die Vorschau.</p>'},150)}
 document.addEventListener('focusin',e=>{if(isMdt(e.target))S.ta=e.target});
-document.addEventListener('input',e=>{if(isMdt(e.target)){S.ta=e.target;bodyInput();if(e.target.id==='f-body')livePv()}});
+document.addEventListener('input',e=>{if(isMdt(e.target)){S.ta=e.target;bodyInput();livePv()}});
 document.addEventListener('keydown',e=>{if(!isMdt(e.target)||!S.pop)return;const n=S.pop.items.length;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();S.pop.sel=((S.pop.sel<0?(e.key==='ArrowDown'?-1:0):S.pop.sel)+(e.key==='ArrowDown'?1:n-1))%n;showPop(S.pop.items)}
   else if((e.key==='Enter'||e.key==='Tab')&&S.pop.sel>=0){e.preventDefault();pickPop(S.pop.sel)}else if(e.key==='Escape'){S.popOff=S.pop.start;closePop()}});
@@ -966,6 +993,10 @@ document.addEventListener('click',e=>{
     const np={...p,seasons:ss};S.pages.set(p.id,np);tx('pages','readwrite',o=>o.put(np)).catch(()=>toast('Speichern fehlgeschlagen'));
     const st=epStats(np);$('#pbf').style.width=Math.round(st.s/st.n*100)+'%';$('#epc').textContent=st.s+' von '+st.n+' '+UNIT(p.type)[2]+' '+VERB(p.type);
     const sm=el.closest('details').querySelector('summary .hint'),se=ss[+el.dataset.s].eps;sm.textContent=se.filter(x=>x.seen).length+'/'+se.length;return}
+  if(a==='etab'){S.etab=+el.dataset.i;S.view.etab=S.etab;etRender();return}
+  if(a==='etadd'){const ta=document.createElement('textarea');ta.className='ctb mdt et-ta';ta.dataset.name='';ta.placeholder='Inhalt dieses Tabs … / für Befehle, [[ für Links';ta.hidden=true;$('#pv').before(ta);S.etab=etList().length-1;S.view.etab=S.etab;etRender();$('#etn').focus();S.dirty=true;return}
+  if(a==='etdel'){const L=etList(),t=L[S.etab];if(!t)return;const nm=t.dataset.name||'Tab '+(S.etab+1);return modal('„'+nm+'“ löschen?',t.value.trim()?'Der Inhalt dieses Tabs wird beim Speichern entfernt.':'Der Tab ist leer.','Löschen',()=>{t.remove();S.etab=-1;S.view.etab=-1;etRender();S.dirty=true})}
+  if(a==='etmv'){const L=etList(),i=S.etab,j=i+(+el.dataset.d);if(i<0||j<0||j>=L.length)return;if(+el.dataset.d<0)L[j].before(L[i]);else L[j].after(L[i]);S.etab=j;S.view.etab=j;etRender();S.dirty=true;return}
   if(a==='addtab'){$('#ctabs').insertAdjacentHTML('beforeend',ctH({name:'',body:''}));$('#ctabs .ctab:last-child .ctn').focus();S.dirty=true;return}
   if(a==='pcol'){$('#fd-acc').value=el.dataset.v;$$('[data-act=pcol]').forEach(b=>b.classList.toggle('on',b===el));S.dirty=true;return}
   if(a==='pfont'){$('#fd-font').value=el.dataset.v;$$('[data-act=pfont]').forEach(b=>b.classList.toggle('on',b===el));S.dirty=true;return}
@@ -979,7 +1010,7 @@ document.addEventListener('click',e=>{
     return modal('Mehrere hinzufügen','Wie viele Einträge sollen dazukommen? Sie werden automatisch weiter nummeriert.','Hinzufügen',()=>{const n=Math.min(500,Math.max(1,parseInt($('#nn').value)||0));add(n)},'<input id="nn" type="number" min="1" max="500" value="12" inputmode="numeric" aria-label="Anzahl">')}
   if(a==='delgal'){el.closest('[data-gid]').remove();S.dirty=true;return}
   if(a==='nocover'){$('#f-cover').value='';$('#cvp').innerHTML='';S.dirty=true;return}
-  if(a==='pvm'){S.pvm=el.dataset.v;const sg=$('#pvseg');sg.style.setProperty('--i',el.dataset.i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));$('#edw').className='edw pv-'+S.pvm;$('#pv').innerHTML=md($('#f-body').value).html||'<p class="hint">Hier erscheint die Vorschau.</p>';return}
+  if(a==='pvm'){S.pvm=el.dataset.v;const sg=$('#pvseg');sg.style.setProperty('--i',el.dataset.i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));$('#edw').className='edw pv-'+S.pvm;$('#pv').innerHTML=md(TA().value).html||'<p class="hint">Hier erscheint die Vorschau.</p>';return}
   if(a==='cmd'){const c=CMDS.find(x=>x.n===el.dataset.v);if(c)runIns(c);return}
   if(a==='uplay'){S.upLay=null;return}
   if(a==='slash'){const ta=TA();if(S.pvm==='p'&&ta.id==='f-body'){$$('#pvseg button')[0].click()}ta.focus();const v=ta.value,p0=ta.selectionStart;ins(p0&&!/\s/.test(v[p0-1])?' /':'/','');bodyInput();return}
@@ -1016,6 +1047,7 @@ async function connect(){
     for(const x of im)S.urls.set(x.id,URL.createObjectURL(x.blob));
     for(const p of ps)if(p&&typeof p.title==='string')S.pages.set(p.id,p);
     reindex();S.loaded=true;document.body.classList.add('canup');
+    if(!LS.get('kioku-relsync',0)){syncAllRels().then(()=>{LS.set('kioku-relsync',1)})}
     navigator.storage?.persist?.();
   }catch(e){S.nodb=true;S.note='Dieser Browser erlaubt kein Speichern (privates Fenster?). Öffne das Wiki in einem normalen Fenster.'}
   render();
