@@ -192,7 +192,7 @@ main{padding-bottom:calc(120px + var(--sab))}
 .src{background:none;border:0;padding:6px 0 0;color:var(--mut);font-size:13px;display:flex;gap:6px;align-items:center}
 /* Beziehungen */
 .rh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut);margin:22px 4px 8px}
-.rh i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.rh i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);margin-right:-4px}.rh i:last-of-type{margin-right:2px}
 .rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .rc{display:flex;gap:12px;align-items:center;background:var(--card);border:0;border-radius:18px;padding:10px;text-align:start;min-height:64px}
 .rc b{font-weight:600}.rc small{display:block;color:var(--mut);font-size:13px}
@@ -256,7 +256,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 @keyframes pop2{from{opacity:0;transform:scale(1.12)}}
 .net{position:relative;height:min(62vh,520px);background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 70%),var(--card);border-radius:22px;overflow:hidden;border:.5px solid color-mix(in srgb,var(--ink) 8%,transparent);margin-bottom:10px}
 #netsvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#eg line{stroke-width:2.2;stroke-opacity:.85;stroke-linecap:round}
+#eg path{stroke-width:2.2;stroke-opacity:.85;stroke-linecap:round}
 .el{font-size:8.5px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round;opacity:0;transition:opacity .3s;pointer-events:none}
 #netsvg.zl .el{opacity:1}
 .nd{cursor:pointer}
@@ -485,11 +485,15 @@ const FONTS={serif:['Serif',"'Lora',Georgia,serif"],rund:['Rund',"'Nunito',syste
 const STAT=['Geplant','Dabei','Abgeschlossen','Pausiert','Abgebrochen'];
 const UNIT=t=>['Anime','Serie'].includes(t)?['Staffel','Folge','Folgen']:['Manga','Manhwa','Manhua','Light Novel','Buch'].includes(t)?['Band / Arc','Kapitel','Kapitel']:['Teil','Abschnitt','Abschnitte'];
 const VERB=t=>['Anime','Serie','Film'].includes(t)?'gesehen':t==='Spiel'?'gespielt':'gelesen';
-const RKP1=['Freund','Familie','Partner','Liebe','Verbündeter','Mentor','Schüler','Rivale','Feind'],RKG=['Anführer','Anführer von','Gründer','Gegründet','Mitglied','Mitglied von','Ehemaliges Mitglied','Ehemals Mitglied von','Herrscher','Herrscht über','Bewohner','Wohnort','Besitzer','Besitzt'];
+const RKP1=['Freund','Familie','Partner','Liebe','Verbündeter','Mentor','Schüler','Rivale','Feind'],RKG=['Anführer','Anführer von','Gründer','Gründer von','Mitglied','Mitglied von','Ehemaliges Mitglied','Ehemals Mitglied von','Herrscher','Herrscht über','Bewohner','Wohnort','Besitzer','Besitzt'];
 const RK=[...RKP1,...RKG,'Sonstiges'];
-const FWD={Mentor:'Schüler',Anführer:'Anführer von',Gründer:'Gegründet',Mitglied:'Mitglied von','Ehemaliges Mitglied':'Ehemals Mitglied von',Herrscher:'Herrscht über',Bewohner:'Wohnort',Besitzer:'Besitzt'};
+const FWD={Mentor:'Schüler',Anführer:'Anführer von',Gründer:'Gründer von',Mitglied:'Mitglied von','Ehemaliges Mitglied':'Ehemals Mitglied von',Herrscher:'Herrscht über',Bewohner:'Wohnort',Besitzer:'Besitzt'};
 const EDGEL={Mentor:'Mentor von',Anführer:'Anführer von',Gründer:'Gründer von',Mitglied:'Mitglied von','Ehemaliges Mitglied':'ehem. Mitglied von',Herrscher:'Herrscher von',Bewohner:'wohnt in',Besitzer:'besitzt'};
-const RKC={Freund:'#30d158',Familie:'#ffd60a',Partner:'#0a84ff',Liebe:'#ff375f',Verbündeter:'#66d4cf',Mentor:'#bf5af2',Schüler:'#bf5af2',Rivale:'#ff9f0a',Feind:'#ff453a',Anführer:'#5e5ce6','Anführer von':'#5e5ce6',Gründer:'#ac8e68',Gegründet:'#ac8e68',Mitglied:'#64d2ff','Mitglied von':'#64d2ff','Ehemaliges Mitglied':'#98989d','Ehemals Mitglied von':'#98989d',Herrscher:'#ff6482','Herrscht über':'#ff6482',Bewohner:'#a2845e',Wohnort:'#a2845e',Besitzer:'#ffb340',Besitzt:'#ffb340',Sonstiges:'#8e8e93'};
+const RKC={Freund:'#30d158',Familie:'#ffd60a',Partner:'#0a84ff',Liebe:'#ff375f',Verbündeter:'#66d4cf',Mentor:'#bf5af2',Schüler:'#bf5af2',Rivale:'#ff9f0a',Feind:'#ff453a',Anführer:'#5e5ce6','Anführer von':'#5e5ce6',Gründer:'#ac8e68','Gründer von':'#ac8e68',Mitglied:'#64d2ff','Mitglied von':'#64d2ff','Ehemaliges Mitglied':'#98989d','Ehemals Mitglied von':'#98989d',Herrscher:'#ff6482','Herrscht über':'#ff6482',Bewohner:'#a2845e',Wohnort:'#a2845e',Besitzer:'#ffb340',Besitzt:'#ffb340',Sonstiges:'#8e8e93'};
+function relGroups(p){const byT=new Map();for(const r of relsOf(p)){const k=norm(r.t);const o=byT.get(k)||{t:r.t,ks:[],ns:[]};if(!o.ks.includes(r.k))o.ks.push(r.k);if(r.n&&!o.ns.includes(r.n))o.ns.push(r.n);byT.set(k,o)}
+  const G=new Map();for(const o of byT.values()){o.ks.sort((a,b)=>RK.indexOf(a)-RK.indexOf(b));const key=o.ks.join('|');const g=G.get(key)||{ks:o.ks,items:[]};g.items.push(o);G.set(key,g)}
+  return[...G.values()].sort((a,b)=>RK.indexOf(a.ks[0])-RK.indexOf(b.ks[0])||a.ks.length-b.ks.length)}
+const relLabel=ks=>{if(ks.length===1)return RKP[ks[0]]||ks[0];if(ks.every(k=>/ von$/.test(k)))return ks.map(k=>k.replace(/ von$/,'')).join(' & ')+' von';return ks.join(' & ')};
 const RREV={...FWD,...Object.fromEntries(Object.entries(FWD).map(([a,b])=>[b,a]))};
 const when=ts=>new Date(ts).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
 const bdg=t=>`<span class="bdg" style="--c:${tc(t)}">${esc(t||'Seite')}</span>`;
@@ -619,13 +623,18 @@ function netStart(p){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   N.forEach((n,i)=>{const a=i/N.length*Math.PI*2+.3;n.me=n.k===norm(p.title);n.r=n.me?32:24;n.x=n.me?W/2:W/2+Math.cos(a)*R;n.y=n.me?H/2:H/2+Math.sin(a)*R;n.vx=n.vy=0});
   const cols=[...new Set(d.edges.map(e=>RKC[e.k]||'#8e8e93'))];
-  svg.innerHTML=`<defs>${N.map((n,i)=>`<clipPath id="nc${i}"><circle r="${n.r}"/></clipPath>`).join('')}${cols.map((c,i)=>`<marker id="ar${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs><g id="vp"><g id="eg">${d.edges.map(e=>{const c=RKC[e.k]||'#8e8e93';return `<line stroke="${c}"${FWD[e.k]?` marker-end="url(#ar${cols.indexOf(c)})"`:''}${e.k==='Feind'||e.k==='Rivale'?' stroke-dasharray="6 5"':''}/>`}).join('')}</g><g id="elg">${d.edges.map(e=>`<text class="el" fill="${RKC[e.k]||'#8e8e93'}" dy=".35em">${esc(EDGEL[e.k]||e.k)}</text>`).join('')}</g><g>${N.map((n,i)=>{const u=n.q?img(n.q.cover):'',c=n.q?tc(n.q.type):'#3a3a3c';return `<g class="nd${n.q?'':' miss'}${n.me?' me':''}" data-n="${i}"><circle class="ring" r="${n.r+4}"/><circle r="${n.r}" fill="${c}"/>${u?`<image href="${u}" x="${-n.r}" y="${-n.r}" width="${2*n.r}" height="${2*n.r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#nc${i})"/>`:`<text class="ini" dy=".36em">${esc(n.t.slice(0,1).toUpperCase())}</text>`}<text class="lb" y="${n.r+17}">${esc(n.t.length>18?n.t.slice(0,17)+'…':n.t)}</text></g>`}).join('')}</g></g>`;
-  const L=[...svg.querySelectorAll('#eg line')],T=[...svg.querySelectorAll('#elg text')],G=[...svg.querySelectorAll('.nd')],vp=svg.querySelector('#vp');
+  svg.innerHTML=`<defs>${N.map((n,i)=>`<clipPath id="nc${i}"><circle r="${n.r}"/></clipPath>`).join('')}${cols.map((c,i)=>`<marker id="ar${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs><g id="vp"><g id="eg">${d.edges.map(e=>{const c=RKC[e.k]||'#8e8e93';return `<path fill="none" stroke="${c}"${FWD[e.k]?` marker-end="url(#ar${cols.indexOf(c)})"`:''}${e.k==='Feind'||e.k==='Rivale'?' stroke-dasharray="6 5"':''}/>`}).join('')}</g><g id="elg">${d.edges.map(e=>`<text class="el" fill="${RKC[e.k]||'#8e8e93'}" dy=".35em">${esc(EDGEL[e.k]||e.k)}</text>`).join('')}</g><g>${N.map((n,i)=>{const u=n.q?img(n.q.cover):'',c=n.q?tc(n.q.type):'#3a3a3c';return `<g class="nd${n.q?'':' miss'}${n.me?' me':''}" data-n="${i}"><circle class="ring" r="${n.r+4}"/><circle r="${n.r}" fill="${c}"/>${u?`<image href="${u}" x="${-n.r}" y="${-n.r}" width="${2*n.r}" height="${2*n.r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#nc${i})"/>`:`<text class="ini" dy=".36em">${esc(n.t.slice(0,1).toUpperCase())}</text>`}<text class="lb" y="${n.r+17}">${esc(n.t.length>18?n.t.slice(0,17)+'…':n.t)}</text></g>`}).join('')}</g></g>`;
+  {const pc=new Map();for(const e of d.edges){const k=Math.min(e.a,e.b)+'|'+Math.max(e.a,e.b);pc.set(k,(pc.get(k)||[]).concat(e))}for(const L0 of pc.values())L0.forEach((e,i)=>e.off=i-(L0.length-1)/2)}
+  const L=[...svg.querySelectorAll('#eg path')],T=[...svg.querySelectorAll('#elg text')],G=[...svg.querySelectorAll('.nd')],vp=svg.querySelector('#vp');
   const V={x:0,y:0,z:1},setV=()=>{vp.setAttribute('transform',`translate(${V.x},${V.y}) scale(${V.z})`);svg.classList.toggle('zl',V.z>=1.3)};
   let alpha=1,raf=0;
-  const draw=()=>{d.edges.forEach((e,i)=>{const a=N[e.a],b=N[e.b],dir=!!FWD[e.k];let [s,t]=dir?[b,a]:[a,b];const dx=t.x-s.x,dy=t.y-s.y,dd=Math.max(Math.hypot(dx,dy),1),ux=dx/dd,uy=dy/dd,sr=s.r+4,tr=t.r+(dir?7:4);
-      L[i].setAttribute('x1',s.x+ux*sr);L[i].setAttribute('y1',s.y+uy*sr);L[i].setAttribute('x2',t.x-ux*tr);L[i].setAttribute('y2',t.y-uy*tr);
-      T[i].setAttribute('x',(s.x+t.x)/2);T[i].setAttribute('y',(s.y+t.y)/2)});
+  const draw=()=>{d.edges.forEach((e,i)=>{const a=N[e.a],b=N[e.b],dir=!!FWD[e.k];const [s,t]=dir?[b,a]:[a,b];
+      const lo=N[Math.min(e.a,e.b)],hi=N[Math.max(e.a,e.b)],bx=hi.x-lo.x,by=hi.y-lo.y,bl=Math.max(Math.hypot(bx,by),1),px=-by/bl,py=bx/bl,o=(e.off||0)*44;
+      const cx=(s.x+t.x)/2+px*o,cy=(s.y+t.y)/2+py*o;
+      const v1x=cx-s.x,v1y=cy-s.y,l1=Math.max(Math.hypot(v1x,v1y),1),v2x=t.x-cx,v2y=t.y-cy,l2=Math.max(Math.hypot(v2x,v2y),1),sr=s.r+4,tr=t.r+(dir?7:4);
+      const x1=s.x+v1x/l1*sr,y1=s.y+v1y/l1*sr,x2=t.x-v2x/l2*tr,y2=t.y-v2y/l2*tr;
+      L[i].setAttribute('d',`M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`);
+      T[i].setAttribute('x',(.25*s.x+.5*cx+.25*t.x).toFixed(1));T[i].setAttribute('y',(.25*s.y+.5*cy+.25*t.y).toFixed(1))});
     N.forEach((n,i)=>G[i].setAttribute('transform',`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`))};
   const tick=()=>{
     for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j];let dx=b.x-a.x,dy=b.y-a.y,d2=Math.max(dx*dx+dy*dy,80),f=6000/d2*alpha,dd=Math.sqrt(d2);dx/=dd;dy/=dd;a.vx-=dx*f;a.vy-=dy*f;b.vx+=dx*f;b.vy+=dy*f}
@@ -672,8 +681,7 @@ const hasV=f=>String(f.v||'').trim();
 function ibHTML(p){
   const G=getIbox(p).map(s=>s.tabs?{title:s.title,tabs:s.tabs.map(t=>({name:t.name,fields:t.fields.filter(hasV)})).filter(t=>t.fields.length)}:{title:s.title,fields:(s.fields||[]).filter(hasV)}).filter(s=>s.tabs?s.tabs.length:s.fields.length);
   const RI=p.ibrel||{};
-  if(RI.show!==false){const rg={};for(const r of relsOf(p))(rg[r.k]=rg[r.k]||[]).push(r);
-    const relF=Object.keys(rg).sort((a,b)=>RK.indexOf(a)-RK.indexOf(b)).map(k=>({k:RKP[k]||k,v:rg[k].map(r=>`[[${r.t}]]${r.n?' ('+r.n+')':''}`).join('\n')}));
+  if(RI.show!==false){const relF=relGroups(p).map(g=>({k:relLabel(g.ks),v:g.items.map(o=>`[[${o.t}]]${o.ns.length?' ('+o.ns.join(', ')+')':''}`).join('\n')}));
     if(relF.length)G.push({title:RI.title||'Beziehungen',fields:relF})}
   const sec=g=>g.tabs?`<div class="ibs">${g.title?`<h4>${esc(g.title)}</h4>`:''}<div class="ibtabs" role="tablist">${g.tabs.map((s,i)=>`<button role="tab" aria-selected="${!i}" class="${i?'':'on'}" data-act="ibtab" data-i="${i}">${esc(s.name||'Tab '+(i+1))}</button>`).join('')}</div>${g.tabs.map((s,i)=>`<div class="ibp ibg"${i?' hidden':''}>${s.fields.map(ibF).join('')}</div>`).join('')}</div>`
     :`<div class="ibs${g.title?'':' nt'}">${g.title?`<h4>${esc(g.title)}</h4>`:''}<div class="ibg">${g.fields.map(ibF).join('')}</div></div>`;
@@ -696,8 +704,8 @@ function vPage(v){
 function pBody(p,tab){
   const ps=all(),me=norm(p.title),med=MEDIA.includes(p.type),U=UNIT(p.type),st=epStats(p),u=img(p.cover);
   if(tab==='time')return `<ol class="tl">${evsOf(p).map((e,i)=>`<li style="--d:${Math.min(i,12)}">${e.w?`<span class="tw">${esc(e.w)}</span>`:''}<b>${esc(e.t)}</b>${e.x?`<p>${inl(esc(e.x))}</p>`:''}${e.src.id!==p.id?`<button class="src" data-id="${esc(e.src.id)}">${bdg(e.src.type)} ${esc(e.src.title)}</button>`:''}</li>`).join('')}</ol>`;
-  if(tab==='rel'){const g={};for(const r of relsOf(p))(g[r.k]=g[r.k]||[]).push(r);
-    return netHTML(p)+Object.keys(g).sort((a,b)=>RK.indexOf(a)-RK.indexOf(b)).map(k=>`<h3 class="rh" style="--c:${RKC[k]||'#8e8e93'}"><i></i>${esc(k)}</h3><div class="rg">${g[k].sort((a,b)=>a.t.localeCompare(b.t,'de')).map(r=>{const q=P(r.t);return q?`<button class="rc" data-id="${esc(q.id)}">${cover(q,'th')}<span><b>${esc(q.title)}</b><small>${r.n?esc(r.n):esc(q.type)+(q.parent?' · '+esc(q.parent):'')}</small></span></button>`:`<button class="rc" data-t="${esc(r.t)}"><div class="th"></div><span><b class="red">${esc(r.t)}</b><small>noch keine Seite – antippen</small></span></button>`}).join('')}</div>`).join('')}
+  if(tab==='rel'){
+    return netHTML(p)+relGroups(p).map(g=>`<h3 class="rh">${g.ks.map(k=>`<i style="--c:${RKC[k]||'#8e8e93'}"></i>`).join('')}${esc(relLabel(g.ks))}</h3><div class="rg">${g.items.sort((a,b)=>a.t.localeCompare(b.t,'de')).map(r=>{const q=P(r.t);return q?`<button class="rc" data-id="${esc(q.id)}">${cover(q,'th')}<span><b>${esc(q.title)}</b><small>${r.ns.length?esc(r.ns.join(', ')):esc(q.type)+(q.parent?' · '+esc(q.parent):'')}</small></span></button>`:`<button class="rc" data-t="${esc(r.t)}"><div class="th"></div><span><b class="red">${esc(r.t)}</b><small>noch keine Seite – antippen</small></span></button>`}).join('')}</div>`).join('')}
   if(/^c\d+$/.test(tab)){const x=(p.tabs||[])[+tab.slice(1)]||{},r=md(x.body||'','t'+tab);return `${r.heads.length>=2?`<div class="toc" role="navigation" aria-label="Inhalt"><b>Inhalt</b>${r.heads.map(h=>`<a href="#${h.id}" class="l${h.lv}" data-act="toc">${inl(h.x).replace(/<[^>]+>/g,'')}</a>`).join('')}</div>`:''}<div class="prose">${r.html||'<p class="hint">Dieser Tab ist noch leer.</p>'}</div>`}
   const {html,heads}=md(p.body||'');
   const subs=ps.filter(x=>x.id!==p.id&&norm(x.parent)===me);
@@ -1170,6 +1178,7 @@ async function connect(){
     for(const x of im)S.urls.set(x.id,URL.createObjectURL(x.blob));
     for(const p of ps)if(p&&typeof p.title==='string')S.pages.set(p.id,p);
     reindex();S.loaded=true;document.body.classList.add('canup');
+    for(const p of all())if((p.rels||[]).some(r=>r.k==='Gegründet')){const nr=p.rels.map(r=>r.k==='Gegründet'?{...r,k:'Gründer von'}:r);ref(p.id).update({rels:nr})}
     if(!LS.get('kioku-relsync',0)){syncAllRels().then(()=>{LS.set('kioku-relsync',1)})}
     navigator.storage?.persist?.();
   }catch(e){S.nodb=true;S.note='Dieser Browser erlaubt kein Speichern (privates Fenster?). Öffne das Wiki in einem normalen Fenster.'}
