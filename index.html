@@ -522,8 +522,9 @@ const BM=[...MEDIA],BL=[...LORE];
 let CT=LS.get('kioku-types',[]);if(!Array.isArray(CT))CT=[];
 function applyTypes(){
   CT=CT.filter(t=>t&&typeof t.n==='string'&&t.n.trim());
-  MEDIA=[...BM,...CT.filter(t=>t.g==='w').map(t=>t.n)];
-  LORE=[...BL.filter(x=>x!=='Sonstiges'),...CT.filter(t=>t.g!=='w').map(t=>t.n),'Sonstiges'];
+  const HT=LS.get('kioku-htypes',[]);
+  MEDIA=[...BM.filter(x=>!HT.includes(x)),...CT.filter(t=>t.g==='w').map(t=>t.n)];
+  LORE=[...BL.filter(x=>x!=='Sonstiges'&&!HT.includes(x)),...CT.filter(t=>t.g!=='w').map(t=>t.n),'Sonstiges'];
   TYPES=[...MEDIA,...LORE];
   for(const t of CT){TC[t.n]=/^#[0-9a-f]{6}$/i.test(t.c)?t.c:'#8e8e93';PRE[t.n]=(t.f||[]).filter(Boolean);PL[t.n]=t.n}
 }
@@ -942,7 +943,11 @@ function vHelp(){
   <div class="lst grp"><div class="gr"><span class="t">Modus</span><div class="seg" id="modeseg" style="--n:3;--i:${['dark','light','system'].indexOf(MODE)};flex:1;max-width:260px">${[['dark','Dunkel'],['light','Hell'],['system','System']].map(([k,l],i)=>`<button class="${MODE===k?'on':''}" data-act="mode" data-v="${k}" data-i="${i}">${l}</button>`).join('')}</div></div>
    <div class="gr col"><span class="t">Akzentfarbe</span><div class="sw sws" role="radiogroup" aria-label="Akzentfarbe">${ACC.map(([c,n])=>`<button class="dot${c===ACCUR?' on':''}" style="--c:${c}" data-act="acc" data-v="${c}" role="radio" aria-checked="${c===ACCUR}" aria-label="${n}"></button>`).join('')}</div></div></div>
   <h2 class="gh">Startseite</h2><ul class="lst">${homeCfg().map(([k,on],i,a)=>`<li class="nt"><div class="hrow"><span class="t">${HSEC[k]}</span><button class="mv" data-act="hmv" data-k="${k}" data-d="-1" aria-label="${HSEC[k]} nach oben" ${i?'':'disabled'}>↑</button><button class="mv" data-act="hmv" data-k="${k}" data-d="1" aria-label="${HSEC[k]} nach unten" ${i<a.length-1?'':'disabled'}>↓</button><button class="swi${on?' on':''}" role="switch" aria-checked="${!!on}" aria-label="${HSEC[k]} anzeigen" data-act="hsw" data-k="${k}"><i></i></button></div></li>`).join('')}</ul>
-  <h2 class="gh">Seitentypen</h2><ul class="lst">${CT.map((t,i)=>`<li class="nt"><div class="hrow"><span class="ic" style="--c:${esc(TC[t.n])}">${esc(t.n.slice(0,1).toUpperCase())}</span><span class="t">${esc(t.n)}<span class="m" style="display:block">${t.g==='w'?'Werk':'Inhalt eines Werks'}${(t.f||[]).length?' · '+(t.f||[]).length+' Felder':''}</span></span><button class="mv" data-act="tedit" data-i="${i}" aria-label="${esc(t.n)} bearbeiten">✎</button><button class="mv dan" data-act="tdel" data-i="${i}" aria-label="${esc(t.n)} löschen">×</button></div></li>`).join('')}<li class="nt"><button data-act="tnew"><span class="ic" style="--c:var(--acc)">＋</span><span class="t" style="color:var(--acc)">Neuer Seitentyp</span></button></li></ul>
+  <h2 class="gh">Seitentypen</h2><ul class="lst">${(()=>{const cnt=t=>all().filter(p=>p.type===t).length,HT=LS.get('kioku-htypes',[]);
+    const bi=[...BM,...BL].filter(t=>t!=='Sonstiges'&&!HT.includes(t)).map(t=>`<li class="nt"><div class="hrow"><span class="ic" style="--c:${tc(t)}">${esc(t.slice(0,1))}</span><span class="t">${esc(t)}<span class="m" style="display:block">Standard${cnt(t)?' · '+cnt(t)+' Seiten':''}</span></span><button class="mv dan" data-act="thide" data-n="${esc(t)}" aria-label="${esc(t)} entfernen">×</button></div></li>`).join('');
+    const cu=CT.map((t,i)=>`<li class="nt"><div class="hrow"><span class="ic" style="--c:${esc(TC[t.n])}">${esc(t.n.slice(0,1).toUpperCase())}</span><span class="t">${esc(t.n)}<span class="m" style="display:block">Eigener Typ${cnt(t.n)?' · '+cnt(t.n)+' Seiten':''}</span></span><button class="mv" data-act="tedit" data-i="${i}" aria-label="${esc(t.n)} bearbeiten">✎</button><button class="mv dan" data-act="tdel" data-i="${i}" aria-label="${esc(t.n)} löschen">×</button></div></li>`).join('');
+    return cu+bi+`<li class="nt"><button data-act="tnew"><span class="ic" style="--c:var(--acc)">＋</span><span class="t" style="color:var(--acc)">Neuer Seitentyp</span></button></li>`+(HT.length?`<li class="nt"><button data-act="trestore"><span class="ic" style="--c:#8e8e93">↺</span><span class="t">Entfernte Standard-Typen zurückholen (${HT.length})</span></button></li>`:'')})()}</ul>
+  <p class="gf">Entfernte Typen verschwinden nur aus der Auswahl – Seiten mit diesem Typ bleiben erhalten.</p>
   <h2 class="gh">Daten</h2>
   <ul class="lst">${row('data-act="exp"',ICO.down,'#30d158','Sicherung herunterladen')}<li class="nt"><label class="lr" for="impf"><span class="ic" style="--c:#ff9f0a">${SV(ICO.up)}</span><span class="t">Sicherung laden</span></label><input type="file" id="impf" accept=".json,application/json"></li></ul>
   <p class="gf">Nur auf diesem Gerät gespeichert – lade regelmäßig eine Sicherung herunter.</p>
@@ -1227,7 +1232,9 @@ document.addEventListener('click',e=>{
     const j=i+(+el.dataset.d);if(j<0||j>=h.length)return;[h[i],h[j]]=[h[j],h[i]];LS.set('kioku-home',h);const y=scrollY;render();scrollTo(0,y);return}
   if(a==='tnew')return typeForm(null);
   if(a==='tedit')return typeForm(CT[+el.dataset.i]);
-  if(a==='tdel'){const t=CT[+el.dataset.i];return modal('„'+t.n+'“ löschen?','Seiten mit diesem Typ bleiben erhalten, werden aber grau angezeigt, bis du ihnen einen anderen Typ gibst.','Löschen',()=>{CT.splice(CT.indexOf(t),1);delete TC[t.n];delete PRE[t.n];delete PL[t.n];LS.set('kioku-types',CT);applyTypes();render()})}
+  if(a==='thide'){const t=el.dataset.n;return modal('„'+t+'“ entfernen?','Der Typ verschwindet aus der Auswahl. Seiten mit diesem Typ bleiben erhalten.','Entfernen',()=>{const H=LS.get('kioku-htypes',[]);if(!H.includes(t))H.push(t);LS.set('kioku-htypes',H);applyTypes();const y=scrollY;render();scrollTo(0,y)})}
+  if(a==='trestore'){LS.set('kioku-htypes',[]);applyTypes();const y=scrollY;render();scrollTo(0,y);toast('Standard-Typen sind wieder da');return}
+  if(a==='tdel'){const t=CT[+el.dataset.i];return modal('„'+t.n+'“ löschen?','Seiten mit diesem Typ bleiben erhalten, werden aber grau angezeigt, bis du ihnen einen anderen Typ gibst.','Löschen',()=>{CT.splice(CT.indexOf(t),1);delete TC[t.n];delete PRE[t.n];delete PL[t.n];LS.set('kioku-types',CT);applyTypes();const y=scrollY;render();scrollTo(0,y)})}
   if(a==='tcol'){$('#nt-c').value=el.dataset.v;$$('[data-act=tcol]').forEach(b=>b.classList.toggle('on',b===el));return}
   if(a==='rerand'){render();return}
   if(a==='acc'){ACCUR=el.dataset.v;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}$$('.dot').forEach(b=>{b.classList.toggle('on',b===el);b.setAttribute('aria-checked',b===el)});return}
@@ -1307,7 +1314,7 @@ async function exportAll(){
   toast('Sicherung wird erstellt …');
   const im=await tx('images','readonly',o=>o.getAll()),images={};
   for(const x of im)images[x.id]=await toData(x.blob);
-  const blob=new Blob([JSON.stringify({app:'mein-wiki',v:2,date:Date.now(),pages:all(),images,settings:{acc:ACCUR,mode:MODE,home:homeCfg(),types:CT}})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'mein-wiki',v:2,date:Date.now(),pages:all(),images,settings:{acc:ACCUR,mode:MODE,home:homeCfg(),types:CT,htypes:LS.get('kioku-htypes',[])}})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kioku-sicherung-'+new Date().toLocaleDateString('sv')+'.json';document.body.append(a);a.click();a.remove();
   toast('Sicherung heruntergeladen');
 }
@@ -1319,7 +1326,7 @@ document.addEventListener('change',async e=>{
   modal('Sicherung laden?',pages.length+' Seiten und '+Object.keys(images).length+' Bilder werden geladen. Seiten mit gleicher ID werden überschrieben.','Laden',async()=>{
     for(const [id,u] of Object.entries(images)){if(!sid(id)||typeof u!=='string'||!u.startsWith('data:image/'))continue;const [h,b64]=u.split(',');const bin=atob(b64),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);const blob=new Blob([arr],{type:h.slice(5).split(';')[0]});await tx('images','readwrite',o=>o.put({id,blob}));S.urls.set(id,URL.createObjectURL(blob))}
     let c=0;for(const p of pages){if(!p||typeof p.title!=='string'||!sid(p.id))continue;const {id,...rest}=p;await ref(id).set(rest);c++}
-    const st=d&&d.settings;if(st){if(Array.isArray(st.types)){CT=st.types;LS.set('kioku-types',CT);applyTypes()}if(Array.isArray(st.home))LS.set('kioku-home',st.home);if(['dark','light','system'].includes(st.mode)){MODE=st.mode;LS.set('kioku-mode',MODE);applyMode()}if(ACC.some(a=>a[0]===st.acc)){ACCUR=st.acc;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}}}
+    const st=d&&d.settings;if(st){if(Array.isArray(st.htypes))LS.set('kioku-htypes',st.htypes);if(Array.isArray(st.types)){CT=st.types;LS.set('kioku-types',CT)}applyTypes();if(Array.isArray(st.home))LS.set('kioku-home',st.home);if(['dark','light','system'].includes(st.mode)){MODE=st.mode;LS.set('kioku-mode',MODE);applyMode()}if(ACC.some(a=>a[0]===st.acc)){ACCUR=st.acc;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}}}
     render();toast(c+' Seiten geladen');
   });
 });
