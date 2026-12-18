@@ -1073,6 +1073,18 @@ document.addEventListener('change',async e=>{
     render();toast(c+' Seiten geladen');
   });
 });
+/* ---------- System-Zurück (Android) ---------- */
+try{history.replaceState({k:'root'},'');history.pushState({k:'app'},'')}catch(e){}
+let lastBack=0;
+addEventListener('popstate',()=>{
+  const keep=()=>{try{history.pushState({k:'app'},'')}catch(e){}};
+  if($('#mo').innerHTML){$('#mo').innerHTML='';return keep()}
+  if(S.pop){closePop();return keep()}
+  if(S.hist.length){back();return keep()}
+  if(S.view.v!=='home'){if(S.view.v==='edit'&&S.dirty){go({v:'home'},false);return keep()}S.hist=[];go({v:'home'},false);return keep()}
+  if(Date.now()-lastBack<2200){history.back();return}
+  lastBack=Date.now();toast('Zum Beenden nochmal zurück');keep();
+});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();connect();
 }
