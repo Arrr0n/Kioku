@@ -470,6 +470,9 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .sgrp button{display:block;width:100%;min-height:56px;border:0;background:none;font-size:17px;color:var(--acc)}.sgrp button+button{border-top:.5px solid var(--line)}.sgrp button.dan{color:var(--red)}
 .sgrp button:active{background:var(--fill);transform:none}
 .ib>.ibs:first-child{border-top:0;padding-top:4px}
+.tchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px -16px 4px;padding:2px 16px 4px}.tchips::-webkit-scrollbar{display:none}
+.tchips .chip{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;font-size:13px}.tchips .chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.tchips .chip.on{background:var(--acc);color:var(--on)}.tchips .chip.on i{background:var(--on)}
 </style>
 </head>
 <body>
@@ -829,7 +832,7 @@ const epH=e=>`<div class="ep"${e.seen?' data-seen="1"':''}><input class="en" val
 const ssH=s=>`<div class="ssn"><div class="ssh"><input class="sn" value="${esc(s.name)}" placeholder="Name, z. B. Staffel 1 oder Arc 1" aria-label="Name"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button></div><div class="eps">${(s.eps||[]).map(epH).join('')}</div><div class="acts"><button type="button" class="btn" data-act="addep">＋ Eintrag</button><button type="button" class="btn" data-act="addeps">＋ Mehrere</button></div></div>`;
 const galH=x=>`<div data-gid="${esc(x.id)}"><img src="${img(x.id)}" alt=""><input value="${esc(x.cap)}" placeholder="Bildunterschrift" aria-label="Bildunterschrift"><button type="button" class="x" data-act="delgal" aria-label="Bild entfernen">×</button></div>`;
 function vEdit(v){
-  const src=v.draft||(v.id&&S.pages.get(v.id))||{title:v.pre?.title||'',type:v.pre?.type||'Anime',parent:v.pre?.parent||''};
+  const src=v.draft||(v.id&&S.pages.get(v.id))||{title:v.pre?.title||'',type:v.pre?.type??'',parent:v.pre?.parent||''};
   const d={info:null,cats:[],tags:[],gallery:[],rels:[],events:[],seasons:[],tabs:[],design:{},body:'',status:'',progress:'',rating:'',cover:'',...src};
   d.ibox=d.ibox&&d.ibox.length?normIbox(d.ibox):d.info?normIbox([{title:'',fields:d.info}]):presec(d.type);
   const isNew=!v.id,D=d.design||{};
@@ -837,9 +840,11 @@ function vEdit(v){
   <p class="sub" style="margin:16px 0 4px">${isNew?'Neue Seite':'Seite bearbeiten'}</p>
   <input id="f-title" class="tin" value="${esc(d.title)}" required placeholder="Titel" aria-label="Titel">
   <div class="fl2">
-   <label class="f">Typ<select id="f-type">${['Werke',MEDIA,'Lore',LORE].map(x=>typeof x==='string'?'':`<optgroup label="${x===MEDIA?'Werke':'Inhalte eines Werks'}">${x.map(t=>`<option${t===d.type?' selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+   <label class="f">Typ<input id="f-type" list="types" value="${esc(d.type||'')}" placeholder="z. B. Charakter, Stadt, Arc" autocomplete="off" maxlength="30"></label>
    <label class="f">Gehört zu<input id="f-parent" list="titles" value="${esc(d.parent)}" placeholder="optional"></label>
   </div>
+  <datalist id="types">${TYPES.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+  <div class="tchips" id="tchips">${(d.parent?[...LORE,...MEDIA]:TYPES).map(t=>`<button type="button" class="chip${t===d.type?' on':''}" data-act="tpick" data-v="${esc(t)}" style="--c:${tc(t)}"><i></i>${esc(t)}</button>`).join('')}</div>
   <datalist id="titles">${all().sort(byTitle).map(p=>`<option value="${esc(p.title)}">`).join('')}</datalist>
   ${(()=>{const P=[['inh','Inhalt'],['ib','Infobox'],['rel','Beziehungen'],['img','Bilder'],['des','Design'],['more','Mehr']],cur=Math.max(0,P.findIndex(x=>x[0]===(v.pane||'inh')));return `<div class="segw edsw"><div class="seg" id="edtabs" style="--n:6;--i:${cur};min-width:max(100%,560px)">${P.map(([k,l],i)=>`<button type="button" class="${i===cur?'on':''}" data-act="epane" data-v="${k}" data-i="${i}">${l}</button>`).join('')}</div></div>`})()}
   <div class="epane" data-pane="inh"${(v.pane||'inh')==='inh'?'':' hidden'}>
@@ -1006,6 +1011,7 @@ function initEdit(){
   const f=$('#ef');
   f.addEventListener('input',()=>S.dirty=true);
   f.addEventListener('submit',e=>{e.preventDefault();save()});
+  $('#f-type').addEventListener('input',e=>{const v=norm(e.target.value);$$('#tchips .chip').forEach(b=>b.classList.toggle('on',norm(b.dataset.v)===v))});
   $('#f-type').addEventListener('change',e=>{const t=e.target.value;
     const allEmpty=$$('#ibs .row .v').every(x=>!x.value.trim())&&$$('#ibs .ist').every(x=>!x.value.trim());if(allEmpty){$('#ibs').innerHTML=presec(t).map(secH).join('');$$('#ibs .ibsec').forEach(secRefresh);$('#cvp')?.style.setProperty('--c',tc(t));return}
     const R0=$('#ibs .ibsec .rows');if(!R0)return;const keep=[...R0.querySelectorAll('.row')].map(r=>({k:r.querySelector('.k').value,v:r.querySelector('.v').value})).filter(r=>r.v.trim());
@@ -1039,6 +1045,7 @@ async function save(){
   if(/[\[\]|]/.test(title))return toast('Der Titel darf keine [ ] oder | enthalten');
   const dup=P(title);if(dup&&dup.id!==d.id)return toast('Es gibt schon eine Seite „'+dup.title+'“');
   if(!S.db)return toast('Speichern ist hier nicht verfügbar');
+  {let t=String(d.type||'').trim().replace(/\s+/g,' ').replace(/[\[\]|{}<>]/g,'')||'Sonstiges';const ex=TYPES.find(x=>norm(x)===norm(t));if(ex)t=ex;else{const used=new Set(Object.values(TC));const col=(ACC.find(a=>!used.has(a[0]))||ACC[CT.length%ACC.length])[0];CT.push({n:t,c:col,g:d.parent.trim()?'l':'w',f:[]});LS.set('kioku-types',CT);applyTypes()}d.type=t}
   const old=d.id?S.pages.get(d.id):null,med=MEDIA.includes(d.type);
   const body={title,type:d.type,parent:d.parent.trim(),tabs:(d.tabs||[]).map((t,i)=>({name:t.name.trim()||'Tab '+(i+1),body:t.body})).filter(t=>t.body.trim()||t.name.trim()),design:{acc:ACC.some(a=>a[0]===d.design.acc)?d.design.acc:'',bg:['none','tint','grad','img'].includes(d.design.bg)?d.design.bg:'none',bgimg:sid(d.design.bgimg),bgimgPos:cpos(d.design.bgimgPos),font:FONTS[d.design.font]?d.design.font:'',ib:['r','l','o','x'].includes(d.design.ib)?d.design.ib:'r',w:['s','n','b'].includes(d.design.w)?d.design.w:'n'},cover:sid(d.cover),banner:sid(d.banner),coverPos:cpos(d.coverPos),bannerPos:cpos(d.bannerPos),
     ibox:d.ibox.map(x=>{const cf=F=>F.map(f=>({k:f.k.trim(),v:f.v.split('\n').map(l=>l.trim()).filter(Boolean).join('\n')})).filter(f=>f.k||f.v);return x.tabs?{title:x.title.trim(),tabs:x.tabs.map((t,i)=>({name:t.name.trim()||'Tab '+(i+1),fields:cf(t.fields)}))}:{title:x.title.trim(),fields:cf(x.fields)}}).filter(x=>x.title||(x.tabs?x.tabs.length:x.fields.length)),
@@ -1194,9 +1201,9 @@ document.addEventListener('click',e=>{
   if(n){const top=['home','werke','cats','more','search'].includes(n),gt=v=>{if(top&&!(S.view.v==='edit'&&S.dirty))S.hist=[];go(v,!top)};if(n==='home')gt({v:'home'});if(n==='werke')gt({v:'list',k:'media'});if(n==='all')gt({v:'list',k:'all'});if(n==='cats')gt({v:'cats'});if(n==='more')gt({v:'help'});if(n==='fmt')go({v:'fmt'});if(n==='search')gt({v:'search',q:''});
     if(n==='rand'){const ps=all();ps.length?go({v:'page',id:ps[Math.floor(Math.random()*ps.length)].id}):toast('Noch keine Seiten')}return}
   if(a==='home')return go({v:'home'});
-  if(a==='new')return go({v:'edit',pre:{type:'Anime'}});
+  if(a==='new')return go({v:'edit',pre:{type:''}});
   if(a==='edit'){e.preventDefault();return go({v:'edit',id:el.dataset.id})}
-  if(a==='sub'){const p=S.pages.get(el.dataset.id);return go({v:'edit',pre:{type:'Charakter',parent:p.parent&&!MEDIA.includes(p.type)?p.parent:p.title}})}
+  if(a==='sub'){const p=S.pages.get(el.dataset.id);return go({v:'edit',pre:{type:'',parent:p.parent&&!MEDIA.includes(p.type)?p.parent:p.title}})}
   if(a==='del'){const p=S.pages.get(el.dataset.id);return modal('„'+p.title+'“ löschen?','Die Seite wird endgültig gelöscht. Links darauf werden rot.','Endgültig löschen',async()=>{try{await S.db.doc('pages/'+p.id).delete();S.pages.delete(p.id);reindex();S.view={v:'home'};render();toast('Gelöscht')}catch(er){toast('Löschen fehlgeschlagen');return false}})}
   if(a==='cancel')return S.hist.length?back():go({v:'home'},false);
   if(a==='addrow'){const rw=el.closest('.ibsec').querySelector('.ipanel:not([hidden]) .rows');rw.insertAdjacentHTML('beforeend',rowH({k:'',v:''}));rw.lastElementChild.querySelector('.k').focus();S.dirty=true;return}
@@ -1204,6 +1211,7 @@ document.addEventListener('click',e=>{
   if(a==='pmenu'){const id=el.dataset.id;$('#mo').innerHTML=`<div class="mo sh" data-close="1"><div class="sheet" role="dialog" aria-label="Aktionen"><div class="sgrp"><button data-act="hist" data-id="${esc(id)}">Verlauf</button><button data-act="sub" data-id="${esc(id)}">＋ Unterseite anlegen</button><button class="dan" data-act="del" data-id="${esc(id)}">Seite löschen</button></div><div class="sgrp"><button data-close="1"><b>Abbrechen</b></button></div></div></div>`;return}
   if(a==='epane'){S.view.pane=el.dataset.v;const sg=$('#edtabs');sg.style.setProperty('--i',el.dataset.i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});$$('.epane').forEach(p=>{const on=p.dataset.pane===el.dataset.v;p.hidden=!on;if(on){p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}});return}
   if(a==='hint'){const h=el.closest('.box2').querySelector(':scope>p.hint');if(h){h.hidden=!h.hidden;el.classList.toggle('on',!h.hidden)}return}
+  if(a==='tpick'){const inp=$('#f-type');inp.value=el.dataset.v;$$('#tchips .chip').forEach(b=>b.classList.toggle('on',b===el));inp.dispatchEvent(new Event('change'));S.dirty=true;return}
   if(a==='crop')return cropEditor(el.dataset.k);
   if(a==='noimg'){slotSet(el.dataset.k,'',{});return}
   if(a==='addistab'){const sec=el.closest('.ibsec'),P0=sec.querySelectorAll('.ipanel');if(!P0[0].dataset.name)P0[0].dataset.name='Tab 1';P0[P0.length-1].insertAdjacentHTML('afterend',panH({name:'Tab '+(P0.length+1),fields:[{k:'',v:''}]}));sec.dataset.cur=P0.length;secRefresh(sec);const n=sec.querySelector('.itn');n.focus();n.select();S.dirty=true;return}
