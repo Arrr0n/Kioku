@@ -256,7 +256,9 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 @keyframes pop2{from{opacity:0;transform:scale(1.12)}}
 .net{position:relative;height:min(62vh,520px);background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 70%),var(--card);border-radius:22px;overflow:hidden;border:.5px solid color-mix(in srgb,var(--ink) 8%,transparent);margin-bottom:10px}
 #netsvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#eg line{stroke-width:2.2;stroke-opacity:.8;stroke-linecap:round}
+#eg line{stroke-width:2.2;stroke-opacity:.85;stroke-linecap:round}
+.el{font-size:8.5px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round;opacity:0;transition:opacity .3s;pointer-events:none}
+#netsvg.zl .el{opacity:1}
 .nd{cursor:pointer}
 .nd .ring{fill:none;stroke:color-mix(in srgb,var(--ink) 20%,transparent);stroke-width:1.5;transition:stroke-width .2s}
 .nd.drag .ring{stroke:#fff;stroke-width:3}
@@ -483,9 +485,12 @@ const FONTS={serif:['Serif',"'Lora',Georgia,serif"],rund:['Rund',"'Nunito',syste
 const STAT=['Geplant','Dabei','Abgeschlossen','Pausiert','Abgebrochen'];
 const UNIT=t=>['Anime','Serie'].includes(t)?['Staffel','Folge','Folgen']:['Manga','Manhwa','Manhua','Light Novel','Buch'].includes(t)?['Band / Arc','Kapitel','Kapitel']:['Teil','Abschnitt','Abschnitte'];
 const VERB=t=>['Anime','Serie','Film'].includes(t)?'gesehen':t==='Spiel'?'gespielt':'gelesen';
-const RK=['Freund','Familie','Partner','Liebe','Verbündeter','Mentor','Schüler','Rivale','Feind','Sonstiges'];
-const RKC={Freund:'#30d158',Familie:'#ffd60a',Partner:'#0a84ff',Liebe:'#ff375f',Verbündeter:'#66d4cf',Mentor:'#bf5af2',Schüler:'#bf5af2',Rivale:'#ff9f0a',Feind:'#ff453a',Sonstiges:'#8e8e93'};
-const RREV={Mentor:'Schüler',Schüler:'Mentor'};
+const RKP1=['Freund','Familie','Partner','Liebe','Verbündeter','Mentor','Schüler','Rivale','Feind'],RKG=['Anführer','Anführer von','Gründer','Gegründet','Mitglied','Mitglied von','Ehemaliges Mitglied','Ehemals Mitglied von','Herrscher','Herrscht über','Bewohner','Wohnort','Besitzer','Besitzt'];
+const RK=[...RKP1,...RKG,'Sonstiges'];
+const FWD={Mentor:'Schüler',Anführer:'Anführer von',Gründer:'Gegründet',Mitglied:'Mitglied von','Ehemaliges Mitglied':'Ehemals Mitglied von',Herrscher:'Herrscht über',Bewohner:'Wohnort',Besitzer:'Besitzt'};
+const EDGEL={Mentor:'Mentor von',Anführer:'Anführer von',Gründer:'Gründer von',Mitglied:'Mitglied von','Ehemaliges Mitglied':'ehem. Mitglied von',Herrscher:'Herrscher von',Bewohner:'wohnt in',Besitzer:'besitzt'};
+const RKC={Freund:'#30d158',Familie:'#ffd60a',Partner:'#0a84ff',Liebe:'#ff375f',Verbündeter:'#66d4cf',Mentor:'#bf5af2',Schüler:'#bf5af2',Rivale:'#ff9f0a',Feind:'#ff453a',Anführer:'#5e5ce6','Anführer von':'#5e5ce6',Gründer:'#ac8e68',Gegründet:'#ac8e68',Mitglied:'#64d2ff','Mitglied von':'#64d2ff','Ehemaliges Mitglied':'#98989d','Ehemals Mitglied von':'#98989d',Herrscher:'#ff6482','Herrscht über':'#ff6482',Bewohner:'#a2845e',Wohnort:'#a2845e',Besitzer:'#ffb340',Besitzt:'#ffb340',Sonstiges:'#8e8e93'};
+const RREV={...FWD,...Object.fromEntries(Object.entries(FWD).map(([a,b])=>[b,a]))};
 const when=ts=>new Date(ts).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
 const bdg=t=>`<span class="bdg" style="--c:${tc(t)}">${esc(t||'Seite')}</span>`;
 const day=ts=>ts?new Date(ts).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'}):'';
@@ -599,7 +604,7 @@ function pTabs(p){const t=[['info','Übersicht']];(p.tabs||[]).forEach((x,i)=>t.
 function netData(p){
   const pages=[p,...tree(p)],inT=new Set(pages.map(s=>norm(s.title))),ids=new Map(),nodes=[],edges=[],seen=new Set();
   const add=t=>{const k=norm(t);if(!ids.has(k)){const q=P(t);ids.set(k,nodes.length);nodes.push({k,t:q?q.title:t,q})}return ids.get(k)};
-  const edge=(x,y,k)=>{if(!y)return;let a=add(x),b=add(y);if(a===b)return;if(k==='Schüler'){[a,b]=[b,a];k='Mentor'}const key=Math.min(a,b)+'|'+Math.max(a,b)+'|'+k;if(!seen.has(key)){seen.add(key);edges.push({a,b,k})}};
+  const edge=(x,y,k)=>{if(!y)return;let a=add(x),b=add(y);if(a===b)return;const fk=Object.keys(FWD).find(x=>FWD[x]===k);if(fk){[a,b]=[b,a];k=fk}const key=Math.min(a,b)+'|'+Math.max(a,b)+'|'+k;if(!seen.has(key)){seen.add(key);edges.push({a,b,k})}};
   add(p.title);
   for(const s of pages)for(const r of s.rels||[])edge(s.title,r.t,r.k);
   for(const x of all())if(!inT.has(norm(x.title)))for(const r of x.rels||[])if(inT.has(norm(r.t)))edge(x.title,r.t,r.k);
@@ -607,36 +612,46 @@ function netData(p){
 }
 function netHTML(p){const d=netData(p);if(!d.edges.length)return'';const kinds=[...new Set(d.edges.map(e=>e.k))].sort((a,b)=>RK.indexOf(a)-RK.indexOf(b));
   return `<div class="net"><svg id="netsvg" role="img" aria-label="Beziehungsnetz"></svg><div class="netz"><button data-act="nz" data-v="1.25" aria-label="Vergrößern">+</button><button data-act="nz" data-v="0.8" aria-label="Verkleinern">−</button><button data-act="nz" data-v="0" aria-label="Ansicht zurücksetzen">⟲</button></div></div>
-  <div class="leg">${kinds.map(k=>`<span style="--c:${RKC[k]||'#8e8e93'}"><i></i>${esc(k==='Mentor'&&d.edges.some(e=>e.k==='Mentor')?'Mentor → Schüler':k)}</span>`).join('')}</div><p class="hint" style="margin:0 4px 8px">Kreise ziehen zum Verschieben, antippen zum Öffnen. Hintergrund ziehen zum Bewegen.</p>`}
+  <div class="leg">${kinds.map(k=>`<span style="--c:${RKC[k]||'#8e8e93'}"><i></i>${esc(EDGEL[k]?'→ '+EDGEL[k]:k)}</span>`).join('')}</div><p class="hint" style="margin:0 4px 8px">Kreise ziehen zum Verschieben, antippen zum Öffnen. Heranzoomen (zwei Finger oder ＋) zeigt die Beziehung auf jeder Linie.</p>`}
 function netStart(p){
   S.netStop?.();const svg=$('#netsvg');if(!svg||!p)return;
   const d=netData(p),N=d.nodes,W=svg.clientWidth||360,H=svg.clientHeight||420,R=Math.min(W,H)*.32;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   N.forEach((n,i)=>{const a=i/N.length*Math.PI*2+.3;n.me=n.k===norm(p.title);n.r=n.me?32:24;n.x=n.me?W/2:W/2+Math.cos(a)*R;n.y=n.me?H/2:H/2+Math.sin(a)*R;n.vx=n.vy=0});
-  svg.innerHTML=`<defs>${N.map((n,i)=>`<clipPath id="nc${i}"><circle r="${n.r}"/></clipPath>`).join('')}</defs><g id="vp"><g id="eg">${d.edges.map(e=>`<line stroke="${RKC[e.k]||'#8e8e93'}"${e.k==='Feind'||e.k==='Rivale'?' stroke-dasharray="6 5"':''}/>`).join('')}</g><g>${N.map((n,i)=>{const u=n.q?img(n.q.cover):'',c=n.q?tc(n.q.type):'#3a3a3c';return `<g class="nd${n.q?'':' miss'}${n.me?' me':''}" data-n="${i}"><circle class="ring" r="${n.r+4}"/><circle r="${n.r}" fill="${c}"/>${u?`<image href="${u}" x="${-n.r}" y="${-n.r}" width="${2*n.r}" height="${2*n.r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#nc${i})"/>`:`<text class="ini" dy=".36em">${esc(n.t.slice(0,1).toUpperCase())}</text>`}<text class="lb" y="${n.r+17}">${esc(n.t.length>18?n.t.slice(0,17)+'…':n.t)}</text></g>`}).join('')}</g></g>`;
-  const L=[...svg.querySelectorAll('#eg line')],G=[...svg.querySelectorAll('.nd')],vp=svg.querySelector('#vp');
-  const V={x:0,y:0,z:1},setV=()=>vp.setAttribute('transform',`translate(${V.x},${V.y}) scale(${V.z})`);
+  const cols=[...new Set(d.edges.map(e=>RKC[e.k]||'#8e8e93'))];
+  svg.innerHTML=`<defs>${N.map((n,i)=>`<clipPath id="nc${i}"><circle r="${n.r}"/></clipPath>`).join('')}${cols.map((c,i)=>`<marker id="ar${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs><g id="vp"><g id="eg">${d.edges.map(e=>{const c=RKC[e.k]||'#8e8e93';return `<line stroke="${c}"${FWD[e.k]?` marker-end="url(#ar${cols.indexOf(c)})"`:''}${e.k==='Feind'||e.k==='Rivale'?' stroke-dasharray="6 5"':''}/>`}).join('')}</g><g id="elg">${d.edges.map(e=>`<text class="el" fill="${RKC[e.k]||'#8e8e93'}" dy=".35em">${esc(EDGEL[e.k]||e.k)}</text>`).join('')}</g><g>${N.map((n,i)=>{const u=n.q?img(n.q.cover):'',c=n.q?tc(n.q.type):'#3a3a3c';return `<g class="nd${n.q?'':' miss'}${n.me?' me':''}" data-n="${i}"><circle class="ring" r="${n.r+4}"/><circle r="${n.r}" fill="${c}"/>${u?`<image href="${u}" x="${-n.r}" y="${-n.r}" width="${2*n.r}" height="${2*n.r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#nc${i})"/>`:`<text class="ini" dy=".36em">${esc(n.t.slice(0,1).toUpperCase())}</text>`}<text class="lb" y="${n.r+17}">${esc(n.t.length>18?n.t.slice(0,17)+'…':n.t)}</text></g>`}).join('')}</g></g>`;
+  const L=[...svg.querySelectorAll('#eg line')],T=[...svg.querySelectorAll('#elg text')],G=[...svg.querySelectorAll('.nd')],vp=svg.querySelector('#vp');
+  const V={x:0,y:0,z:1},setV=()=>{vp.setAttribute('transform',`translate(${V.x},${V.y}) scale(${V.z})`);svg.classList.toggle('zl',V.z>=1.3)};
   let alpha=1,raf=0;
-  const draw=()=>{d.edges.forEach((e,i)=>{const a=N[e.a],b=N[e.b];L[i].setAttribute('x1',a.x);L[i].setAttribute('y1',a.y);L[i].setAttribute('x2',b.x);L[i].setAttribute('y2',b.y)});N.forEach((n,i)=>G[i].setAttribute('transform',`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`))};
+  const draw=()=>{d.edges.forEach((e,i)=>{const a=N[e.a],b=N[e.b],dir=!!FWD[e.k];let [s,t]=dir?[b,a]:[a,b];const dx=t.x-s.x,dy=t.y-s.y,dd=Math.max(Math.hypot(dx,dy),1),ux=dx/dd,uy=dy/dd,sr=s.r+4,tr=t.r+(dir?7:4);
+      L[i].setAttribute('x1',s.x+ux*sr);L[i].setAttribute('y1',s.y+uy*sr);L[i].setAttribute('x2',t.x-ux*tr);L[i].setAttribute('y2',t.y-uy*tr);
+      T[i].setAttribute('x',(s.x+t.x)/2);T[i].setAttribute('y',(s.y+t.y)/2)});
+    N.forEach((n,i)=>G[i].setAttribute('transform',`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`))};
   const tick=()=>{
     for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j];let dx=b.x-a.x,dy=b.y-a.y,d2=Math.max(dx*dx+dy*dy,80),f=6000/d2*alpha,dd=Math.sqrt(d2);dx/=dd;dy/=dd;a.vx-=dx*f;a.vy-=dy*f;b.vx+=dx*f;b.vy+=dy*f}
-    for(const e of d.edges){const a=N[e.a],b=N[e.b];let dx=b.x-a.x,dy=b.y-a.y,dd=Math.max(Math.sqrt(dx*dx+dy*dy),1),f=(dd-140)*.03*alpha;dx/=dd;dy/=dd;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}
+    for(const e of d.edges){const a=N[e.a],b=N[e.b];let dx=b.x-a.x,dy=b.y-a.y,dd=Math.max(Math.sqrt(dx*dx+dy*dy),1),f=(dd-150)*.03*alpha;dx/=dd;dy/=dd;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}
     for(const n of N){if(n.fix){n.vx=n.vy=0;continue}n.vx+=(W/2-n.x)*.006*alpha;n.vy+=(H/2-n.y)*.006*alpha;n.vx*=.8;n.vy*=.8;n.x+=n.vx;n.y+=n.vy}
     draw();alpha*=.985;raf=alpha>.015?requestAnimationFrame(tick):0};
   const kick=a=>{alpha=Math.max(alpha,a);if(!raf)raf=requestAnimationFrame(tick)};
   S.netStop=()=>{cancelAnimationFrame(raf);raf=0};
-  S.netZoom=v=>{const z=v?Math.min(3,Math.max(.4,V.z*v)):1;if(!v){V.x=0;V.y=0}else{V.x=W/2-(W/2-V.x)*z/V.z;V.y=H/2-(H/2-V.y)*z/V.z}V.z=z;vp.style.transition='transform .35s';setV()};
-  const pt=e=>{const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left-V.x)/V.z,y:(e.clientY-r.top-V.y)/V.z,cx:e.clientX,cy:e.clientY}};
-  let drag=null;
-  svg.onpointerdown=e=>{const g=e.target.closest('.nd'),p0=pt(e);svg.setPointerCapture(e.pointerId);
-    drag=g?{n:N[+g.dataset.n],g,sx:p0.cx,sy:p0.cy,moved:false}:{pan:1,sx:p0.cx,sy:p0.cy,ox:V.x,oy:V.y};if(drag.n){drag.n.fix=true;g.classList.add('drag')}};
-  svg.onpointermove=e=>{if(!drag)return;const p1=pt(e);if(Math.hypot(p1.cx-drag.sx,p1.cy-drag.sy)>5)drag.moved=true;
+  const zoomAt=(z,cx,cy)=>{z=Math.min(4,Math.max(.4,z));V.x=cx-(cx-V.x)*z/V.z;V.y=cy-(cy-V.y)*z/V.z;V.z=z;setV()};
+  S.netZoom=v=>{vp.style.transition='transform .35s';if(!v){V.x=0;V.y=0;V.z=1;setV()}else zoomAt(V.z*v,W/2,H/2)};
+  const loc=e=>{const r=svg.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  const pt=e=>{const l=loc(e);return{x:(l.x-V.x)/V.z,y:(l.y-V.y)/V.z,cx:e.clientX,cy:e.clientY}};
+  const ptrs=new Map();let drag=null,pinch=null;
+  svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,loc(e));
+    if(ptrs.size===2){if(drag?.n){drag.n.fix=false;drag.g.classList.remove('drag')}drag=null;const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:V.z};vp.style.transition='';return}
+    const g=e.target.closest('.nd'),p0=pt(e);drag=g?{n:N[+g.dataset.n],g,sx:p0.cx,sy:p0.cy,moved:false}:{pan:1,sx:p0.cx,sy:p0.cy,ox:V.x,oy:V.y};if(drag.n){drag.n.fix=true;g.classList.add('drag')}};
+  svg.onpointermove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,loc(e));
+    if(pinch&&ptrs.size>=2){const [a,b]=[...ptrs.values()];zoomAt(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);return}
+    if(!drag)return;const p1=pt(e);if(Math.hypot(p1.cx-drag.sx,p1.cy-drag.sy)>5)drag.moved=true;
     if(drag.n){if(!drag.moved)return;drag.n.x=p1.x;drag.n.y=p1.y;draw();kick(.35)}else{V.x=drag.ox+p1.cx-drag.sx;V.y=drag.oy+p1.cy-drag.sy;vp.style.transition='';setV()}};
-  svg.onpointerup=svg.onpointercancel=e=>{if(!drag)return;if(drag.n){drag.n.fix=false;drag.g.classList.remove('drag');if(!drag.moved&&e.type==='pointerup'){const n=drag.n;drag=null;if(n.me)return;n.q?go({v:'page',id:n.q.id}):openT(n.t);return}kick(.2)}drag=null};
-  svg.onwheel=e=>{e.preventDefault();S.netZoom(e.deltaY<0?1.1:.9)};
+  svg.onpointerup=svg.onpointercancel=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}if(!drag)return;
+    if(drag.n){drag.n.fix=false;drag.g.classList.remove('drag');if(!drag.moved&&e.type==='pointerup'){const n=drag.n;drag=null;if(n.me)return;n.q?go({v:'page',id:n.q.id}):openT(n.t);return}kick(.2)}drag=null};
+  svg.onwheel=e=>{e.preventDefault();const l=loc(e);vp.style.transition='';zoomAt(V.z*(e.deltaY<0?1.1:.9),l.x,l.y)};
   setV();draw();kick(1);
 }
-const RKP={Freund:'Freunde',Familie:'Familie',Partner:'Partner',Liebe:'Liebe',Verbündeter:'Verbündete',Mentor:'Mentoren',Schüler:'Schüler',Rivale:'Rivalen',Feind:'Feinde',Sonstiges:'Sonstige'};
+const RKP={Freund:'Freunde',Familie:'Familie',Partner:'Partner',Liebe:'Liebe',Verbündeter:'Verbündete',Mentor:'Mentoren',Schüler:'Schüler',Rivale:'Rivalen',Feind:'Feinde',Mitglied:'Mitglieder','Ehemaliges Mitglied':'Ehemalige Mitglieder',Sonstiges:'Sonstige'};
 const PRESEC={
  Charakter:[{title:'',fields:['Auch bekannt als','Alter','Geschlecht','Rasse','Status','Erster Auftritt']},{title:'Zugehörigkeit',fields:['Fraktion','Position','Titel']},{title:'Kampf',fields:['Fähigkeiten','Waffen']}],
  Ort:[{title:'',fields:['Art','Region','Herrscher','Bevölkerung','Erster Auftritt']},{title:'Geografie',fields:['Lage','Klima','Wahrzeichen']},{title:'Politik',fields:['Zugehörigkeit','Regierung','Fraktionen']}],
@@ -644,7 +659,7 @@ const PRESEC={
  Fähigkeit:[{title:'',fields:['Art','Nutzer','Erster Auftritt']},{title:'Wirkung',fields:['Effekt','Stärke','Schwächen']}],
  Gegenstand:[{title:'',fields:['Art','Besitzer','Herkunft','Erster Auftritt']},{title:'Eigenschaften',fields:['Seltenheit','Effekte']}],
  Ereignis:[{title:'',fields:['Zeitpunkt','Ort','Beteiligte']},{title:'Ergebnis',fields:['Ausgang','Folgen']}]};
-const presec=t=>(PRESEC[t]||(MEDIA.includes(t)?null:[{title:'',fields:PRE[t]||[]}])||[{title:'',fields:PRE[t]||[]}]).map(x=>({title:x.title,fields:x.fields.map(k=>({k,v:''}))}));
+const presec=t=>{const c=CT.find(x=>x.n===t);return c&&(c.f||[]).length?[{title:'',fields:c.f.map(k=>({k,v:''}))}]:[]};
 function normIbox(arr){const G=[];for(const s of arr||[]){
   if(Array.isArray(s.tabs)&&s.tabs.length){G.push({title:s.title||'',tabs:s.tabs.map(t=>({name:t.name||'',fields:t.fields||[]}))});continue}
   const l=G[G.length-1];if(s.sub){if(l&&l._o&&norm(l.title)===norm(s.title))l.tabs.push({name:s.sub,fields:s.fields||[]});else G.push({title:s.title||'',tabs:[{name:s.sub,fields:s.fields||[]}],_o:1})}else G.push({title:s.title||'',fields:s.fields||[]})}
@@ -719,7 +734,7 @@ function secRefresh(sec){const P0=[...sec.querySelectorAll('.ipanel')],tab=P0.le
   P0.forEach((x,i)=>x.hidden=i!==cur)}
 const ctH=t=>`<div class="ctab"><div class="ssh"><input class="ctn" value="${esc(t.name)}" placeholder="Tab-Name, z. B. Geschichte" aria-label="Tab-Name"><button type="button" class="x" data-act="delx" aria-label="Tab entfernen">×</button></div><textarea class="ctb mdt" rows="6" placeholder="Inhalt … / für Befehle, [[ für Links" aria-label="Inhalt des Tabs">${esc(t.body)}</textarea></div>`;
 const segH=(id,opts,cur)=>{const i=Math.max(0,opts.findIndex(o=>o[0]===cur));return `<div class="seg" data-seg="${id}" style="--n:${opts.length};--i:${i}">${opts.map(([v,l],k)=>`<button type="button" class="${k===i?'on':''}" data-sv="${v}" data-i="${k}">${l}</button>`).join('')}</div>`};
-const relH=r=>`<div class="rel"><input class="rt" list="titles" value="${esc(r.t)}" placeholder="Seite, z. B. Zoro" aria-label="Verbundene Seite"><select class="rk" aria-label="Art der Beziehung">${RK.map(k=>`<option${k===r.k?' selected':''}>${k}</option>`).join('')}</select><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="rn" value="${esc(r.n||'')}" placeholder="Zusatz (optional), z. B. Schwester" aria-label="Zusatz"></div>`;
+const relH=r=>`<div class="rel"><input class="rt" list="titles" value="${esc(r.t)}" placeholder="Seite, z. B. Zoro" aria-label="Verbundene Seite"><select class="rk" aria-label="Art der Beziehung"><optgroup label="Personen">${RKP1.map(k=>`<option${k===r.k?' selected':''}>${k}</option>`).join('')}</optgroup><optgroup label="Gruppen, Orte, Gegenstände">${RKG.map(k=>`<option${k===r.k?' selected':''}>${k}</option>`).join('')}</optgroup><option${r.k==='Sonstiges'?' selected':''}>Sonstiges</option></select><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="rn" value="${esc(r.n||'')}" placeholder="Zusatz (optional), z. B. Schwester" aria-label="Zusatz"></div>`;
 const evH=e=>`<div class="evr"><input class="ew" value="${esc(e.w)}" placeholder="Wann? z. B. Folge 12" aria-label="Zeitpunkt"><input class="eo" type="number" step="any" inputmode="decimal" value="${esc(e.o)}" placeholder="Sortierzahl" aria-label="Sortierzahl"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="et2" value="${esc(e.t)}" placeholder="Was passiert?" aria-label="Ereignis"><textarea class="ex" rows="2" placeholder="Details (optional, [[Links]] gehen)" aria-label="Details">${esc(e.x)}</textarea></div>`;
 const epH=e=>`<div class="ep"${e.seen?' data-seen="1"':''}><input class="en" value="${esc(e.n)}" placeholder="Nr." aria-label="Nummer"><input class="et" value="${esc(e.t)}" placeholder="Titel" aria-label="Titel"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="ed2" value="${esc(e.d)}" placeholder="Kurzbeschreibung (optional)" aria-label="Kurzbeschreibung"></div>`;
 const ssH=s=>`<div class="ssn"><div class="ssh"><input class="sn" value="${esc(s.name)}" placeholder="Name, z. B. Staffel 1 oder Arc 1" aria-label="Name"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button></div><div class="eps">${(s.eps||[]).map(epH).join('')}</div><div class="acts"><button type="button" class="btn" data-act="addep">＋ Eintrag</button><button type="button" class="btn" data-act="addeps">＋ Mehrere</button></div></div>`;
@@ -751,7 +766,7 @@ function vEdit(v){
   </div>
   <div class="box2"><b>Banner</b><p class="hint">Breites Titelbild oben auf der Seite – am besten im Querformat.</p>${slotH('banner',d.banner,d.bannerPos)}</div>
   <div class="box2"><b>Cover</b><p class="hint">Erscheint auf Karten, in Listen und im Beziehungsnetz – nicht auf der Seite selbst.</p><div class="slotc">${slotH('cover',d.cover,d.coverPos)}</div></div>
-  <div class="box2"><b>Infobox</b><p class="hint">Wie bei Fandom: Abschnitte mit Überschrift, mehrere Werte je eine Zeile, Zusätze in (Klammern). Mit „＋ Unter-Tab“ wird ein Abschnitt umschaltbar, z. B. „Aktuell“ / „Früher“. Alle Namen kannst du selbst vergeben.</p><div id="ibs">${d.ibox.map(secH).join('')}</div><button type="button" class="btn" data-act="addsec">＋ Abschnitt</button>
+  <div class="box2"><b>Infobox</b><p class="hint">Wie bei Fandom: Abschnitte mit Überschrift, mehrere Werte je eine Zeile, Zusätze in (Klammern). Mit „＋ Unter-Tab“ wird ein Abschnitt umschaltbar, z. B. „Aktuell“ / „Früher“. Alle Namen kannst du selbst vergeben.</p><div id="ibs">${d.ibox.map(secH).join('')}</div>${d.ibox.length?'':'<p class="hint" id="ibempty">Noch keine Abschnitte – leg den ersten an.</p>'}<button type="button" class="btn" data-act="addsec">＋ Abschnitt</button>
    <div class="ibrow"><span><b>Beziehungen in der Infobox</b><br><span class="hint">Werden automatisch als eigener Abschnitt angezeigt.</span></span><input type="hidden" id="f-ibrel" value="${(d.ibrel||{}).show===false?0:1}"><button type="button" class="swi${(d.ibrel||{}).show===false?'':' on'}" role="switch" aria-checked="${(d.ibrel||{}).show!==false}" aria-label="Beziehungen in der Infobox zeigen" data-act="ibrelsw"><i></i></button></div>
    <input id="f-ibrelt" value="${esc((d.ibrel||{}).title||'')}" placeholder="Überschrift dafür (Standard: Beziehungen)" aria-label="Überschrift des Beziehungen-Abschnitts" maxlength="40"></div>
   <div class="box2"><b>Design dieser Seite</b>
@@ -762,7 +777,7 @@ function vEdit(v){
    <span class="gl">Infobox</span><input type="hidden" id="fd-ib" value="${esc(D.ib||'r')}">${segH('fd-ib',[['r','Rechts'],['l','Links'],['o','Oben'],['x','Aus']],D.ib||'r')}
    <span class="gl">Seitenbreite</span><input type="hidden" id="fd-w" value="${esc(D.w||'n')}">${segH('fd-w',[['s','Schmal'],['n','Normal'],['b','Breit']],D.w||'n')}
   </div>
-  <div class="box2"><b>Beziehungen</b><p class="hint">Die Gegenseite zeigt die Beziehung automatisch auch an.</p><div id="rels">${d.rels.map(relH).join('')}</div><button type="button" class="btn" data-act="addrel">＋ Beziehung</button></div>
+  <div class="box2"><b>Beziehungen</b><p class="hint">Lies es so: <b>Seite</b> ist <b>Art</b> dieser Seite. Beispiel auf einer Fraktion: „Ruffy“ – Anführer. Auf Ruffys Seite steht dann automatisch „Anführer von: …“. Die Gegenseite wird immer passend eingetragen.</p><div id="rels">${d.rels.map(relH).join('')}</div><button type="button" class="btn" data-act="addrel">＋ Beziehung</button></div>
   <div class="box2"><b>Zeitleiste</b><p class="hint">Auf der Seite des Werks werden die Ereignisse aller Unterseiten zusammengeführt, sortiert nach der Sortierzahl (z. B. Jahr oder Folgennummer).</p><div id="evs">${d.events.map(evH).join('')}</div><button type="button" class="btn" data-act="addev">＋ Ereignis</button></div>
   <div class="fl" style="margin-top:14px">
    <label class="f">Kategorien <span class="hint">mit Komma trennen</span><input id="f-cats" value="${esc((d.cats||[]).join(', '))}" placeholder="z. B. Shōnen, Isekai, Lieblinge"></label>
@@ -889,7 +904,7 @@ function initEdit(){
   $('#f-type').addEventListener('change',e=>{const t=e.target.value;
     const allEmpty=$$('#ibs .row .v').every(x=>!x.value.trim())&&$$('#ibs .ist').every(x=>!x.value.trim());if(allEmpty){$('#ibs').innerHTML=presec(t).map(secH).join('');$$('#ibs .ibsec').forEach(secRefresh);$('#cvp')?.style.setProperty('--c',tc(t));return}
     const R0=$('#ibs .ibsec .rows');if(!R0)return;const keep=[...R0.querySelectorAll('.row')].map(r=>({k:r.querySelector('.k').value,v:r.querySelector('.v').value})).filter(r=>r.v.trim());
-    for(const k of PRE[t]||[])if(!keep.some(r=>norm(r.k)===norm(k)))keep.push({k,v:''});
+    for(const k of (CT.find(x=>x.n===t)||{}).f||[])if(!keep.some(r=>norm(r.k)===norm(k)))keep.push({k,v:''});
     R0.innerHTML=keep.map(rowH).join('')});
   $('#up-body').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';const lay=S.upLay?.lay||'';S.upLay=null;if(!fl)return;const id=await up(fl);if(id){ins(`\n[[Bild:${id}|Bildunterschrift${lay?'|'+lay:''}]]\n`,'');S.dirty=true;livePv()}});
   $('#up-multi').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';const k=S.upLay?.kind||'Reihe';S.upLay=null;const ids=[];for(const fl of fs){const id=await up(fl);if(id)ids.push(id)}if(ids.length){ins(`\n[[${k}:${ids.join(',')}]]\n`,'');S.dirty=true;livePv()}});
@@ -1071,7 +1086,7 @@ document.addEventListener('click',e=>{
   if(a==='del'){const p=S.pages.get(el.dataset.id);return modal('„'+p.title+'“ löschen?','Die Seite wird endgültig gelöscht. Links darauf werden rot.','Endgültig löschen',async()=>{try{await S.db.doc('pages/'+p.id).delete();S.pages.delete(p.id);reindex();S.view={v:'home'};render();toast('Gelöscht')}catch(er){toast('Löschen fehlgeschlagen');return false}})}
   if(a==='cancel')return S.hist.length?back():go({v:'home'},false);
   if(a==='addrow'){const rw=el.closest('.ibsec').querySelector('.ipanel:not([hidden]) .rows');rw.insertAdjacentHTML('beforeend',rowH({k:'',v:''}));rw.lastElementChild.querySelector('.k').focus();S.dirty=true;return}
-  if(a==='addsec'){$('#ibs').insertAdjacentHTML('beforeend',secH({title:'',fields:[{k:'',v:''}]}));secRefresh($('#ibs .ibsec:last-child'));$('#ibs .ibsec:last-child .ist').focus();S.dirty=true;return}
+  if(a==='addsec'){$('#ibempty')?.remove();$('#ibs').insertAdjacentHTML('beforeend',secH({title:'',fields:[{k:'',v:''}]}));secRefresh($('#ibs .ibsec:last-child'));$('#ibs .ibsec:last-child .ist').focus();S.dirty=true;return}
   if(a==='crop')return cropEditor(el.dataset.k);
   if(a==='noimg'){slotSet(el.dataset.k,'',{});return}
   if(a==='addistab'){const sec=el.closest('.ibsec'),P0=sec.querySelectorAll('.ipanel');if(!P0[0].dataset.name)P0[0].dataset.name='Tab 1';P0[P0.length-1].insertAdjacentHTML('afterend',panH({name:'Tab '+(P0.length+1),fields:[{k:'',v:''}]}));sec.dataset.cur=P0.length;secRefresh(sec);const n=sec.querySelector('.itn');n.focus();n.select();S.dirty=true;return}
