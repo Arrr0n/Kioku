@@ -785,7 +785,7 @@ function vEdit(v){
    <span class="gl">Infobox</span><input type="hidden" id="fd-ib" value="${esc(D.ib||'r')}">${segH('fd-ib',[['r','Rechts'],['l','Links'],['o','Oben'],['x','Aus']],D.ib||'r')}
    <span class="gl">Seitenbreite</span><input type="hidden" id="fd-w" value="${esc(D.w||'n')}">${segH('fd-w',[['s','Schmal'],['n','Normal'],['b','Breit']],D.w||'n')}
   </div>
-  <div class="box2"><b>Beziehungen</b><p class="hint">Lies es so: <b>Seite</b> ist <b>Art</b> dieser Seite. Beispiel auf einer Fraktion: „Ruffy“ – Anführer. Auf Ruffys Seite steht dann automatisch „Anführer von: …“. Die Gegenseite wird immer passend eingetragen.</p><div id="rels">${d.rels.map(relH).join('')}</div><button type="button" class="btn" data-act="addrel">＋ Beziehung</button></div>
+  <div class="box2"><b>Beziehungen</b><p class="hint">Wähle das, was in der Infobox <b>dieser</b> Seite stehen soll – sie zeigt es als „Art: Seite“. Beim Charakter z. B. „Anführer von“ + Strohhutbande, bei der Fraktion „Anführer“ + Ruffy. Eine Seite reicht – die andere wird automatisch passend ergänzt.</p><div id="rels">${d.rels.map(relH).join('')}</div><button type="button" class="btn" data-act="addrel">＋ Beziehung</button></div>
   <div class="box2"><b>Zeitleiste</b><p class="hint">Auf der Seite des Werks werden die Ereignisse aller Unterseiten zusammengeführt, sortiert nach der Sortierzahl (z. B. Jahr oder Folgennummer).</p><div id="evs">${d.events.map(evH).join('')}</div><button type="button" class="btn" data-act="addev">＋ Ereignis</button></div>
   <div class="fl" style="margin-top:14px">
    <label class="f">Kategorien <span class="hint">mit Komma trennen</span><input id="f-cats" value="${esc((d.cats||[]).join(', '))}" placeholder="z. B. Shōnen, Isekai, Lieblinge"></label>
