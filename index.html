@@ -117,7 +117,7 @@ main{padding-bottom:calc(120px + var(--sab))}
 .seg button.on{color:var(--ink)}
 .seg button:active{transform:none;opacity:.6}
 /* Seitenkopf */
-.phd{position:relative;overflow:hidden;margin-bottom:20px}
+.phd{position:relative;overflow:hidden;margin-bottom:20px;background:radial-gradient(80% 140% at 0% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%)}
 .bd{position:absolute;inset:-60px;background-size:cover;background-position:center 30%;filter:blur(40px) brightness(.5) saturate(1.4)}
 .phd::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 30%,var(--bg));pointer-events:none}
 .phd .wrap{position:relative;z-index:1;padding-top:8px;padding-bottom:4px}
@@ -513,7 +513,7 @@ function vPage(v){
   const crumbs=[];let c=p,g=0;while(c&&c.parent&&g++<5){const par=P(c.parent);crumbs.unshift(par?`<button data-id="${esc(par.id)}">${esc(par.title)}</button>`:`<a class="wl red" data-t="${esc(c.parent)}">${esc(c.parent)}</a>`);c=par}
   const u=img(p.cover);
   const bn=img(p.banner);
-  return `<div class="phd${bn?' hasban':''}" style="--c:${tc(p.type)}">${bn?`<div class="ban" style="background-image:url('${bn}')" data-zoom-bg></div>`:u?`<div class="bd" style="background-image:url('${u}')"></div>`:''}<div class="wrap"><div class="pgh">${crumbs.length?`<div class="crumb">${crumbs.join(' › ')}</div>`:''}
+  return `<div class="phd${bn?' hasban':''}" style="--c:${tc(p.type)}">${bn?`<div class="ban" style="background-image:url('${bn}')"></div>`:''}<div class="wrap"><div class="pgh">${crumbs.length?`<div class="crumb">${crumbs.join(' › ')}</div>`:''}
    <h1 class="lt">${esc(p.title)}</h1>
    <div class="cm">${bdg(p.type)} zuletzt bearbeitet ${esc(day(p.updated))}</div>
    <div class="acts"><button class="btn pri" data-act="edit" data-id="${esc(p.id)}">Bearbeiten</button><button class="btn" data-act="sub" data-id="${esc(p.id)}">＋ Unterseite</button><button class="btn" data-act="hist" data-id="${esc(p.id)}">Verlauf</button><button class="btn dan" data-act="del" data-id="${esc(p.id)}">Löschen</button></div></div>
@@ -542,7 +542,7 @@ function pBody(p,tab){
   for(const r of info)rows.push([esc(r.k),inl(esc(r.v))]);
   const gal=(p.gallery||[]).filter(x=>img(x.id));
   return `<div class="pg">
-     <aside><div class="ib">${u?`<img class="cvr" src="${u}" alt="" data-zoom>`:''}<h3>${esc(p.title)}</h3><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div></aside>
+     <aside><div class="ib"><h3>${esc(p.title)}</h3><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div></aside>
      <div>
       ${heads.length>=2?`<div class="toc" role="navigation" aria-label="Inhalt"><b>Inhalt</b>${heads.map(h=>`<a href="#${h.id}" class="l${h.lv}" data-act="toc">${inl(h.x).replace(/<[^>]+>/g,'')}</a>`).join('')}</div>`:''}
       <div class="prose">${html||`<p class="hint">Diese Seite hat noch keinen Text. <a class="wl" data-act="edit" data-id="${esc(p.id)}">Jetzt schreiben</a></p>`}</div>
@@ -585,7 +585,7 @@ function vEdit(v){
   </div>
   <div class="box2"><b>Banner</b><p class="hint">Breites Titelbild oben auf der Seite – am besten im Querformat.</p><input type="hidden" id="f-banner" value="${esc(sid(d.banner))}"><div class="bnp${img(d.banner)?' has':''}" id="bnp" style="${img(d.banner)?`background-image:url('${img(d.banner)}')`:''}"></div>
    <div class="acts" style="margin-top:10px"><label class="btn up" for="up-banner">Banner wählen</label><input type="file" id="up-banner" accept="image/*"><button type="button" class="btn" data-act="nobanner">Entfernen</button></div></div>
-  <div class="box2"><b>Cover / Hauptbild</b><div class="cvp"><input type="hidden" id="f-cover" value="${esc(sid(d.cover))}"><div class="th" id="cvp" style="--c:${tc(d.type)}">${img(d.cover)?`<img src="${img(d.cover)}" alt="">`:''}</div>
+  <div class="box2"><b>Cover</b><p class="hint">Erscheint auf Karten, in Listen und im Beziehungsnetz – nicht auf der Seite selbst.</p><div class="cvp"><input type="hidden" id="f-cover" value="${esc(sid(d.cover))}"><div class="th" id="cvp" style="--c:${tc(d.type)}">${img(d.cover)?`<img src="${img(d.cover)}" alt="">`:''}</div>
    <label class="btn up" for="up-cover">Bild wählen</label><input type="file" id="up-cover" accept="image/*"><button type="button" class="btn" data-act="nocover">Entfernen</button></div></div>
   <div class="box2"><b>Infobox</b><div id="rows">${d.info.map(rowH).join('')}</div><button type="button" class="btn" data-act="addrow">＋ Feld</button></div>
   <div class="box2" id="epsbox" ${MEDIA.includes(d.type)?'':'hidden'}><b id="epslab">${esc(UNIT(d.type)[0])} &amp; ${esc(UNIT(d.type)[2])}</b><p class="hint">Später auf der Seite abhaken, was du schon ${VERB(d.type)} hast.</p><div id="ssns">${d.seasons.map(ssH).join('')}</div><button type="button" class="btn" data-act="addssn" id="addssnb">＋ ${esc(UNIT(d.type)[0])}</button></div>
