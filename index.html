@@ -699,8 +699,8 @@ const plain=s=>String(s||'').replace(FNRE,'').replace(/^:::.*$/gm,'').replace(/^
 /* ---------- Bausteine ---------- */
 function cover(p,cls='cv'){const u=img(p.cover);return `<div class="${cls}" style="--c:${tc(p.type)}">${u?`<img src="${u}" alt="" loading="lazy" style="${posCss(p.coverPos)}">`:cls==='cv'?`<span>${esc(p.title)}</span>`:''}</div>`}
 const stars=r=>r?`<span class="stars">★ ${esc(r)}/10</span>`:'';
-const card=(p,i=0)=>`<button class="card" style="--d:${Math.min(i,12)}" data-id="${esc(p.id)}">${cover(p)}<div class="ct">${esc(p.title)}</div><div class="cm">${bdg(p.type)}</div></button>`;
-const li=p=>`<li><button data-id="${esc(p.id)}">${cover(p,'th')}<span><span class="t">${esc(p.title)}</span><span class="m">${esc(p.type||'Seite')}${p.parent?' · '+esc(p.parent):''}</span></span></button></li>`;
+const card=(p,i=0,nt=false)=>`<button class="card" style="--d:${Math.min(i,12)}" data-id="${esc(p.id)}">${cover(p)}<div class="ct">${esc(p.title)}</div>${nt===true?'':`<div class="cm">${bdg(p.type)}</div>`}</button>`;
+const li=(p,i,nt)=>{const m=nt===true?(p.parent?esc(p.parent):''):esc(p.type||'Seite')+(p.parent?' · '+esc(p.parent):'');return `<li><button data-id="${esc(p.id)}">${cover(p,'th')}<span><span class="t">${esc(p.title)}</span>${m?`<span class="m">${m}</span>`:''}</span></button></li>`};
 function wanted(){const c=new Map();for(const p of all())for(const t of new Set(pageLinks(p).map(norm)))if(!S.idx.has(t)){const k=t;const o=c.get(k)||{t:pageLinks(p).find(x=>norm(x)===t),n:0};o.n++;c.set(k,o)}return[...c.values()].sort((a,b)=>b.n-a.n)}
 function countBy(f){const m=new Map();for(const p of all())for(const v of f(p)||[])if(v){const k=norm(v),o=m.get(k)||{v,n:0};o.n++;m.set(k,o)}return[...m.values()].sort((a,b)=>a.v.localeCompare(b.v,'de'))}
 
@@ -721,7 +721,7 @@ function vHome(){
    wid:()=>`<div class="wid"><div><b>${ps.length}</b><span>Seiten</span></div><div><b>${media.length}</b><span>Werke</span></div><div><b>${n('Charakter')}</b><span>Charaktere</span></div><div><b>${rels}</b><span>Beziehungen</span></div></div>`,
    neu:()=>{const st=[...media].sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,12);return st.length?`<h2 class="sh">Neu im Wiki</h2><div class="row-s">${st.map(card).join('')}</div>`:''},
    werke:()=>{if(!media.length)return'';const types=[...new Set(media.map(p=>p.type))],shown=media.filter(p=>!S.ftype||p.type===S.ftype).sort(byTitle);
-     return `<h2 class="sh">Werke</h2>${types.length>1?`<div class="chips"><button class="chip${S.ftype?'':' on'}" data-act="ftype" data-v="">Alle<small>${media.length}</small></button>${types.map(t=>`<button class="chip${S.ftype===t?' on':''}" data-act="ftype" data-v="${esc(t)}">${esc(t)}<small>${n(t)}</small></button>`).join('')}</div>`:''}<div class="grid" id="wgrid">${shown.map(card).join('')}</div>`},
+     return `<h2 class="sh">Werke</h2>${types.length>1?`<div class="chips"><button class="chip${S.ftype?'':' on'}" data-act="ftype" data-v="">Alle<small>${media.length}</small></button>${types.map(t=>`<button class="chip${S.ftype===t?' on':''}" data-act="ftype" data-v="${esc(t)}">${esc(t)}<small>${n(t)}</small></button>`).join('')}</div>`:''}<div class="grid" id="wgrid">${shown.map((p,i)=>card(p,i,!!S.ftype||types.length<2)).join('')}</div>`},
    recent:()=>`<h2 class="sh">Zuletzt bearbeitet</h2><ul class="lst">${[...ps].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,6).map(li).join('')}</ul>`,
    wanted:()=>{const w=wanted().slice(0,8);return `<h2 class="sh">Gewünschte Seiten</h2>${w.length?`<ul class="lst">${w.map(x=>`<li class="nt"><button data-t="${esc(x.t)}"><span><span class="t red">${esc(x.t)}</span><span class="m">${x.n}× verlinkt · antippen zum Anlegen</span></span></button></li>`).join('')}</ul>`:`<p class="hint">Keine roten Links – alles, was du verlinkst, existiert schon.</p>`}`},
    rand:()=>{const q=ps[Math.floor(Math.random()*ps.length)],pl=plain(q.body);return `<h2 class="sh" style="display:flex;align-items:center;gap:10px">Zufällige Seite <button class="btn" data-act="rerand" style="min-height:34px;padding:0 12px;font-size:13px">↻ Neu</button></h2><button class="pcard" data-id="${esc(q.id)}" style="max-width:none">${cover(q,'th')}<span><b>${esc(q.title)}</b> ${bdg(q.type)}${pl?`<small>${esc(pl.slice(0,140))}${pl.length>140?'…':''}</small>`:''}</span></button>`}};
@@ -843,7 +843,7 @@ const cardify=(html,pid)=>{FOLDP=pid||'';return html.split(/(?=<h2 )/).filter(x=
 const openTo=t=>{let c=t&&t.closest('.shut');while(c){c.classList.remove('shut');const h=c.querySelector(':scope>.fh');if(h){h.setAttribute('aria-expanded','true');FOLD.delete(h.dataset.k)}c=c.parentElement.closest('.shut')}LS.set('kioku-fold',[...FOLD])};
 const tocH=heads=>{const H=heads.filter(h=>h.lv===2);return H.length>=2?`<nav class="tocc" aria-label="Inhalt">${H.map(h=>`<a href="#${h.id}" data-act="toc">${inl(h.x).replace(/<[^>]+>/g,'')}</a>`).join('')}</nav>`:''};
 function subsH(p){const me=norm(p.title),subs=all().filter(x=>x.id!==p.id&&norm(x.parent)===me);if(!subs.length)return'';const G={};for(const s of subs)(G[s.type||'Sonstiges']=G[s.type||'Sonstiges']||[]).push(s);
-  return `<section class="gc gcs"><h2 class="gh2">Zu ${esc(p.title)}</h2>${Object.keys(G).sort((a,b)=>TYPES.indexOf(a)-TYPES.indexOf(b)).map(t=>`<h3 class="gh3"><i style="--c:${tc(t)}"></i>${esc(PL[t]||t)} <span>${G[t].length}</span></h3><div class="row-s sm">${G[t].sort(byTitle).map(card).join('')}</div>`).join('')}</section>`}
+  return `<section class="gc gcs"><h2 class="gh2">Zu ${esc(p.title)}</h2>${Object.keys(G).sort((a,b)=>TYPES.indexOf(a)-TYPES.indexOf(b)).map(t=>`<h3 class="gh3"><i style="--c:${tc(t)}"></i>${esc(PL[t]||t)} <span>${G[t].length}</span></h3><div class="row-s sm">${G[t].sort(byTitle).map((x,i)=>card(x,i,true)).join('')}</div>`).join('')}</section>`}
 function backH(p){const me=norm(p.title),back=all().filter(x=>x.id!==p.id&&pageLinks(x).some(t=>norm(t)===me)).sort(byTitle);if(!back.length)return'';
   return `<section class="gc gcs"><h2 class="gh2">Erwähnt in</h2><div class="pch">${back.map(q=>`<button class="pchip" data-id="${esc(q.id)}">${cover(q,'th')}<span>${esc(q.title)}</span></button>`).join('')}</div></section>`}
 function pBody(p,tab){S.fn=[];S.fnSeen=new Set();const h=pBody0(p,tab);return h+fnList()}
@@ -964,7 +964,7 @@ function listData(v){
   const so={az:byTitle,neu:(a,b)=>(b.updated||0)-(a.updated||0)};
   return{h,ps:ps.sort(so[S.sort]||byTitle)};
 }
-const listBody=v=>{const {ps}=listData(v);return ps.length?(v.k==='media'||v.k==='status'?`<div class="grid">${ps.map(card).join('')}</div>`:`<ul class="lst">${ps.map(li).join('')}</ul>`):'<p class="hint">Noch keine Seiten hier.</p>'};
+const listBody=v=>{const {ps}=listData(v);return ps.length?(v.k==='media'||v.k==='status'?`<div class="grid">${ps.map((p,i)=>card(p,i,v.k==='type')).join('')}</div>`:`<ul class="lst">${ps.map((p,i)=>li(p,i,v.k==='type')).join('')}</ul>`):'<p class="hint">Noch keine Seiten hier.</p>'};
 function vList(v){
   const {h,ps}=listData(v),si=Math.max(0,SORTS.findIndex(x=>x[0]===S.sort));
   return `<div class="wrap"><h1 class="lt">${esc(h)}</h1><p class="sub">${ps.length} ${ps.length===1?'Seite':'Seiten'}</p>
@@ -1385,7 +1385,7 @@ document.addEventListener('click',e=>{
   if(a==='sf'){S.sf=el.dataset.v;fillSearch($('#sq')?.value||'');return}
   if(a==='toc'){e.preventDefault();const t=document.getElementById(el.getAttribute('href').slice(1));if(t){const s=t.closest('.fsec');if(s&&s.classList.contains('shut'))openTo(s.querySelector('.fsb'));openTo(t);t.scrollIntoView({behavior:'smooth'})}return}
   if(a==='fold'){if(e.target.closest('a,button,.sp'))return;const sec=el.parentElement,sh=!sec.classList.contains('shut');sec.classList.add('fanim');sec.classList.toggle('shut',sh);el.setAttribute('aria-expanded',String(!sh));sh?FOLD.add(el.dataset.k):FOLD.delete(el.dataset.k);if(FOLD.size>600)FOLD.delete(FOLD.values().next().value);LS.set('kioku-fold',[...FOLD]);clearTimeout(sec._ft);sec._ft=setTimeout(()=>sec.classList.remove('fanim'),460);return}
-  if(a==='ftype'){S.ftype=el.dataset.v;$$('[data-act=ftype]').forEach(b=>b.classList.toggle('on',b===el));const media=all().filter(p=>MEDIA.includes(p.type)&&(!S.ftype||p.type===S.ftype)).sort(byTitle);$('#wgrid').innerHTML=media.map(card).join('');return}
+  if(a==='ftype'){S.ftype=el.dataset.v;$$('[data-act=ftype]').forEach(b=>b.classList.toggle('on',b===el));const media=all().filter(p=>MEDIA.includes(p.type)&&(!S.ftype||p.type===S.ftype)).sort(byTitle);$('#wgrid').innerHTML=media.map((p,i)=>card(p,i,!!S.ftype)).join('');return}
   if(a==='sort'){S.sort=el.dataset.v;const sg=$('#sseg');sg.style.setProperty('--i',el.dataset.i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));const lb=$('#lbody');lb.innerHTML=listBody(S.view);lb.classList.remove('in');void lb.offsetWidth;lb.classList.add('in');return}
   if(a==='stat0')return go({v:'list',k:'media'},false);
   if(a==='list')return go({v:'list',k:el.dataset.k,val:el.dataset.v});
