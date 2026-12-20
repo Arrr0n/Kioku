@@ -482,6 +482,27 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .tchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px -16px 4px;padding:2px 16px 4px}.tchips::-webkit-scrollbar{display:none}
 .tchips .chip{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;font-size:13px}.tchips .chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .tchips .chip.on{background:var(--acc);color:var(--on)}.tchips .chip.on i{background:var(--on)}
+.shd{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 10px}.shd .sh{margin:0;font-size:20px}
+.lnk{background:none;border:0;color:var(--acc);font-size:15px;font-weight:600;padding:4px}
+.rqc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.rqc .chip{display:inline-flex;align-items:center;gap:6px}.rqc .chip svg{width:14px;height:14px;opacity:.6}
+.sfc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}.sfc::-webkit-scrollbar{display:none}
+.sfc .dt{width:8px;height:8px;border-radius:50%;background:var(--c)}.sfc .cn{opacity:.55;font-weight:500}.sfc .chip.on{background:var(--acc);color:var(--on)}.sfc .chip.on .dt{background:var(--on)}
+.sres .sn{display:block;font-size:13.5px;color:var(--ink);opacity:.78;margin-top:3px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sres .sk{color:var(--acc);font-weight:600}
+.sres mark,.shl{background:color-mix(in srgb,var(--acc) 34%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+.shl.now{animation:shl 1.6s var(--ease) 2}@keyframes shl{50%{background:var(--acc);color:var(--on);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent)}}
+a.wl,#main button[data-id]{-webkit-touch-callout:none}a.wl{-webkit-user-select:none;user-select:none}
+.lpress{transition:transform .4s var(--ease),filter .4s;transform:scale(.97);filter:brightness(1.15)}
+.lpv{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);opacity:0;transition:opacity .25s}
+.lpv.in{opacity:1}.lpv.out{opacity:0}
+.pk{width:min(360px,100%);max-height:78vh;overflow:auto;background:color-mix(in srgb,var(--card) 92%,transparent);border:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.5);transform:scale(.86);transition:transform .38s cubic-bezier(.2,1.25,.3,1)}
+.lpv.in .pk{transform:none}.lpv.out .pk{transform:scale(.92)}
+.pki{height:150px;overflow:hidden;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 30%,#000))}.pki img{width:100%;height:100%;object-fit:cover;display:block}.pki.pke{height:70px}
+.pkb{padding:16px 20px 6px}.pkb h3{margin:0;font-size:22px;letter-spacing:-.02em}.pkm{margin:6px 0 0;color:var(--mut);font-size:14px}
+.pkf{margin:14px 0 0;display:grid;gap:8px}.pkf div{display:flex;gap:10px;font-size:14px}.pkf dt{color:var(--mut);min-width:84px;flex:none}.pkf dd{margin:0;overflow-wrap:anywhere}
+.pkm .tg{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.pkt{font-size:15px;line-height:1.5;margin:14px 0 8px;opacity:.9}
+.pka{display:flex;border-top:.5px solid var(--line);margin-top:8px}.pka button{flex:1;background:none;border:0;padding:15px;font-size:16px;font-weight:600;color:var(--acc)}.pka button+button{border-left:.5px solid var(--line)}.pka button:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+body.swb #main{box-shadow:-18px 0 40px rgba(0,0,0,.45)}body.swb::before{content:'';position:fixed;inset:0;z-index:0;background:rgba(0,0,0,calc(.35 - var(--swp,0)*.35));pointer-events:none}
 </style>
 </head>
 <body>
@@ -957,17 +978,55 @@ function vCats(){
   <h2 class="sh">Seitentypen</h2>${ty.length?`<ul class="lst">${ty.map(x=>`<li class="nt"><button data-act="list" data-k="type" data-v="${esc(x.v)}"><span class="ic" style="--c:${tc(x.v)}">${esc(x.v.slice(0,1))}</span><span class="t">${esc(PL[x.v]||x.v)}</span><span class="m" style="margin-left:auto">${x.n}</span></button></li>`).join('')}</ul>`:'<p class="hint">Noch keine Seiten.</p>'}
   <h2 class="sh">Kategorien</h2>${ch('cat',ca)}<h2 class="sh">Tags</h2>${ch('tag',ta,'#')}</div>`;
 }
-function vSearch(v){return `<div class="wrap"><h1 class="lt">Suche</h1><div class="sbar">${SV(ICO.search)}<input id="sq" type="search" value="${esc(v.q||'')}" placeholder="Seiten, Charaktere, Tags …" autocomplete="off" aria-label="Wiki durchsuchen"></div><div id="sres"></div></div>`}
+function vSearch(v){return `<div class="wrap"><h1 class="lt">Suche</h1><div class="sbar">${SV(ICO.search)}<input id="sq" type="search" value="${esc(v.q||'')}" placeholder="Titel, Text, Infobox, Tags …" autocomplete="off" aria-label="Wiki durchsuchen"></div><div id="sres"></div></div>`}
+const fold1=c=>{const d=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return d.length===1?d:c.toLowerCase().length===1?c.toLowerCase():c};
+const foldS=s=>{s=String(s||'');let o='';for(const c of s)o+=c.length===1?fold1(c):c;return o};
+const qTerms=q=>[...new Set(foldS(q).trim().split(/\s+/).filter(Boolean))].sort((a,b)=>b.length-a.length);
+const hlTxt=(s,T)=>{s=String(s||'');const f=foldS(s);if(f.length!==s.length||!T.length)return esc(s);const R=[];for(const t of T){let i=f.indexOf(t);while(i>=0){R.push([i,i+t.length]);i=f.indexOf(t,i+t.length)}}
+  if(!R.length)return esc(s);R.sort((a,b)=>a[0]-b[0]);let o='',k=0;for(const[a,b]of R){if(a<k)continue;o+=esc(s.slice(k,a))+'<mark>'+esc(s.slice(a,b))+'</mark>';k=b}return o+esc(s.slice(k))};
+const snipT=(s,i,T)=>{const a=Math.max(0,i-45),e=Math.min(s.length,i+95);let x=s.slice(a,e);if(a){const sp=x.indexOf(' ');if(sp>=0&&sp<15)x=x.slice(sp+1)}return (a?'…':'')+hlTxt(x,T)+(e<s.length?'…':'')};
+let RQ=LS.get('kioku-rq',[]);if(!Array.isArray(RQ))RQ=[];
+const addRQ=q=>{q=q.trim();if(!q)return;RQ=[q,...RQ.filter(x=>norm(x)!==norm(q))].slice(0,8);LS.set('kioku-rq',RQ)};
 function fillSearch(raw){
-  const el=$('#sres');if(!el)return;const q=norm(raw);
-  if(!q){const r=[...all()].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,8);el.innerHTML=r.length?`<h2 class="sh" style="margin-top:8px">Zuletzt bearbeitet</h2><ul class="lst">${r.map(li).join('')}</ul>`:'<p class="hint">Noch keine Seiten.</p>';return}
-  const r=[];for(const p of all()){const t=norm(p.title),b=plain([p.body,...(p.tabs||[]).map(x=>x.body)].join('\n')),bl=b.toLowerCase(),extra=norm([...(p.tags||[]),...(p.cats||[]),...(p.info||[]).map(x=>x.v),p.parent].join(' '));
-    let s=0;if(t===q)s=100;else if(t.startsWith(q))s=60;else if(t.includes(q))s=40;if(extra.includes(q))s+=15;const i=bl.indexOf(q);if(i>=0)s+=10;if(s)r.push({p,s,i,b})}
+  const el=$('#sres');if(!el)return;const T=qTerms(raw);
+  if(!T.length){const r=[...all()].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,8);
+    el.innerHTML=(RQ.length?`<div class="shd"><h2 class="sh">Letzte Suchen</h2><button class="lnk" data-act="rqclr">Löschen</button></div><div class="rqc">${RQ.map(q=>`<button class="chip" data-act="rq" data-q="${esc(q)}">${SV(ICO.search)}${esc(q)}</button>`).join('')}</div>`:'')+
+    (r.length?`<h2 class="sh" style="margin-top:8px">Zuletzt bearbeitet</h2><ul class="lst">${r.map(li).join('')}</ul>`:'<p class="hint">Noch keine Seiten.</p>');return}
+  const r=[];
+  for(const p of all()){
+    const src=[['Titel',p.title,'']];
+    for(const f of p.info||[])if(f.v)src.push([f.k||'Infobox',plain(f.v),'ib']);
+    if(p.parent)src.push(['Gehört zu',p.parent,'']);
+    for(const x of p.tags||[])src.push(['Tag',x,'']);for(const x of p.cats||[])src.push(['Kategorie',x,'']);
+    for(const x of p.rels||[])if(x.t)src.push([x.k||'Beziehung',x.t+(x.n?' – '+x.n:''),'rel']);
+    src.push(['Text',plain(p.body),'body']);(p.tabs||[]).forEach((x,i)=>src.push([x.name||'Tab '+(i+1),plain(x.body),'c'+i]));
+    const F=src.map(x=>foldS(x[1]));if(!T.every(t=>F.some(f=>f.includes(t))))continue;
+    const ft=F[0];let s=0;const full=foldS(raw).trim();
+    if(ft===full)s+=1000;else if(ft.startsWith(full))s+=500;
+    for(const t of T){if(ft.includes(t))s+=ft.split(/[\s\-–:,.]+/).some(w=>w.startsWith(t))?120:60;
+      for(let i=1;i<F.length;i++)if(F[i].includes(t)){s+=src[i][2]==='body'||/^c\d/.test(src[i][2])?Math.min(30,(F[i].split(t).length-1)*6):18;}}
+    let hit=null;for(let i=1;i<src.length&&!hit;i++){const j=Math.min(...T.map(t=>F[i].indexOf(t)).filter(x=>x>=0));if(isFinite(j)&&j>=0&&T.some(t=>F[i].includes(t))&&!T.every(t=>ft.includes(t)&&!F[i].includes(t)))hit={i,j}}
+    const tabHit=hit&&/^c\d/.test(src[hit.i][2])?src[hit.i][2]:'';
+    r.push({p,s,hit,src,tabHit})}
   r.sort((a,b)=>b.s-a.s||byTitle(a.p,b.p));
-  const snip=({i,b})=>{if(i<0)return'';const a=Math.max(0,i-50);return' · '+(a?'…':'')+esc(b.slice(a,i))+'<mark>'+esc(b.slice(i,i+q.length))+'</mark>'+esc(b.slice(i+q.length,i+q.length+70))+'…'};
-  el.innerHTML=`${r.length?`<ul class="lst">${r.map(x=>`<li><button data-id="${esc(x.p.id)}">${cover(x.p,'th')}<span><span class="t">${esc(x.p.title)}</span><span class="m">${esc(x.p.type||'')}${snip(x)}</span></span></button></li>`).join('')}</ul>`:'<p class="hint">Nichts gefunden.</p>'}
+  const types=[...new Set(r.map(x=>x.p.type||'Sonstiges'))];if(S.sf&&!types.includes(S.sf))S.sf='';
+  const rr=S.sf?r.filter(x=>(x.p.type||'Sonstiges')===S.sf):r;
+  const lab=(x)=>{if(!x.hit)return '';const[k,v,kind]=x.src[x.hit.i];const tag=kind==='body'?'':`<b class="sk">${esc(k)}</b> `;
+    const val=kind==='body'||/^c\d/.test(kind)?snipT(v,x.hit.j,T):hlTxt(v.length>90?v.slice(0,90)+'…':v,T);return `<span class="sn">${kind&&/^c\d/.test(kind)?`<b class="sk">Tab ${esc(k)}</b> `:tag}${val}</span>`};
+  el.innerHTML=`<div class="shd"><h2 class="sh">${r.length===1?'1 Treffer':r.length+' Treffer'}</h2></div>
+  ${types.length>1?`<div class="rqc sfc"><button class="chip${S.sf?'':' on'}" data-act="sf" data-v="">Alle</button>${types.sort((a,b)=>TYPES.indexOf(a)-TYPES.indexOf(b)).map(t=>`<button class="chip${S.sf===t?' on':''}" data-act="sf" data-v="${esc(t)}"><i class="dt" style="--c:${tc(t)}"></i>${esc(t)} <span class="cn">${r.filter(x=>(x.p.type||'Sonstiges')===t).length}</span></button>`).join('')}</div>`:''}
+  ${rr.length?`<ul class="lst sres">${rr.map(x=>`<li><button data-id="${esc(x.p.id)}" data-hl="${esc(raw.trim())}"${x.tabHit?` data-tab="${x.tabHit}"`:''}>${cover(x.p,'th')}<span><span class="t">${hlTxt(x.p.title,T)}</span><span class="m">${esc(x.p.type||'Seite')}${x.p.parent?' · '+esc(x.p.parent):''}</span>${lab(x)}</span></button></li>`).join('')}</ul>`:'<p class="hint">Nichts gefunden. Probier weniger oder andere Wörter.</p>'}
   ${P(raw)?'':`<p style="margin-top:18px"><button class="btn pri" data-t="${esc(raw.trim())}">＋ „${esc(raw.trim())}“ anlegen</button></p>`}`;
 }
+function hlPage(q){const T=qTerms(q),root=$('#main');if(!T.length||!root)return;const marks=[];
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest('script,style,textarea,input,button.mv,.ptw,.tocc,svg,mark')?1:2});
+  const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  for(const n of ns){const s=n.nodeValue,f=foldS(s);if(f.length!==s.length)continue;const R=[];for(const t of T){let i=f.indexOf(t);while(i>=0){R.push([i,i+t.length]);i=f.indexOf(t,i+t.length)}}
+    if(!R.length)continue;R.sort((a,b)=>a[0]-b[0]);const fr=document.createDocumentFragment();let k=0;
+    for(const[a,b]of R){if(a<k)continue;fr.append(s.slice(k,a));const m=document.createElement('mark');m.className='shl';m.textContent=s.slice(a,b);fr.append(m);marks.push(m);k=b}
+    fr.append(s.slice(k));n.replaceWith(fr)}
+  const first=marks.find(m=>!m.closest('.hero2,.crumbs'))||marks[0];if(!first)return;openTo(first);
+  setTimeout(()=>{first.scrollIntoView({behavior:'smooth',block:'center'});first.classList.add('now')},80)}
 const FMT=(()=>{const H=[['## Überschrift','Abschnitt (### für Unterabschnitt) – ab 2 Abschnitten gibt es ein Inhaltsverzeichnis'],['[[Seitenname]]','Link auf eine Wiki-Seite. Rot = gibt es noch nicht, antippen legt sie an'],['[[Seite|Text]]','Link mit eigenem Text'],['**fett**  *kursiv*','Textauszeichnung'],['||Spoiler||','Verschwommen, bis man drauf tippt'],['- Punkt','Aufzählung (1. für nummeriert)'],['> Zitat','Zitat-Block'],['| A | B |','Tabelle – erste Zeile ist die Kopfzeile'],['{rot|Text}  {!blau|Text}','Farbiger Text bzw. farbig markiert (rot, orange, gelb, grün, mint, blau, lila, pink, grau)'],['==Text==','Mit Textmarker hervorheben'],['[mitte] [rechts] [groß] [klein] [riesig]','Am Zeilenanfang: Ausrichtung und Größe, kombinierbar'],[':::spalten … :: … :::','Spalten nebeneinander, getrennt durch eine Zeile mit ::'],[':::info Titel … :::','Farbige Box (info, tipp, warnung, wichtig, notiz oder box rot Titel)'],['+++ Titel … +++','Ausklappbarer Abschnitt (Inhalt zwischen den beiden +++-Zeilen)'],['[[Zitat:Name|Text|Quelle]]','Charakter-Zitat mit Bild'],['[[Karte:Seite]]','Seite als kleine Karte einbetten'],['[[Bild:…|Text|links]]','Bild links neben dem Text (oder rechts, klein)'],['[[Reihe:…]] / [[Slider:…]]','Mehrere Bilder nebeneinander oder zum Wischen'],['[Text](https://…)','Link ins Internet'],['Text[^Anmerkung]','Fußnote: hochgestellte Nummer – antippen springt nach unten zu „Anmerkungen“ und mit ↑ zurück. Geht überall, auch in der Infobox'],['---','Trennlinie'],['/','Im Text tippen: Menü mit allen Bausteinen']];return H})();
 function vFmt(){return `<div class="wrap"><h1 class="lt">Formatierung</h1><p class="sub">Alles, was im Text geht. Am einfachsten: im Text <b>/</b> tippen.</p>
   <h2 class="gh">Aufbau</h2><div class="box" style="margin-top:0">Lege zuerst ein Werk an. Charaktere, Orte, Fraktionen usw. bekommen bei „Gehört zu“ den Namen des Werks – mit <b>＋ Unterseite</b> geht das automatisch. Benennst du eine Seite um, werden alle Links darauf angepasst.</div>
@@ -1019,6 +1078,7 @@ function render(){
   S.netStop?.();if($('#netsvg'))netStart(S.pages.get(v.id));
   if(v.v==='edit')initEdit();
   if(v.v==='hist')loadHist(v.id);
+  if(v.v==='page'&&v.hl){const q=v.hl;delete v.hl;setTimeout(()=>hlPage(q),120)}
   if(v.v==='search'){fillSearch(v.q||'');if(!v.q)setTimeout(()=>$('#sq')?.focus(),300)}
 }
 function go(v,push=true,force=false){
@@ -1320,6 +1380,9 @@ document.addEventListener('click',e=>{
   if(a==='nobanner'){$('#f-banner').value='';$('#bnp').style.backgroundImage='';$('#bnp').classList.remove('has');S.dirty=true;return}
   if(a==='pv'){const on=el.getAttribute('aria-pressed')!=='true';el.setAttribute('aria-pressed',on);el.textContent=on?'Bearbeiten':'Vorschau';$('#pv').hidden=!on;$('#f-body').hidden=on;if(on)$('#pv').innerHTML=md($('#f-body').value).html||'<p class="hint">Noch kein Text.</p>';return}
   if(a==='fn'||a==='fnb'){e.preventDefault();const t=document.getElementById((a==='fn'?'fn-':'fr-')+el.dataset.n);if(t){openTo(t);t.scrollIntoView({behavior:'smooth',block:'center'});const f=a==='fn'?t:t.closest('sup')||t;f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}return}
+  if(a==='rq'){const q=el.dataset.q,i=$('#sq');if(i){i.value=q;S.view.q=q;fillSearch(q)}return}
+  if(a==='rqclr'){RQ=[];LS.set('kioku-rq',RQ);fillSearch('');return}
+  if(a==='sf'){S.sf=el.dataset.v;fillSearch($('#sq')?.value||'');return}
   if(a==='toc'){e.preventDefault();const t=document.getElementById(el.getAttribute('href').slice(1));if(t){const s=t.closest('.fsec');if(s&&s.classList.contains('shut'))openTo(s.querySelector('.fb'));openTo(t);t.scrollIntoView({behavior:'smooth'})}return}
   if(a==='fold'){if(e.target.closest('a,button,.sp'))return;const sec=el.parentElement,sh=!sec.classList.contains('shut');sec.classList.add('fanim');sec.classList.toggle('shut',sh);el.setAttribute('aria-expanded',String(!sh));sh?FOLD.add(el.dataset.k):FOLD.delete(el.dataset.k);if(FOLD.size>600)FOLD.delete(FOLD.values().next().value);LS.set('kioku-fold',[...FOLD]);clearTimeout(sec._ft);sec._ft=setTimeout(()=>sec.classList.remove('fanim'),460);return}
   if(a==='ftype'){S.ftype=el.dataset.v;$$('[data-act=ftype]').forEach(b=>b.classList.toggle('on',b===el));const media=all().filter(p=>MEDIA.includes(p.type)&&(!S.ftype||p.type===S.ftype)).sort(byTitle);$('#wgrid').innerHTML=media.map(card).join('');return}
@@ -1327,7 +1390,7 @@ document.addEventListener('click',e=>{
   if(a==='stat0')return go({v:'list',k:'media'},false);
   if(a==='list')return go({v:'list',k:el.dataset.k,val:el.dataset.v});
   if(a==='exp'){exportAll();return}
-  if(el.dataset.id)return go({v:'page',id:el.dataset.id});
+  if(el.dataset.id){if(el.dataset.hl)addRQ(el.dataset.hl);return go({v:'page',id:el.dataset.id,...(el.dataset.hl?{hl:el.dataset.hl}:{}),...(el.dataset.tab?{tab:el.dataset.tab}:{})})}
   if(el.dataset.t)return openT(el.dataset.t);
 });
 $('#back').onclick=back;
@@ -1384,6 +1447,7 @@ try{history.replaceState({k:'root'},'');history.pushState({k:'app'},'')}catch(e)
 let lastBack=0;
 addEventListener('popstate',()=>{
   const keep=()=>{try{history.pushState({k:'app'},'')}catch(e){}};
+  if($('#lpv')){$('#lpv')._close();return keep()}
   if($('#mo').innerHTML){$('#mo').innerHTML='';return keep()}
   if(S.pop){closePop();return keep()}
   if(S.hist.length){back();return keep()}
@@ -1392,6 +1456,44 @@ addEventListener('popstate',()=>{
   lastBack=Date.now();toast('Zum Beenden nochmal zurück');keep();
 });
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- Link-Vorschau (lange drücken) ---------- */
+(()=>{let tm=0,st=null,fired=false;
+  const tgt=e=>e.target.closest&&e.target.closest('#main a.wl[data-t], #main button[data-id]:not([data-act]), #main .pchip[data-id]');
+  const cancel=()=>{clearTimeout(tm);tm=0;st=null;document.querySelector('.lpress')?.classList.remove('lpress')};
+  document.addEventListener('pointerdown',e=>{if(e.button)return;const t=tgt(e);if(!t||$('#lpv'))return;st={x:e.clientX,y:e.clientY,t};fired=false;t.classList.add('lpress');
+    tm=setTimeout(()=>{if(!st)return;fired=true;const el=st.t;cancel();navigator.vibrate?.(12);showPeek(el)},430)},true);
+  document.addEventListener('pointermove',e=>{if(st&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>9)cancel()},true);
+  ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,()=>{if(st)cancel()},true));
+  document.addEventListener('click',e=>{if(fired){fired=false;e.preventDefault();e.stopPropagation()}},true);
+  document.addEventListener('contextmenu',e=>{if(tgt(e)||fired)e.preventDefault()},true);
+})();
+function showPeek(el){const id=el.dataset.id,t=el.dataset.t,p=id?S.pages.get(id):P(t);
+  const close=()=>{const o=$('#lpv');if(!o)return;o.classList.add('out');setTimeout(()=>o.remove(),260)};
+  const o=document.createElement('div');o.id='lpv';o.className='lpv';
+  if(!p){o.innerHTML=`<div class="pk" role="dialog" aria-label="Vorschau"><div class="pkb"><h3>${esc(t)}</h3><p class="pkm">Diese Seite gibt es noch nicht.</p></div><div class="pka"><button data-k="new">＋ Seite anlegen</button></div></div>`}
+  else{const ban=img(p.banner)||img(p.cover),pos=img(p.banner)?p.bannerPos:p.coverPos;
+    const txt=(plain(String(p.body||'').split(/^#{1,4}\s/m)[0]).trim()||plain(p.body)).replace(/\s+/g,' ').trim(),ib=(p.info||[]).filter(f=>f.k&&f.v).slice(0,4);
+    o.innerHTML=`<div class="pk" role="dialog" aria-label="Vorschau von ${esc(p.title)}" style="--c:${tc(p.type)}">
+      ${ban?`<div class="pki"><img src="${ban}" alt="" style="${posCss(pos)}"></div>`:`<div class="pki pke"></div>`}
+      <div class="pkb"><h3>${esc(p.title)}</h3><p class="pkm"><span class="tg" style="--c:${tc(p.type)}">${esc(p.type||'Seite')}</span>${p.parent?' aus '+esc(p.parent):''}</p>
+      ${ib.length?`<dl class="pkf">${ib.map(f=>`<div><dt>${esc(f.k)}</dt><dd>${esc(plain(f.v).slice(0,60))}</dd></div>`).join('')}</dl>`:''}
+      ${txt?`<p class="pkt">${esc(txt.slice(0,260))}${txt.length>260?'…':''}</p>`:ib.length?'':'<p class="pkt hint">Noch kein Text.</p>'}</div>
+      <div class="pka"><button data-k="open">Öffnen</button><button data-k="edit">Bearbeiten</button></div></div>`}
+  document.body.append(o);requestAnimationFrame(()=>o.classList.add('in'));
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){close();const k=b.dataset.k;if(k==='open')go({v:'page',id:p.id});else if(k==='edit')go({v:'edit',id:p.id});else openT(t);return}if(!e.target.closest('.pk'))close()});
+  o._close=close;
+}
+/* ---------- Vom Rand wischen = zurück ---------- */
+(()=>{let s=null;const m=()=>$('#main');
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length!==1||t.clientX>26||!S.hist.length||$('#lpv')||$('#mo .mo')||S.pop)return;s={x:t.clientX,y:t.clientY,t:Date.now(),on:false}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+    if(!s.on){if(Math.abs(dy)>14&&Math.abs(dy)>dx){s=null;return}if(dx>12){s.on=true;document.body.classList.add('swb');m().style.transition='none'}else return}
+    e.preventDefault();s.dx=Math.max(0,dx);m().style.transform=`translateX(${s.dx}px)`;document.body.style.setProperty('--swp',Math.min(1,s.dx/innerWidth))},{passive:false});
+  const end=()=>{if(!s)return;const st=s;s=null;if(!st.on)return;const el=m(),v=st.dx/Math.max(1,Date.now()-st.t),go_=st.dx>innerWidth*.33||(v>.5&&st.dx>50);
+    el.style.transition='transform .28s cubic-bezier(.2,.8,.2,1)';el.style.transform=go_?`translateX(${innerWidth}px)`:'';
+    setTimeout(()=>{el.style.transition='none';el.style.transform='';document.body.classList.remove('swb');document.body.style.removeProperty('--swp');if(go_)history.back();requestAnimationFrame(()=>el.style.transition='')},go_?240:290)};
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+})();
 render();connect();
 }
 </script>
