@@ -433,7 +433,16 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .rv{margin-left:auto;margin-right:4px}
 .gc{background:color-mix(in srgb,var(--card) 84%,transparent);border:.5px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:26px;box-shadow:0 12px 34px rgba(0,0,0,.22);padding:6px 20px;margin:0 0 14px;animation:vin .55s var(--ease) backwards;animation-delay:calc(var(--d,0)*50ms)}
 .gc.prose{max-width:none}.gc.prose>h2:first-child{margin-top:16px}.gc.prose>:last-child{margin-bottom:16px}
-.gc.prose h2{display:flex;align-items:center;gap:10px}.gc.prose h2::before{content:'';width:8px;height:22px;border-radius:4px;background:var(--acc);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 60%,transparent);flex:none}
+.gc.prose h2{display:flex;align-items:center;gap:10px}
+.fh{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.prose h3.fh{display:flex;align-items:center;gap:10px}
+.fh .chev{margin-left:auto;flex:none;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--ink) 8%,transparent);position:relative;transition:transform .4s var(--ease),background .2s}
+.fh .chev::before{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translate(-50%,-70%) rotate(45deg);opacity:.7}
+.fh:active .chev{background:color-mix(in srgb,var(--acc) 25%,transparent)}
+.shut>.fh .chev{transform:rotate(-90deg)}
+.fb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .42s var(--ease),opacity .3s;opacity:1}.fb>div{min-height:0}
+.shut>.fb{grid-template-rows:0fr;opacity:0}.shut>.fb>div,.fanim>.fb>div{overflow:hidden}
+.gc.shut>.fh{margin-bottom:0}.prose .shut>h3.fh{margin-bottom:0}
+.gc.prose h2::before{content:'';width:8px;height:22px;border-radius:4px;background:var(--acc);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 60%,transparent);flex:none}
 .gcs{padding:16px 20px 12px}.gh2{font-size:20px;font-weight:700;letter-spacing:-.025em;margin:0 0 12px}
 .gh3{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 8px}.gh3 i{width:8px;height:8px;border-radius:50%;background:var(--c)}.gh3 span{margin-left:auto;font-weight:500}
 .row-s.sm{margin:0 -20px;padding:4px 20px 12px}.row-s.sm .card{flex-basis:112px}.row-s.sm .cv{border-radius:16px}.row-s.sm .cv span{font-size:14px}.row-s.sm .ct{font-size:14px}
@@ -804,7 +813,13 @@ function vPage(v){
   ${tabs.length>1?`<div class="ptw"><div class="wrap"><div class="segw"><div class="seg" id="ptabs" role="tablist" style="--n:${tabs.length};--i:${ti};min-width:max(100%,${tabs.length*96}px)">${tabs.map((t,i)=>`<button role="tab" aria-selected="${i===ti}" class="${i===ti?'on':''}" data-act="tab" data-v="${t[0]}" data-i="${i}">${esc(t[1])}</button>`).join('')}</div></div></div></div>`:''}
   <div class="wrap" id="pbody">${pBody(p,tab)}</div></div>`;
 }
-const cardify=html=>html.split(/(?=<h2 )/).filter(x=>x.replace(/<[^>]+>/g,'').trim()||/<img|<details|class="cb|class="zq|class="cols/.test(x)).map((x,i)=>`<section class="gc prose" style="--d:${Math.min(i,8)}">${x}</section>`).join('');
+const FOLD=new Set(LS.get('kioku-fold',[]));let FOLDP='';
+const foldH=(x,tag)=>{const m=x.match(new RegExp('^<'+tag+' id="([^"]+)">([\\s\\S]*?)</'+tag+'>'));if(!m)return null;const k=FOLDP+':'+m[1],sh=FOLD.has(k);
+  return {sh,head:`<${tag} id="${m[1]}" class="fh" data-act="fold" data-k="${esc(k)}" role="button" tabindex="0" aria-expanded="${!sh}">${m[2]}<i class="chev" aria-hidden="true"></i></${tag}>`,rest:x.slice(m[0].length)}};
+const fold3=html=>html.split(/(?=<h3 )/).map(x=>{const f=foldH(x,'h3');return f?`<div class="fsec${f.sh?' shut':''}">${f.head}<div class="fb"><div>${f.rest}</div></div></div>`:x}).join('');
+const cardify=(html,pid)=>{FOLDP=pid||'';return html.split(/(?=<h2 )/).filter(x=>x.replace(/<[^>]+>/g,'').trim()||/<img|<details|class="cb|class="zq|class="cols/.test(x)).map((x,i)=>{const f=foldH(x,'h2');
+  return f?`<section class="gc prose fsec${f.sh?' shut':''}" style="--d:${Math.min(i,8)}">${f.head}<div class="fb"><div>${fold3(f.rest)}</div></div></section>`:`<section class="gc prose" style="--d:${Math.min(i,8)}">${fold3(x)}</section>`}).join('')};
+const openTo=t=>{let c=t&&t.closest('.shut');while(c){c.classList.remove('shut');const h=c.querySelector(':scope>.fh');if(h){h.setAttribute('aria-expanded','true');FOLD.delete(h.dataset.k)}c=c.parentElement.closest('.shut')}LS.set('kioku-fold',[...FOLD])};
 const tocH=heads=>{const H=heads.filter(h=>h.lv===2);return H.length>=2?`<nav class="tocc" aria-label="Inhalt">${H.map(h=>`<a href="#${h.id}" data-act="toc">${inl(h.x).replace(/<[^>]+>/g,'')}</a>`).join('')}</nav>`:''};
 function subsH(p){const me=norm(p.title),subs=all().filter(x=>x.id!==p.id&&norm(x.parent)===me);if(!subs.length)return'';const G={};for(const s of subs)(G[s.type||'Sonstiges']=G[s.type||'Sonstiges']||[]).push(s);
   return `<section class="gc gcs"><h2 class="gh2">Zu ${esc(p.title)}</h2>${Object.keys(G).sort((a,b)=>TYPES.indexOf(a)-TYPES.indexOf(b)).map(t=>`<h3 class="gh3"><i style="--c:${tc(t)}"></i>${esc(PL[t]||t)} <span>${G[t].length}</span></h3><div class="row-s sm">${G[t].sort(byTitle).map(card).join('')}</div>`).join('')}</section>`}
@@ -816,7 +831,7 @@ function pBody0(p,tab){
   if(tab==='time')return `<ol class="tl">${evsOf(p).map((e,i)=>`<li style="--d:${Math.min(i,12)}">${e.w?`<span class="tw">${esc(e.w)}</span>`:''}<b>${esc(e.t)}</b>${e.x?`<p>${inl(esc(e.x))}</p>`:''}${e.src.id!==p.id?`<button class="src" data-id="${esc(e.src.id)}">${bdg(e.src.type)} ${esc(e.src.title)}</button>`:''}</li>`).join('')}</ol>`;
   if(tab==='rel'){
     return netHTML(p)+relGroups(p).map(g=>`<h3 class="rh">${g.ks.map(k=>`<i style="--c:${RKC[k.replace(/^ehem:/,'')]||'#8e8e93'}"${k.startsWith('ehem:')?' class="ex"':''}></i>`).join('')}${esc(relLabel(g.ks))}</h3><div class="rg">${g.items.sort((a,b)=>a.t.localeCompare(b.t,'de')).map(r=>{const q=P(r.t);return q?`<button class="rc" data-id="${esc(q.id)}">${cover(q,'th')}<span><b>${esc(q.title)}</b><small>${r.ns.length?esc(r.ns.join(', ')):esc(q.type)+(q.parent?' · '+esc(q.parent):'')}</small></span></button>`:`<button class="rc" data-t="${esc(r.t)}"><div class="th"></div><span><b class="red">${esc(r.t)}</b><small>noch keine Seite – antippen</small></span></button>`}).join('')}</div>`).join('')}
-  if(/^c\d+$/.test(tab)){const x=(p.tabs||[])[+tab.slice(1)]||{},r=md(x.body||'','t'+tab);return `<div class="pcol solo">${tocH(r.heads)}${r.html?cardify(r.html):'<section class="gc prose"><p class="hint">Dieser Tab ist noch leer.</p></section>'}</div>`}
+  if(/^c\d+$/.test(tab)){const x=(p.tabs||[])[+tab.slice(1)]||{},r=md(x.body||'','t'+tab);return `<div class="pcol solo">${tocH(r.heads)}${r.html?cardify(r.html,p.id+tab):'<section class="gc prose"><p class="hint">Dieser Tab ist noch leer.</p></section>'}</div>`}
   const ibh=ibHTML(p);
   const {html,heads}=md(p.body||'');
   const gal=(p.gallery||[]).filter(x=>img(x.id));
@@ -824,7 +839,7 @@ function pBody0(p,tab){
      ${ibh?`<aside>${ibh}</aside>`:''}
      <div class="pcol">
       ${tocH(heads)}
-      ${html?cardify(html):`<section class="gc prose"><p class="hint">Diese Seite hat noch keinen Text. <a class="wl" data-act="edit" data-id="${esc(p.id)}">Jetzt schreiben</a></p></section>`}
+      ${html?cardify(html,p.id):`<section class="gc prose"><p class="hint">Diese Seite hat noch keinen Text. <a class="wl" data-act="edit" data-id="${esc(p.id)}">Jetzt schreiben</a></p></section>`}
       ${gal.length?`<section class="gc gcs"><h2 class="gh2">Galerie</h2><div class="gal">${gal.map(x=>`<figure><img src="${img(x.id)}" alt="${esc(x.cap)}" loading="lazy" data-zoom>${x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:''}</figure>`).join('')}</div></section>`:''}
       ${subsH(p)}${backH(p)}
       ${(p.cats||[]).length||(p.tags||[]).length?`<div class="tags">${(p.cats||[]).length?`<span>Kategorien</span>${p.cats.map(x=>`<button class="chip" data-act="list" data-k="cat" data-v="${esc(x)}">${esc(x)}</button>`).join('')}`:''}${(p.tags||[]).length?`<span>Tags</span>${p.tags.map(x=>`<button class="chip" data-act="list" data-k="tag" data-v="${esc(x)}">#${esc(x)}</button>`).join('')}`:''}</div>`:''}
@@ -1304,8 +1319,9 @@ document.addEventListener('click',e=>{
   if(a==='slash'){const ta=TA();if(S.pvm==='p'&&ta.id==='f-body'){$$('#pvseg button')[0].click()}ta.focus();const v=ta.value,p0=ta.selectionStart;ins(p0&&!/\s/.test(v[p0-1])?' /':'/','');bodyInput();return}
   if(a==='nobanner'){$('#f-banner').value='';$('#bnp').style.backgroundImage='';$('#bnp').classList.remove('has');S.dirty=true;return}
   if(a==='pv'){const on=el.getAttribute('aria-pressed')!=='true';el.setAttribute('aria-pressed',on);el.textContent=on?'Bearbeiten':'Vorschau';$('#pv').hidden=!on;$('#f-body').hidden=on;if(on)$('#pv').innerHTML=md($('#f-body').value).html||'<p class="hint">Noch kein Text.</p>';return}
-  if(a==='fn'||a==='fnb'){e.preventDefault();const t=document.getElementById((a==='fn'?'fn-':'fr-')+el.dataset.n);if(t){t.scrollIntoView({behavior:'smooth',block:'center'});const f=a==='fn'?t:t.closest('sup')||t;f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}return}
-  if(a==='toc'){e.preventDefault();document.getElementById(el.getAttribute('href').slice(1))?.scrollIntoView({behavior:'smooth'});return}
+  if(a==='fn'||a==='fnb'){e.preventDefault();const t=document.getElementById((a==='fn'?'fn-':'fr-')+el.dataset.n);if(t){openTo(t);t.scrollIntoView({behavior:'smooth',block:'center'});const f=a==='fn'?t:t.closest('sup')||t;f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}return}
+  if(a==='toc'){e.preventDefault();const t=document.getElementById(el.getAttribute('href').slice(1));if(t){const s=t.closest('.fsec');if(s&&s.classList.contains('shut'))openTo(s.querySelector('.fb'));openTo(t);t.scrollIntoView({behavior:'smooth'})}return}
+  if(a==='fold'){if(e.target.closest('a,button,.sp'))return;const sec=el.parentElement,sh=!sec.classList.contains('shut');sec.classList.add('fanim');sec.classList.toggle('shut',sh);el.setAttribute('aria-expanded',String(!sh));sh?FOLD.add(el.dataset.k):FOLD.delete(el.dataset.k);if(FOLD.size>600)FOLD.delete(FOLD.values().next().value);LS.set('kioku-fold',[...FOLD]);clearTimeout(sec._ft);sec._ft=setTimeout(()=>sec.classList.remove('fanim'),460);return}
   if(a==='ftype'){S.ftype=el.dataset.v;$$('[data-act=ftype]').forEach(b=>b.classList.toggle('on',b===el));const media=all().filter(p=>MEDIA.includes(p.type)&&(!S.ftype||p.type===S.ftype)).sort(byTitle);$('#wgrid').innerHTML=media.map(card).join('');return}
   if(a==='sort'){S.sort=el.dataset.v;const sg=$('#sseg');sg.style.setProperty('--i',el.dataset.i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));const lb=$('#lbody');lb.innerHTML=listBody(S.view);lb.classList.remove('in');void lb.offsetWidth;lb.classList.add('in');return}
   if(a==='stat0')return go({v:'list',k:'media'},false);
