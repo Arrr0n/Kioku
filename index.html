@@ -503,6 +503,14 @@ a.wl,#main button[data-id],.pchip{-webkit-touch-callout:none;-webkit-user-select
 .pkt{font-size:15px;line-height:1.5;margin:14px 0 8px;opacity:.9}
 .pka{display:flex;border-top:.5px solid var(--line);margin-top:8px}.pka button{flex:1;background:none;border:0;padding:15px;font-size:16px;font-weight:600;color:var(--acc)}.pka button+button{border-left:.5px solid var(--line)}.pka button:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 body.swb #main{box-shadow:-18px 0 40px rgba(0,0,0,.45)}body.swb::before{content:'';position:fixed;inset:0;z-index:0;background:rgba(0,0,0,calc(.35 - var(--swp,0)*.35));pointer-events:none}
+.stf{display:inline-flex;flex-wrap:wrap;gap:5px;vertical-align:middle;max-width:100%}
+.stf .sl{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.3;color:color-mix(in srgb,var(--ink) 42%,transparent);background:color-mix(in srgb,var(--ink) 7%,transparent);border:.5px solid transparent;transition:all .3s var(--ease)}
+.stf .sl.on{color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 92%,#fff),var(--c));border-color:color-mix(in srgb,#fff 25%,var(--c));box-shadow:0 4px 16px color-mix(in srgb,var(--c) 55%,transparent);transform:scale(1.06)}
+.ibv .stf{margin:2px 0}
+.stE{text-align:left;margin-top:12px;display:grid;gap:8px}.stE textarea{width:100%;min-height:120px;resize:vertical;text-align:left}
+.stH{margin:6px 0 0;font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.stp{gap:7px}.stp .sl{border:0;font:inherit;font-size:14px;font-weight:600;padding:7px 13px;cursor:pointer}.stp .sl.none{opacity:.7}.stp .sl.none.on{background:var(--fill);color:var(--ink);box-shadow:none;transform:none}
+.stS{display:flex;gap:6px;flex-wrap:wrap}.stc{display:inline-flex;align-items:center;padding:0}.stc button{background:none;border:0;color:inherit;font:inherit;font-size:13.5px;padding:6px 4px 6px 12px}.stc .x{padding:6px 10px 6px 4px;opacity:.55}.stc button:only-child{padding-right:12px}
 </style>
 </head>
 <body>
@@ -521,7 +529,7 @@ body.swb #main{box-shadow:-18px 0 40px rgba(0,0,0,.45)}body.swb::before{content:
 
 <div id="toast" hidden></div>
 <div id="pop" class="pop" role="listbox" aria-label="Vorschläge" hidden></div>
-<div id="fbar" class="fbar" role="toolbar" aria-label="Infobox-Feld formatieren" hidden><button type="button" data-fb="Fett"><b>B</b></button><button type="button" data-fb="Kursiv"><i>I</i></button><button type="button" data-fb="Durchgestrichen"><s>S</s></button><button type="button" data-fb="Fußnote">¹ Fußnote</button><button type="button" data-fb="Link">[[ ]]</button><button type="button" data-fb="Textfarbe">Farbe</button><button type="button" data-fb="Markieren">Marker</button><button type="button" data-fb="Spoiler">Spoiler</button></div>
+<div id="fbar" class="fbar" role="toolbar" aria-label="Infobox-Feld formatieren" hidden><button type="button" data-fb="Fett"><b>B</b></button><button type="button" data-fb="Kursiv"><i>I</i></button><button type="button" data-fb="Durchgestrichen"><s>S</s></button><button type="button" data-fb="Fußnote">¹ Fußnote</button><button type="button" data-fb="Link">[[ ]]</button><button type="button" data-fb="Textfarbe">Farbe</button><button type="button" data-fb="Markieren">Marker</button><button type="button" data-fb="Spoiler">Spoiler</button><button type="button" data-fb="Stufen">▮▮▯ Stufen</button></div>
 <div id="mo"></div>
 
 <script>
@@ -635,12 +643,42 @@ const pageLinks=p=>[...linksOf((p.body||'')+'\n'+(p.tabs||[]).map(t=>t.body).joi
 const FNRE=/\[\^((?:[^\[\]]|\[\[[^\]]*\]\])+)\]/g;
 function fnAdd(t){S.fn=S.fn||[];let i=S.fn.indexOf(t);if(i<0){S.fn.push(t);i=S.fn.length-1}return i+1}
 function fnList(){const L=S.fn||[];if(!L.length)return'';const out=`<section class="fns"><h2 class="sh">Anmerkungen</h2><ol>${L.map((t,i)=>`<li id="fn-${i+1}"><a class="fnn" href="#fr-${i+1}" data-act="fnb" data-n="${i+1}" aria-label="Zurück zur Stelle ${i+1}">[${i+1}] ↑</a><span>${inl(t)}</span></li>`).join('')}</ol></section>`;return out}
+/* ---------- Stufen-Skala ---------- */
+const STRE=/\{stufen?:([^{}]+)\}/gi;
+const STPAL=['#8e8e93','#30d158','#0a84ff','#bf5af2','#ff9f0a','#ff375f'];
+const stCol=(i,n)=>STPAL[n<=1?2:Math.round(i*(STPAL.length-1)/(n-1))];
+const stParse=raw=>{const L=raw.split('|').map(x=>x.trim()).filter(Boolean);let a=-1;const l=L.map((x,i)=>{const m=x.match(/^(?:&gt;|>)\s*(.*)$/);if(m){a=i;return m[1]}return x});return{l,a}};
+const stHtml=raw=>{const{l,a}=stParse(raw);if(!l.length)return'';
+  return `<span class="stf" role="img" aria-label="Stufe ${a>=0?l[a]+' von '+l.length:'nicht gesetzt'}: ${l.join(', ')}">${l.map((x,i)=>`<span class="sl${i===a?' on':''}${a>=0&&i<a?' bf':''}" style="--c:${stCol(i,l.length)}">${x}</span>`).join('')}</span>`};
+const stPlain=raw=>{const{l,a}=stParse(raw);return a>=0?l[a]:l.join(', ')};
+let SCALES=LS.get('kioku-scales',[]);if(!Array.isArray(SCALES))SCALES=[];
+function stufenEditor(ta){if(!ta)return;const v=ta.value,c=ta.selectionStart;let st=-1,en=-1,init={l:[],a:-1};
+  STRE.lastIndex=0;let m;while(m=STRE.exec(v)){if(c>=m.index&&c<=m.index+m[0].length){st=m.index;en=m.index+m[0].length;init=stParse(m[1]);break}}
+  const used=new Map();for(const s of SCALES)used.set(s.join('|'),s);
+  for(const p of all())for(const t of [p.body,...(p.info||[]).map(f=>f.v),...(p.tabs||[]).map(x=>x.body)]){STRE.lastIndex=0;let k;while(k=STRE.exec(String(t||''))){const l=stParse(k[1]).l;if(l.length>1&&!used.has(l.join('|')))used.set(l.join('|'),l)}}
+  let L=[...init.l],A=init.a;
+  modal(st>=0?'Stufen bearbeiten':'Stufen einfügen','Schreib jede Stufe in eine eigene Zeile, von niedrig nach hoch. Dann tipp unten die Stufe an, die hervorgehoben werden soll.',st>=0?'Speichern':'Einfügen',()=>{
+    L=$('#st-l').value.split('\n').map(x=>x.trim().replace(/[{}|]/g,'')).filter(Boolean);if(L.length<2){toast('Mindestens zwei Stufen eintragen');return false}if(A>=L.length)A=-1;
+    const s=`{stufe:${L.map((x,i)=>(i===A?'>':'')+x).join('|')}}`;ta.focus();if(st>=0)ta.setRangeText(s,st,en,'end');else ta.setRangeText(s,ta.selectionStart,ta.selectionEnd,'end');
+    const key=L.join('|');SCALES=[L,...SCALES.filter(x=>x.join('|')!==key)].slice(0,12);LS.set('kioku-scales',SCALES);
+    ta.dispatchEvent(new Event('input',{bubbles:true}));S.dirty=true},
+  `<div class="stE"><div id="st-sv"></div><textarea id="st-l" rows="5" placeholder="z. B.&#10;Normal&#10;Selten&#10;Episch&#10;Legendär&#10;Mythisch" aria-label="Stufen, eine pro Zeile">${esc(L.join('\n'))}</textarea>
+   <p class="stH">Hervorgehoben</p><div id="st-pv" class="stf stp"></div></div>`);
+  const pv=()=>{L=$('#st-l').value.split('\n').map(x=>x.trim()).filter(Boolean);if(A>=L.length)A=-1;
+    $('#st-pv').innerHTML=L.length?L.map((x,i)=>`<button type="button" class="sl${i===A?' on':''}${A>=0&&i<A?' bf':''}" style="--c:${stCol(i,L.length)}" data-i="${i}">${esc(x)}</button>`).join('')+`<button type="button" class="sl none${A<0?' on':''}" data-i="-1">Keine</button>`:'<span class="hint">Noch keine Stufen.</span>'};
+  const sv=()=>{const box=$('#st-sv'),list=[...used.values()];box.innerHTML=list.length?`<p class="stH">Gespeicherte Stufen</p><div class="stS">${list.map((l,i)=>`<span class="chip stc"><button type="button" data-u="${i}">${esc(l.slice(0,3).join(' · '))}${l.length>3?' …':''}</button>${SCALES.some(x=>x.join('|')===l.join('|'))?`<button type="button" class="x" data-d="${i}" aria-label="Entfernen">×</button>`:''}</span>`).join('')}</div>`:'';
+    box.onclick=e=>{const u=e.target.closest('[data-u]'),d=e.target.closest('[data-d]');if(u){const l=list[+u.dataset.u];$('#st-l').value=l.join('\n');A=-1;pv()}
+      if(d){const l=list[+d.dataset.d],k=l.join('|');SCALES=SCALES.filter(x=>x.join('|')!==k);LS.set('kioku-scales',SCALES);used.delete(k);sv()}}};
+  $('#st-l').addEventListener('input',pv);$('#st-pv').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;A=+b.dataset.i;pv()};pv();sv();
+  setTimeout(()=>{if(!L.length)$('#st-l').focus()},50);
+}
 function inl(s){
   const seen=new Set();s=s.replace(FNRE,(m,t)=>{const n=fnAdd(t);return '\u0001'+n+'\u0002'});
   return inlx(s).replace(/\u0001(\d+)\u0002/g,(m,n)=>{const first=!seen.has(n)&&!(S.fnSeen||(S.fnSeen=new Set())).has(n);seen.add(n);if(first)S.fnSeen.add(n);return `<sup class="fr"><a${first?` id="fr-${n}"`:''} href="#fn-${n}" data-act="fn" data-n="${n}">[${n}]</a></sup>`});
 }
 function inlx(s){
   return s
+  .replace(STRE,(m,r)=>stHtml(r))
   .replace(/\[\[Bild:([\w-]+)(?:\|([^\]|]*))?(?:\|(links|rechts|klein))?\]\]/gi,(m,id,c,pos)=>`<span class="fig${pos?' '+pos.toLowerCase():''}"><img src="${img(id)}" alt="${c||''}" loading="lazy" data-zoom>${c?`<i>${c}</i>`:''}</span>`)
   .replace(/\[\[(?:Zitat:|Karte:)?([^\]|]+)(?:\|([^\]]+))?\]\]/gi,(m,t,x)=>{const ok=P(unesc(t));return `<a class="wl${ok?'':' red'}" data-t="${t.trim()}" title="${ok?'':'Seite existiert noch nicht – antippen zum Anlegen'}">${x||t}</a>`})
   .replace(/\{(!?)(rot|orange|gelb|grün|mint|blau|lila|pink|grau)\|([^{}]+)\}/gi,(m,h,c,t)=>`<span class="${h?'hl':'tc'}" style="--tc:${TXC[c.toLowerCase()]}">${t}</span>`)
@@ -694,7 +732,7 @@ function md(src,pre='h'){
   }
   fa();return{html:o.join(''),heads};
 }
-const plain=s=>String(s||'').replace(FNRE,'').replace(/^:::.*$/gm,'').replace(/^::$/gm,'').replace(/\{!?\w+\|([^{}]+)\}/g,'$1').replace(/^(\[\w+\]\s*)+/gm,'').replace(/==([^=]+)==/g,'$1').replace(/\[\[(Bild|Reihe|Slider):[^\]]*\]\]/gi,'').replace(/\[\[(?:Zitat|Karte):([^\]|]+)(?:\|([^\]|]*))?[^\]]*\]\]/gi,(m,a,b)=>b?'„'+b+'“ – '+a:a).replace(/^\+\+\+\s*/gm,'').replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,'$2').replace(/\[\[([^\]]+)\]\]/g,'$1').replace(/[#*_~|`>]/g,'').replace(/\s+/g,' ').trim();
+const plain=s=>String(s||'').replace(STRE,(m,r)=>stPlain(r)).replace(FNRE,'').replace(/^:::.*$/gm,'').replace(/^::$/gm,'').replace(/\{!?\w+\|([^{}]+)\}/g,'$1').replace(/^(\[\w+\]\s*)+/gm,'').replace(/==([^=]+)==/g,'$1').replace(/\[\[(Bild|Reihe|Slider):[^\]]*\]\]/gi,'').replace(/\[\[(?:Zitat|Karte):([^\]|]+)(?:\|([^\]|]*))?[^\]]*\]\]/gi,(m,a,b)=>b?'„'+b+'“ – '+a:a).replace(/^\+\+\+\s*/gm,'').replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,'$2').replace(/\[\[([^\]]+)\]\]/g,'$1').replace(/[#*_~|`>]/g,'').replace(/\s+/g,' ').trim();
 
 /* ---------- Bausteine ---------- */
 function cover(p,cls='cv'){const u=img(p.cover);return `<div class="${cls}" style="--c:${tc(p.type)}">${u?`<img src="${u}" alt="" loading="lazy" style="${posCss(p.coverPos)}">`:cls==='cv'?`<span>${esc(p.title)}</span>`:''}</div>`}
@@ -807,7 +845,7 @@ function normIbox(arr){const G=[];for(const s of arr||[]){
 const getIbox=p=>normIbox(Array.isArray(p.ibox)&&p.ibox.length?p.ibox:[{title:'',fields:p.info||[]}]);
 const ibFlat=bx=>bx.flatMap(x=>x.tabs?x.tabs.flatMap(t=>t.fields):x.fields||[]);
 function ibVal(line){const m=line.match(/^(.*?)\s*(\([^()]*\))\s*$/);return m&&m[1]?inl(esc(m[1]))+' <span class="pn">'+inl(esc(m[2]))+'</span>':inl(esc(line))}
-const ibF=f=>{const L=String(f.v||'').split('\n').map(x=>x.trim()).filter(Boolean);return L.length?`<div class="ibf${L.length>2||L.some(l=>l.replace(/\[\^[^\]]*\]|[\[\]~*|]/g,'').length>22)?' w':''}">${f.k?`<div class="ibk">${esc(f.k)}</div>`:''}<div class="ibv">${L.map(l=>`<div>${ibVal(l)}</div>`).join('')}</div></div>`:''};
+const ibF=f=>{const L=String(f.v||'').split('\n').map(x=>x.trim()).filter(Boolean);return L.length?`<div class="ibf${L.length>2||L.some(l=>/\{stufen?:/i.test(l))||L.some(l=>l.replace(/\[\^[^\]]*\]|[\[\]~*|]/g,'').length>22)?' w':''}">${f.k?`<div class="ibk">${esc(f.k)}</div>`:''}<div class="ibv">${L.map(l=>`<div>${ibVal(l)}</div>`).join('')}</div></div>`:''};
 const hasV=f=>String(f.v||'').trim();
 function ibHTML(p){
   const G=getIbox(p).map(s=>s.tabs?{title:s.title,tabs:s.tabs.map(t=>({name:t.name,fields:t.fields.filter(hasV)})).filter(t=>t.fields.length)}:{title:s.title,fields:(s.fields||[]).filter(hasV)}).filter(s=>s.tabs?s.tabs.length:s.fields.length);
@@ -1216,7 +1254,7 @@ const CMDS=[
  {n:'Fußnote',s:'Fußnote',ic:'¹',a:'[^',b:']',cat:'Text',il:1},{n:'Liste',ic:'•',a:'\n- ',b:'',cat:'Text'},{n:'Nummerierte Liste',s:'1. Liste',ic:'1.',a:'\n1. ',b:'',cat:'Text'},
  {n:'Zitat',ic:'❝',a:'\n> ',b:'',cat:'Bausteine'},{n:'Charakter-Zitat',s:'Zitat mit Bild',ic:'❞',a:'\n[[Zitat:',b:'|Was gesagt wurde|Folge 1]]\n',cat:'Bausteine'},
  {n:'Seiten-Karte',ic:'▭',a:'\n[[Karte:',b:']]\n',cat:'Bausteine'},{n:'Link',ic:'[[',a:'[[',b:']]',cat:'Bausteine',il:1},
- {n:'Ausklappbarer Abschnitt',s:'Ausklappbar',ic:'▾',a:'\n+++ Titel\n',b:'\n+++\n',sel:5,cat:'Bausteine'},{n:'Spoiler',ic:'▒',a:'||',b:'||',cat:'Bausteine',il:1},
+ {n:'Ausklappbarer Abschnitt',s:'Ausklappbar',ic:'▾',a:'\n+++ Titel\n',b:'\n+++\n',sel:5,cat:'Bausteine'},{n:'Spoiler',ic:'▒',a:'||',b:'||',cat:'Bausteine',il:1},{n:'Stufen',s:'Stufen',ic:'▮',a:'',b:'',cat:'Bausteine',il:1,stufen:1},
  {n:'Spalten',ic:'▥',a:'\n:::spalten\n',b:'\n::\nRechte Spalte\n:::\n',cat:'Bausteine'},
  {n:'Info-Box',s:'Info',ic:'i',a:'\n:::info Info\n',b:'\n:::\n',sel:4,cat:'Bausteine'},{n:'Tipp-Box',s:'Tipp',ic:'✓',a:'\n:::tipp Tipp\n',b:'\n:::\n',sel:4,cat:'Bausteine'},
  {n:'Warn-Box',s:'Achtung',ic:'!',a:'\n:::warnung Achtung\n',b:'\n:::\n',sel:7,cat:'Bausteine'},{n:'Farbige Box',s:'Farb-Box',ic:'◼',color:'box',cat:'Bausteine'},
@@ -1270,6 +1308,7 @@ function pickPop(i){
   ta.setRangeText('',P0.start,pos,'end');const c=it.c;
   if(c.color){S.pop={mode:'color',c,start:ta.selectionStart,sel:null};return showPop(Object.entries(TXC).map(([k,v])=>({l:k[0].toUpperCase()+k.slice(1),ic:'',col:v,k})))}
   closePop();
+  if(c.stufen)return stufenEditor(ta);
   if(c.up){S.upLay=c;$(c.up===2?'#up-multi':'#up-body').click();return}
   runIns(c);
 }
@@ -1283,6 +1322,7 @@ document.addEventListener('focusout',()=>setTimeout(fbarShow,120));
 window.visualViewport?.addEventListener('resize',fbarShow);window.visualViewport?.addEventListener('scroll',fbarShow);
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#fbar'))e.preventDefault()},true);
 document.addEventListener('click',e=>{const b=e.target.closest('#fbar [data-fb]');if(!b)return;e.preventDefault();e.stopPropagation();const ta=TA();const c=CMDS.find(x=>x.n===b.dataset.fb);if(!c||!ta)return;ta.focus();
+  if(c.stufen)return stufenEditor(ta);
   if(c.color){S.pop={mode:'color',c,start:ta.selectionStart,sel:null};return showPop(Object.entries(TXC).map(([k,v])=>({l:k[0].toUpperCase()+k.slice(1),ic:'',col:v,k})))}
   runIns(c);S.dirty=true},true);
 document.addEventListener('input',e=>{if(isMdt(e.target)){S.ta=e.target;bodyInput();livePv()}});
