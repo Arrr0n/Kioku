@@ -509,9 +509,6 @@ body.swb #main{box-shadow:-18px 0 40px rgba(0,0,0,.45)}body.swb::before{content:
 .stf .sl::before{content:'';width:6px;height:6px;border-radius:50%;flex:none;background:var(--c);opacity:.45}
 .stf .sl.on{color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.15),0 3px 14px color-mix(in srgb,var(--c) 60%,transparent);text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .stf .sl.on::before{background:#fff;opacity:.95;box-shadow:0 0 6px #fff}
-.stf .sl.on::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:stsh 3.2s var(--ease) .4s infinite}
-@keyframes stsh{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
-@media (prefers-reduced-motion:reduce){.stf .sl.on::after{display:none}}
 .ibv .stf{margin:3px 0;display:flex;width:100%}
 .stf .sl{color:color-mix(in srgb,var(--c) 45%,color-mix(in srgb,var(--ink) 40%,transparent))}.stf .sl::before{display:none}
 .stf.c .sl{padding:5px 8px;min-width:24px;font-size:12.5px;font-variant-numeric:tabular-nums}.stf.c{gap:1px}
@@ -825,11 +822,30 @@ function netStart(p){
       L[i].setAttribute('d',`M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`);
       T[i].setAttribute('x',(.25*s.x+.5*cx+.25*t.x).toFixed(1));T[i].setAttribute('y',(.25*s.y+.5*cy+.25*t.y).toFixed(1))});
     N.forEach((n,i)=>G[i].setAttribute('transform',`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`))};
-  const tick=()=>{
+  const step=()=>{
     for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j];let dx=b.x-a.x,dy=b.y-a.y,d2=Math.max(dx*dx+dy*dy,80),f=6000/d2*alpha,dd=Math.sqrt(d2);dx/=dd;dy/=dd;a.vx-=dx*f;a.vy-=dy*f;b.vx+=dx*f;b.vy+=dy*f}
     for(const e of d.edges){const a=N[e.a],b=N[e.b];let dx=b.x-a.x,dy=b.y-a.y,dd=Math.max(Math.sqrt(dx*dx+dy*dy),1),f=(dd-150)*.03*alpha;dx/=dd;dy/=dd;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}
+    for(const e of d.edges){const a=N[e.a],b=N[e.b],ex=b.x-a.x,ey=b.y-a.y,l2=ex*ex+ey*ey;if(l2<1)continue;
+      for(let k=0;k<N.length;k++){if(k===e.a||k===e.b)continue;const n=N[k],t=((n.x-a.x)*ex+(n.y-a.y)*ey)/l2;if(t<=.05||t>=.95)continue;
+        const qx=a.x+ex*t,qy=a.y+ey*t;let nx=n.x-qx,ny=n.y-qy,dd=Math.hypot(nx,ny),lim=n.r+22;if(dd>=lim)continue;if(dd<.5){nx=-ey;ny=ex;dd=Math.hypot(nx,ny)}
+        const f=(lim-dd)*.12*Math.max(alpha,.25);nx/=dd;ny/=dd;n.vx+=nx*f;n.vy+=ny*f;a.vx-=nx*f*.5;a.vy-=ny*f*.5;b.vx-=nx*f*.5;b.vy-=ny*f*.5}}
     for(const n of N){if(n.fix){n.vx=n.vy=0;continue}n.vx+=(W/2-n.x)*.006*alpha;n.vy+=(H/2-n.y)*.006*alpha;n.vx*=.8;n.vy*=.8;n.x+=n.vx;n.y+=n.vy}
-    draw();alpha*=.985;raf=alpha>.015?requestAnimationFrame(tick):0};
+    alpha*=.985};
+  const segX=(p1,p2,p3,p4)=>{const d=(p2.x-p1.x)*(p4.y-p3.y)-(p2.y-p1.y)*(p4.x-p3.x);if(Math.abs(d)<1e-9)return false;const u=((p3.x-p1.x)*(p4.y-p3.y)-(p3.y-p1.y)*(p4.x-p3.x))/d,v=((p3.x-p1.x)*(p2.y-p1.y)-(p3.y-p1.y)*(p2.x-p1.x))/d;return u>.02&&u<.98&&v>.02&&v<.98};
+  const UE=[];{const seen=new Set();for(const e of d.edges){const k=Math.min(e.a,e.b)+'|'+Math.max(e.a,e.b);if(!seen.has(k)){seen.add(k);UE.push([e.a,e.b])}}}
+  const cost=()=>{let c=0;for(let i=0;i<UE.length;i++){const[a,b]=UE[i];for(let j=i+1;j<UE.length;j++){const[c1,d1]=UE[j];if(a===c1||a===d1||b===c1||b===d1)continue;if(segX(N[a],N[b],N[c1],N[d1]))c+=1}
+      const A=N[a],B=N[b],ex=B.x-A.x,ey=B.y-A.y,l2=ex*ex+ey*ey||1;for(let k=0;k<N.length;k++){if(k===a||k===b)continue;const n=N[k],t=((n.x-A.x)*ex+(n.y-A.y)*ey)/l2;if(t<=0||t>=1)continue;if(Math.hypot(n.x-A.x-ex*t,n.y-A.y-ey*t)<n.r+8)c+=1.5}}return c};
+  const untangle=()=>{if(UE.length<2)return;let best=cost();if(!best)return;const mv=N.map((n,i)=>i).filter(i=>!N[i].me&&!N[i].fix);
+    for(let pass=0;pass<(N.length>45?0:N.length>25?2:4)&&best>0;pass++){let imp=false;for(let x=0;x<mv.length;x++)for(let y=x+1;y<mv.length;y++){const A=N[mv[x]],B=N[mv[y]];[A.x,B.x]=[B.x,A.x];[A.y,B.y]=[B.y,A.y];const c=cost();if(c<best-1e-6){best=c;imp=true}else{[A.x,B.x]=[B.x,A.x];[A.y,B.y]=[B.y,A.y]}if(!best)return}
+      if(!imp)break}
+    const nb=N.map(()=>[]);for(const[a,b]of UE){nb[a].push(b);nb[b].push(a)}
+    for(let pass=0;pass<(N.length>70?0:2)&&best>0;pass++)for(const i of mv){const n=N[i];if(!nb[i].length)continue;const ox=n.x,oy=n.y;
+      const cx=nb[i].reduce((s,k)=>s+N[k].x,0)/nb[i].length,cy=nb[i].reduce((s,k)=>s+N[k].y,0)/nb[i].length;
+      const C=[[cx,cy],[2*cx-ox,2*cy-oy],[(cx+ox)/2,(cy+oy)/2]];for(let k=0;k<8;k++){const an=k*Math.PI/4;C.push([cx+Math.cos(an)*70,cy+Math.sin(an)*70])}
+      let bx=ox,by=oy;for(const[x,y]of C){if(N.some((m,j)=>j!==i&&Math.hypot(m.x-x,m.y-y)<m.r+n.r+14))continue;n.x=x;n.y=y;const c=cost();if(c<best-1e-6){best=c;bx=x;by=y}}
+      n.x=bx;n.y=by;if(!best)return}};
+  {for(let i=0;i<320&&alpha>.02;i++)step();untangle();alpha=.35;for(let i=0;i<90;i++)step();untangle();N.forEach(n=>{n.vx=n.vy=0});alpha=.06}
+  const tick=()=>{step();draw();raf=alpha>.015?requestAnimationFrame(tick):0};
   const kick=a=>{alpha=Math.max(alpha,a);if(!raf)raf=requestAnimationFrame(tick)};
   S.netStop=()=>{cancelAnimationFrame(raf);raf=0};
   const zoomAt=(z,cx,cy)=>{z=Math.min(4,Math.max(.4,z));V.x=cx-(cx-V.x)*z/V.z;V.y=cy-(cy-V.y)*z/V.z;V.z=z;setV()};
@@ -847,7 +863,7 @@ function netStart(p){
   svg.onpointerup=svg.onpointercancel=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}if(!drag)return;
     if(drag.n){drag.n.fix=false;drag.g.classList.remove('drag');if(!drag.moved&&e.type==='pointerup'){const n=drag.n;drag=null;if(n.me)return;n.q?go({v:'page',id:n.q.id}):openT(n.t);return}kick(.2)}drag=null};
   svg.onwheel=e=>{e.preventDefault();const l=loc(e);vp.style.transition='';zoomAt(V.z*(e.deltaY<0?1.1:.9),l.x,l.y)};
-  setV();draw();kick(1);
+  setV();draw();kick(.08);
 }
 const RKP={Freund:'Freunde',Familie:'Familie',Partner:'Partner',Liebe:'Liebe',Verbündeter:'Verbündete',Mentor:'Mentoren',Schüler:'Schüler',Rivale:'Rivalen',Feind:'Feinde',Mitglied:'Mitglieder','Ehemaliges Mitglied':'Ehemalige Mitglieder',Sonstiges:'Sonstige'};
 const PRESEC={
