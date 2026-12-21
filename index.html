@@ -270,7 +270,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .netz{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 .netz button{width:40px;height:40px;border-radius:50%;border:.5px solid color-mix(in srgb,var(--ink) 14%,transparent);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);font-size:19px;font-weight:600;padding:0}
 .leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 4px 6px;font-size:13px;color:var(--mut)}
-.leg span{display:flex;align-items:center;gap:6px}.leg i{width:16px;height:3px;border-radius:2px;background:var(--c)}
+.leg span,.leg button{display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 2px;font:inherit;color:inherit;transition:opacity .25s}.leg button.off{opacity:.35;text-decoration:line-through}.nfc{margin-top:4px}.leg i{width:16px;height:3px;border-radius:2px;background:var(--c)}
 .sw{display:flex;flex-wrap:wrap;gap:14px}
 .dot{width:42px;height:42px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent);transition:transform .3s var(--spring),box-shadow .3s}
 .dot.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--c),0 0 18px var(--c);transform:scale(1.05)}
@@ -806,12 +806,25 @@ function netData(p){
   for(const x of all())if(!inT.has(norm(x.title)))for(const r of x.rels||[])if(inT.has(norm(r.t)))edge(x.title,r.t,r.k,r.ex);
   return{nodes,edges};
 }
+const ntype=n=>n.q?(n.q.type||'Sonstiges'):'Ohne Seite';
+const nfGet=p=>{if(!S.nf||S.nf.pid!==p.id)S.nf={pid:p.id,t:new Set(),k:new Set()};return S.nf};
+function netFilt(p){const d=netData(p),f=nfGet(p);if(!f.t.size&&!f.k.size)return d;
+  const sel=d.nodes.map((n,i)=>!f.t.size||(i>0&&f.t.has(ntype(n))));
+  const E=d.edges.filter(e=>(sel[e.a]||sel[e.b])&&!f.k.has(e.k));const used=new Set([0]);E.forEach(e=>{used.add(e.a);used.add(e.b)});
+  const map=new Map(),nodes=[];d.nodes.forEach((n,i)=>{if(used.has(i)){map.set(i,nodes.length);nodes.push(n)}});
+  return{nodes,edges:E.map(e=>({...e,a:map.get(e.a),b:map.get(e.b)})),all:d}}
+function netBar(p){const d=netData(p),f=nfGet(p),cnt={};d.nodes.forEach((n,i)=>{if(i)cnt[ntype(n)]=(cnt[ntype(n)]||0)+1});
+  const ts=Object.keys(cnt).sort((a,b)=>(TYPES.indexOf(a)+1||99)-(TYPES.indexOf(b)+1||99));
+  return ts.length>1?`<div class="rqc sfc nfc" role="group" aria-label="Nach Typ filtern"><button class="chip${f.t.size?'':' on'}" data-act="nft" data-v="">Alle</button>${ts.map(t=>`<button class="chip${f.t.has(t)?' on':''}" data-act="nft" data-v="${esc(t)}" aria-pressed="${f.t.has(t)}"><i class="dt" style="--c:${t==='Ohne Seite'?'#636366':tc(t)}"></i>${esc(t)} <span class="cn">${cnt[t]}</span></button>`).join('')}</div>`:''}
+function netLeg(p){const d=netData(p),f=nfGet(p),kinds=[...new Set(d.edges.map(e=>e.k))].sort((a,b)=>RK.indexOf(a)-RK.indexOf(b));
+  return kinds.map(k=>`<button type="button" class="${f.k.has(k)?'off':''}" data-act="nfk" data-v="${esc(k)}" aria-pressed="${!f.k.has(k)}" style="--c:${RKC[k]||'#8e8e93'}"><i></i>${esc(EDGEL[k]?'→ '+EDGEL[k]:RKD(k))}</button>`).join('')}
+function netRefresh(){const p=S.pages.get(S.view.id);if(!p)return;const b=$('.nfc');if(b)b.outerHTML=netBar(p);const l=$('.leg');if(l)l.innerHTML=netLeg(p);netStart(p)}
 function netHTML(p){const d=netData(p);if(!d.edges.length)return'';const kinds=[...new Set(d.edges.map(e=>e.k))].sort((a,b)=>RK.indexOf(a)-RK.indexOf(b));
-  return `<div class="net"><svg id="netsvg" role="img" aria-label="Beziehungsnetz"></svg><div class="netz"><button data-act="nz" data-v="1.25" aria-label="Vergrößern">+</button><button data-act="nz" data-v="0.8" aria-label="Verkleinern">−</button><button data-act="nz" data-v="0" aria-label="Ansicht zurücksetzen">⟲</button></div></div>
-  <div class="leg">${kinds.map(k=>`<span style="--c:${RKC[k]||'#8e8e93'}"><i></i>${esc(EDGEL[k]?'→ '+EDGEL[k]:RKD(k))}</span>`).join('')}</div><p class="hint" style="margin:0 4px 8px">Kreise ziehen zum Verschieben, antippen zum Öffnen. Heranzoomen (zwei Finger oder ＋) zeigt die Beziehung auf jeder Linie.</p>`}
+  return `${netBar(p)}<div class="net"><svg id="netsvg" role="img" aria-label="Beziehungsnetz"></svg><div class="netz"><button data-act="nz" data-v="1.25" aria-label="Vergrößern">+</button><button data-act="nz" data-v="0.8" aria-label="Verkleinern">−</button><button data-act="nz" data-v="0" aria-label="Ansicht zurücksetzen">⟲</button></div></div>
+  <div class="leg">${netLeg(p)}</div><p class="hint" style="margin:0 4px 8px">Oben nach Typ filtern, unten Beziehungsarten an- und ausschalten. Kreise ziehen zum Verschieben, antippen zum Öffnen.</p>`}
 function netStart(p){
   S.netStop?.();const svg=$('#netsvg');if(!svg||!p)return;
-  const d=netData(p),N=d.nodes,W=svg.clientWidth||360,H=svg.clientHeight||420,R=Math.min(W,H)*.32;
+  const d=netFilt(p),N=d.nodes,W=svg.clientWidth||360,H=svg.clientHeight||420,R=Math.min(W,H)*.32;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   N.forEach((n,i)=>{const a=i/N.length*Math.PI*2+.3;n.me=n.k===norm(p.title);n.r=n.me?32:24;n.x=n.me?W/2:W/2+Math.cos(a)*R;n.y=n.me?H/2:H/2+Math.sin(a)*R;n.vx=n.vy=0});
   const cols=[...new Set(d.edges.map(e=>RKC[e.k]||'#8e8e93'))];
@@ -1431,6 +1444,8 @@ document.addEventListener('click',e=>{
   if(a==='rerand'){render();return}
   if(a==='acc'){ACCUR=el.dataset.v;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}$$('.dot').forEach(b=>{b.classList.toggle('on',b===el);b.setAttribute('aria-checked',b===el)});return}
   if(a==='nz'){S.netZoom?.(+el.dataset.v);return}
+  if(a==='nft'){const p=S.pages.get(S.view.id);if(!p)return;const f=nfGet(p),v=el.dataset.v;if(!v)f.t.clear();else f.t.has(v)?f.t.delete(v):f.t.add(v);netRefresh();return}
+  if(a==='nfk'){const p=S.pages.get(S.view.id);if(!p)return;const f=nfGet(p),v=el.dataset.v;f.k.has(v)?f.k.delete(v):f.k.add(v);netRefresh();return}
   if(a==='tab'){S.view={...S.view,tab:el.dataset.v};const sg=$('#ptabs');sg.style.setProperty('--i',el.dataset.i);el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b===el);b.setAttribute('aria-selected',b===el)});const pb=$('#pbody');pb.innerHTML=pBody(S.pages.get(S.view.id),el.dataset.v);pb.classList.remove('in');void pb.offsetWidth;pb.classList.add('in');S.netStop?.();if($('#netsvg'))netStart(S.pages.get(S.view.id));return}
   if(a==='hist')return go({v:'hist',id:el.dataset.id});
   if(a==='hview'){const h=S.hc.get(+el.dataset.h),box=el.closest('.hi').querySelector('.hv');box.hidden=!box.hidden;if(!box.hidden)box.innerHTML=md(h.data.body||'').html||'<p class="hint">Kein Text.</p>';return}
