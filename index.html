@@ -390,6 +390,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .ibsh{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;margin-bottom:10px}.ibsh .iss{grid-column:1/-1}
 .ibsh .ist{font-weight:600}
 .rel .rn{grid-column:1/2}.exl{grid-column:2/4;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:var(--fill);font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;min-height:44px}.exl input{width:20px;height:20px;accent-color:var(--acc);margin:0}.exl:has(input:checked){color:var(--ink);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.rhint{grid-column:1/-1;margin:2px 4px 0;font-size:12.5px;color:var(--mut);line-height:1.4}.rhint:empty{display:none}.rhint b{color:var(--ink);font-weight:600}
 .rh i.ex{opacity:.45}.rel{padding-bottom:8px;margin-bottom:8px;border-bottom:.5px solid var(--line)}
 .istabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px}.istabs::-webkit-scrollbar{display:none}.istabs[hidden]{display:none}
 .istabs button{flex:none;min-height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--fill);font-weight:600;font-size:13px;color:var(--mut)}
@@ -621,10 +622,15 @@ function applyRK(){const H=LS.get('kioku-hrk',[]);CR=CR.filter(c=>c&&typeof c.n=
   RK.length=0;RK.push(...RK0.filter(k=>k!=='Sonstiges'),...CR.flatMap(c=>c.rev?[c.kf,c.kr]:[c.kf]),'Sonstiges');
   for(const k in FWD)delete FWD[k];Object.assign(FWD,FWD0);for(const k in EDGEL)delete EDGEL[k];Object.assign(EDGEL,EDGEL0);
   for(const k in RKC)delete RKC[k];Object.assign(RKC,RKC0);
-  for(const c of CR){const col=/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#8e8e93';RKC[c.kf]=col;if(c.rev){FWD[c.kf]=c.kr;RKC[c.kr]=col;EDGEL[c.kf]=c.n+' von'}}
+  for(const c of CR){const col=/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#8e8e93';RKC[c.kf]=col;if(c.rev){FWD[c.kf]=c.kr;RKC[c.kr]=col;EDGEL[c.kf]=c.n}}
   for(const k in RREV)delete RREV[k];Object.assign(RREV,FWD,Object.fromEntries(Object.entries(FWD).map(([a,b])=>[b,a])));
   RKSEL.p=RKP1.filter(k=>!H.includes(k));RKSEL.g=RKG.filter(k=>!H.includes(k));RKSEL.c=CR.flatMap(c=>c.rev?[c.kf,c.kr]:[c.kf]);
 }
+function relHint(row){const h=row.querySelector('.rhint');if(!h)return;const t=row.querySelector('.rt').value.trim(),k=row.querySelector('.rk').value,me=($('#f-title')?.value||'').trim()||'diese Seite';
+  if(!t||!k){h.textContent='';return}const rk=RREV[k]||k,ex=row.querySelector('.rex')?.checked;
+  h.innerHTML=`Hier: <b>${ex?'ehem. ':''}${esc(RKD(k))}</b>: ${esc(t)} · Bei ${esc(t)}: <b>${ex?'ehem. ':''}${esc(RKD(rk))}</b>: ${esc(me)}`}
+document.addEventListener('input',e=>{const r=e.target.closest?.('.rel');if(r)relHint(r);if(e.target.id==='f-title')$$('.rel').forEach(relHint)});
+document.addEventListener('change',e=>{const r=e.target.closest?.('.rel');if(r)relHint(r)});
 function rkForm(c){const cur=c||{n:'',rev:'',c:'#bf5af2'};
   modal(c?'Beziehungsart bearbeiten':'Neue Beziehungsart','Gibt es ein Gegenstück (z. B. Meister ↔ Lehrling), trag es ein. Sonst leer lassen – dann heißt es auf beiden Seiten gleich (z. B. Erzfeind). Namen dürfen doppelt sein, wenn das Gegenstück ein anderes ist.',c?'Speichern':'Anlegen',async()=>{
     const n=$('#rk-n').value.trim().replace(/\s+/g,' '),rev=$('#rk-r').value.trim().replace(/\s+/g,' '),col=$('#rk-c').value;
@@ -960,7 +966,7 @@ function secRefresh(sec){const P0=[...sec.querySelectorAll('.ipanel')],tab=P0.le
 const ctH=t=>`<div class="ctab"><div class="ssh"><input class="ctn" value="${esc(t.name)}" placeholder="Tab-Name, z. B. Geschichte" aria-label="Tab-Name"><button type="button" class="x" data-act="delx" aria-label="Tab entfernen">×</button></div><textarea class="ctb mdt" rows="6" placeholder="Inhalt … / für Befehle, [[ für Links" aria-label="Inhalt des Tabs">${esc(t.body)}</textarea></div>`;
 const segH=(id,opts,cur)=>{const i=Math.max(0,opts.findIndex(o=>o[0]===cur));return `<div class="seg" data-seg="${id}" style="--n:${opts.length};--i:${i}">${opts.map(([v,l],k)=>`<button type="button" class="${k===i?'on':''}" data-sv="${v}" data-i="${k}">${l}</button>`).join('')}</div>`};
 const relH=r=>`<div class="rel"><input class="rt" list="titles" value="${esc(r.t)}" placeholder="Seite, z. B. Zoro" aria-label="Verbundene Seite"><select class="rk" aria-label="Art der Beziehung">${(()=>{const all0=[...RKSEL.p,...RKSEL.g,...RKSEL.c,'Sonstiges'],cnt={};for(const k of all0){const d=norm(RKD(k));cnt[d]=(cnt[d]||0)+1}
-    const o=k=>`<option value="${esc(k)}"${k===r.k?' selected':''}>${esc(RKD(k))}${cnt[norm(RKD(k))]>1&&RREV[k]?' ↔ '+esc(RKD(RREV[k])):''}</option>`;return (r.k&&!all0.includes(r.k)?o(r.k):'')+(RKSEL.p.length?`<optgroup label="Personen">${RKSEL.p.map(o).join('')}</optgroup>`:'')+(RKSEL.g.length?`<optgroup label="Gruppen, Orte, Gegenstände">${RKSEL.g.map(o).join('')}</optgroup>`:'')+(RKSEL.c.length?`<optgroup label="Eigene">${RKSEL.c.map(o).join('')}</optgroup>`:'')+o('Sonstiges')})()}</select><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="rn" value="${esc(r.n||'')}" placeholder="Zusatz (optional), z. B. Schwester" aria-label="Zusatz"><label class="exl"><input type="checkbox" class="rex"${r.ex?' checked':''}><span>ehemalig</span></label></div>`;
+    const o=k=>`<option value="${esc(k)}"${k===r.k?' selected':''}>${esc(RKD(k))}${cnt[norm(RKD(k))]>1&&RREV[k]?' ↔ '+esc(RKD(RREV[k])):''}</option>`;return (r.k&&!all0.includes(r.k)?o(r.k):'')+(RKSEL.p.length?`<optgroup label="Personen">${RKSEL.p.map(o).join('')}</optgroup>`:'')+(RKSEL.g.length?`<optgroup label="Gruppen, Orte, Gegenstände">${RKSEL.g.map(o).join('')}</optgroup>`:'')+(RKSEL.c.length?`<optgroup label="Eigene">${RKSEL.c.map(o).join('')}</optgroup>`:'')+o('Sonstiges')})()}</select><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="rn" value="${esc(r.n||'')}" placeholder="Zusatz (optional), z. B. Schwester" aria-label="Zusatz"><label class="exl"><input type="checkbox" class="rex"${r.ex?' checked':''}><span>ehemalig</span></label><p class="rhint" aria-live="polite"></p></div>`;
 const evH=e=>`<div class="evr"><input class="ew" value="${esc(e.w)}" placeholder="Wann? z. B. Folge 12" aria-label="Zeitpunkt"><input class="eo" type="number" step="any" inputmode="decimal" value="${esc(e.o)}" placeholder="Sortierzahl" aria-label="Sortierzahl"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="et2" value="${esc(e.t)}" placeholder="Was passiert?" aria-label="Ereignis"><textarea class="ex" rows="2" placeholder="Details (optional, [[Links]] gehen)" aria-label="Details">${esc(e.x)}</textarea></div>`;
 const epH=e=>`<div class="ep"${e.seen?' data-seen="1"':''}><input class="en" value="${esc(e.n)}" placeholder="Nr." aria-label="Nummer"><input class="et" value="${esc(e.t)}" placeholder="Titel" aria-label="Titel"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="ed2" value="${esc(e.d)}" placeholder="Kurzbeschreibung (optional)" aria-label="Kurzbeschreibung"></div>`;
 const ssH=s=>`<div class="ssn"><div class="ssh"><input class="sn" value="${esc(s.name)}" placeholder="Name, z. B. Staffel 1 oder Arc 1" aria-label="Name"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button></div><div class="eps">${(s.eps||[]).map(epH).join('')}</div><div class="acts"><button type="button" class="btn" data-act="addep">＋ Eintrag</button><button type="button" class="btn" data-act="addeps">＋ Mehrere</button></div></div>`;
@@ -1153,6 +1159,7 @@ function render(){
   S.netStop?.();if($('#netsvg'))netStart(S.pages.get(v.id));
   if(v.v==='edit')initEdit();
   if(v.v==='hist')loadHist(v.id);
+  if(v.v==='edit')$$('.rel').forEach(relHint);
   if(v.v==='page'&&v.hl){const q=v.hl;delete v.hl;setTimeout(()=>hlPage(q),120)}
   if(v.v==='search'){fillSearch(v.q||'');if(!v.q)setTimeout(()=>$('#sq')?.focus(),300)}
 }
