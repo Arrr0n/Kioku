@@ -610,7 +610,8 @@ const kxI=kx=>RK.indexOf(kx.replace(/^ehem:/,''))+(kx.startsWith('ehem:')?.5:0);
 function relGroups(p){const byT=new Map();for(const r of relsOf(p)){const k=norm(r.t),kx=(r.ex?'ehem:':'')+r.k;const o=byT.get(k)||{t:r.t,ks:[],ns:[]};if(!o.ks.includes(kx))o.ks.push(kx);if(r.n&&!o.ns.includes(r.n))o.ns.push(r.n);byT.set(k,o)}
   const G=new Map();for(const o of byT.values()){o.ks.sort((a,b)=>kxI(a)-kxI(b));const key=o.ks.join('|');const g=G.get(key)||{ks:o.ks,items:[]};g.items.push(o);G.set(key,g)}
   return[...G.values()].sort((a,b)=>kxI(a.ks[0])-kxI(b.ks[0])||a.ks.length-b.ks.length)}
-const relLabel=ks=>{const P0=ks.map(x=>({ex:x.startsWith('ehem:'),k:x.replace(/^ehem:/,'')})),one=P0.length===1;
+const RKD=k=>String(k??'').split('¦')[0];
+const relLabel=ks=>{const P0=ks.map(x=>({ex:x.startsWith('ehem:'),k:x.replace(/^ehem:/,'')})).map(x=>({ex:x.ex,k:RKP[x.k]?x.k:RKD(x.k)})),one=P0.length===1;
   const base=a=>one?(RKP[a[0]]||a[0]):a.every(k=>/ von$/.test(k))?a.map(k=>k.replace(/ von$/,'')).join(' & ')+' von':a.join(' & ');
   const cur=P0.filter(x=>!x.ex).map(x=>x.k),old=P0.filter(x=>x.ex).map(x=>x.k),parts=[];if(cur.length)parts.push(base(cur));if(old.length)parts.push((cur.length?'ehem. ':'Ehem. ')+base(old));return parts.join(' & ')};
 const RREV={...FWD,...Object.fromEntries(Object.entries(FWD).map(([a,b])=>[b,a]))};
@@ -619,20 +620,30 @@ const RK0=[...RK],FWD0={...FWD},EDGEL0={...EDGEL},RKC0={...RKC};
 let CR=LS.get('kioku-rkinds',[]);if(!Array.isArray(CR))CR=[];
 const RKSEL={p:[],g:[],c:[]};
 function applyRK(){const H=LS.get('kioku-hrk',[]);CR=CR.filter(c=>c&&typeof c.n==='string'&&c.n.trim());
-  RK.length=0;RK.push(...RK0.filter(k=>k!=='Sonstiges'),...CR.flatMap(c=>c.rev?[c.n,c.rev]:[c.n]),'Sonstiges');
+  for(const c of CR){if(!c.kf)c.kf=c.n;if(c.rev&&!c.kr)c.kr=c.rev;if(!c.rev)delete c.kr}
+  RK.length=0;RK.push(...RK0.filter(k=>k!=='Sonstiges'),...CR.flatMap(c=>c.rev?[c.kf,c.kr]:[c.kf]),'Sonstiges');
   for(const k in FWD)delete FWD[k];Object.assign(FWD,FWD0);for(const k in EDGEL)delete EDGEL[k];Object.assign(EDGEL,EDGEL0);
   for(const k in RKC)delete RKC[k];Object.assign(RKC,RKC0);
-  for(const c of CR){const col=/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#8e8e93';RKC[c.n]=col;if(c.rev){FWD[c.n]=c.rev;RKC[c.rev]=col;EDGEL[c.n]=c.n+' von'}}
+  for(const c of CR){const col=/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#8e8e93';RKC[c.kf]=col;if(c.rev){FWD[c.kf]=c.kr;RKC[c.kr]=col;EDGEL[c.kf]=c.n+' von'}}
   for(const k in RREV)delete RREV[k];Object.assign(RREV,FWD,Object.fromEntries(Object.entries(FWD).map(([a,b])=>[b,a])));
-  RKSEL.p=RKP1.filter(k=>!H.includes(k));RKSEL.g=RKG.filter(k=>!H.includes(k));RKSEL.c=CR.flatMap(c=>c.rev?[c.n,c.rev]:[c.n]);
+  RKSEL.p=RKP1.filter(k=>!H.includes(k));RKSEL.g=RKG.filter(k=>!H.includes(k));RKSEL.c=CR.flatMap(c=>c.rev?[c.kf,c.kr]:[c.kf]);
 }
 function rkForm(c){const cur=c||{n:'',rev:'',c:'#bf5af2'};
-  modal(c?'Beziehungsart bearbeiten':'Neue Beziehungsart','Gibt es ein Gegenstück (z. B. Meister ↔ Lehrling), trag es ein. Sonst leer lassen – dann heißt es auf beiden Seiten gleich (z. B. Erzfeind).',c?'Speichern':'Anlegen',()=>{
+  modal(c?'Beziehungsart bearbeiten':'Neue Beziehungsart','Gibt es ein Gegenstück (z. B. Meister ↔ Lehrling), trag es ein. Sonst leer lassen – dann heißt es auf beiden Seiten gleich (z. B. Erzfeind). Namen dürfen doppelt sein, wenn das Gegenstück ein anderes ist.',c?'Speichern':'Anlegen',async()=>{
     const n=$('#rk-n').value.trim().replace(/\s+/g,' '),rev=$('#rk-r').value.trim().replace(/\s+/g,' '),col=$('#rk-c').value;
-    const bad=x=>!x||x.length>30||/[\[\]|{}<>]/.test(x);if(bad(n)||(rev&&bad(rev))){toast('Bitte einen gültigen Namen eingeben');return false}
-    const taken=x=>RK0.some(k=>norm(k)===norm(x))||CR.some(o=>o!==c&&(norm(o.n)===norm(x)||norm(o.rev||'')===norm(x)));
-    if(taken(n)||(rev&&(taken(rev)||norm(rev)===norm(n)))){toast('Diesen Namen gibt es schon');return false}
-    if(c)Object.assign(c,{n,rev,c:col});else CR.push({n,rev,c:col});LS.set('kioku-rkinds',CR);applyRK();const y=scrollY;render();scrollTo(0,y);toast(c?'Gespeichert':'Beziehungsart angelegt')},
+    const bad=x=>!x||x.length>30||/[\[\]|{}<>¦]/.test(x);if(bad(n)||(rev&&bad(rev))){toast('Bitte einen gültigen Namen eingeben');return false}
+    if(rev&&norm(rev)===norm(n)){toast('Name und Gegenstück müssen verschieden sein');return false}
+    const pk=(a,b)=>norm(a)+'⇄'+norm(b||a),pairs=new Set();for(const k of RK0){if(k==='Sonstiges')continue;const f=FWD0[k]??Object.keys(FWD0).find(x=>FWD0[x]===k)??k;pairs.add(pk(k,f))}
+    for(const o of CR)if(o!==c){pairs.add(pk(o.n,o.rev));if(o.rev)pairs.add(pk(o.rev,o.n))}
+    if(pairs.has(pk(n,rev))){toast(rev?'Genau dieses Paar gibt es schon':'Diese Beziehung gibt es schon');return false}
+    const usedK=new Set([...RK0,...CR.filter(o=>o!==c).flatMap(o=>[o.kf,o.kr].filter(Boolean))].map(norm));
+    const mkK=(a,b)=>usedK.has(norm(a))?a+'¦'+(b||a):a;
+    const old=c?{kf:c.kf,kr:c.kr}:null,same=c&&c.n===n&&(c.rev||'')===rev;
+    const kf=same?c.kf:mkK(n,rev),kr=rev?(same?c.kr:mkK(rev,n)):undefined;
+    if(c){Object.assign(c,{n,rev,c:col,kf});if(kr)c.kr=kr;else delete c.kr}else CR.push({n,rev,c:col,kf,...(kr?{kr}:{})});
+    LS.set('kioku-rkinds',CR);applyRK();
+    if(old&&!same){const mp={[old.kf]:kf};if(old.kr)mp[old.kr]=kr||kf;for(const p of all())if((p.rels||[]).some(r=>mp[r.k])){const np={...p,rels:p.rels.map(r=>mp[r.k]?{...r,k:mp[r.k]}:r)};S.pages.set(p.id,np);await tx('pages','readwrite',o=>o.put(np))}}
+    const y=scrollY;render();scrollTo(0,y);toast(c?'Gespeichert':'Beziehungsart angelegt')},
   `<div style="text-align:left;margin-top:14px;display:grid;gap:10px"><input id="rk-n" value="${esc(cur.n)}" placeholder="Name, z. B. Meister oder Erzfeind" aria-label="Name" maxlength="30"><input id="rk-r" value="${esc(cur.rev||'')}" placeholder="Gegenstück (optional), z. B. Lehrling" aria-label="Gegenstück" maxlength="30">
    <input type="hidden" id="rk-c" value="${esc(cur.c)}"><div class="sw sws" style="justify-content:center">${ACC.map(([v,l])=>`<button type="button" class="dot${v===cur.c?' on':''}" style="--c:${v}" data-act="rkcol" data-v="${v}" aria-label="${l}"></button>`).join('')}</div></div>`)}
 applyRK();
@@ -794,14 +805,14 @@ function netData(p){
 }
 function netHTML(p){const d=netData(p);if(!d.edges.length)return'';const kinds=[...new Set(d.edges.map(e=>e.k))].sort((a,b)=>RK.indexOf(a)-RK.indexOf(b));
   return `<div class="net"><svg id="netsvg" role="img" aria-label="Beziehungsnetz"></svg><div class="netz"><button data-act="nz" data-v="1.25" aria-label="Vergrößern">+</button><button data-act="nz" data-v="0.8" aria-label="Verkleinern">−</button><button data-act="nz" data-v="0" aria-label="Ansicht zurücksetzen">⟲</button></div></div>
-  <div class="leg">${kinds.map(k=>`<span style="--c:${RKC[k]||'#8e8e93'}"><i></i>${esc(EDGEL[k]?'→ '+EDGEL[k]:k)}</span>`).join('')}</div><p class="hint" style="margin:0 4px 8px">Kreise ziehen zum Verschieben, antippen zum Öffnen. Heranzoomen (zwei Finger oder ＋) zeigt die Beziehung auf jeder Linie.</p>`}
+  <div class="leg">${kinds.map(k=>`<span style="--c:${RKC[k]||'#8e8e93'}"><i></i>${esc(EDGEL[k]?'→ '+EDGEL[k]:RKD(k))}</span>`).join('')}</div><p class="hint" style="margin:0 4px 8px">Kreise ziehen zum Verschieben, antippen zum Öffnen. Heranzoomen (zwei Finger oder ＋) zeigt die Beziehung auf jeder Linie.</p>`}
 function netStart(p){
   S.netStop?.();const svg=$('#netsvg');if(!svg||!p)return;
   const d=netData(p),N=d.nodes,W=svg.clientWidth||360,H=svg.clientHeight||420,R=Math.min(W,H)*.32;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   N.forEach((n,i)=>{const a=i/N.length*Math.PI*2+.3;n.me=n.k===norm(p.title);n.r=n.me?32:24;n.x=n.me?W/2:W/2+Math.cos(a)*R;n.y=n.me?H/2:H/2+Math.sin(a)*R;n.vx=n.vy=0});
   const cols=[...new Set(d.edges.map(e=>RKC[e.k]||'#8e8e93'))];
-  svg.innerHTML=`<defs>${N.map((n,i)=>`<clipPath id="nc${i}"><circle r="${n.r}"/></clipPath>`).join('')}${cols.map((c,i)=>`<marker id="ar${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs><g id="vp"><g id="eg">${d.edges.map(e=>{const c=RKC[e.k]||'#8e8e93';return `<path fill="none" stroke="${c}"${FWD[e.k]?` marker-end="url(#ar${cols.indexOf(c)})"`:''}${e.ex?' stroke-dasharray="2 6" stroke-opacity=".55"':e.k==='Feind'||e.k==='Rivale'?' stroke-dasharray="6 5"':''}/>`}).join('')}</g><g id="elg">${d.edges.map(e=>`<text class="el" fill="${RKC[e.k]||'#8e8e93'}" dy=".35em">${esc((e.ex?'ehem. ':'')+(EDGEL[e.k]||e.k))}</text>`).join('')}</g><g>${N.map((n,i)=>{const u=n.q?img(n.q.cover):'',c=n.q?tc(n.q.type):'#3a3a3c';return `<g class="nd${n.q?'':' miss'}${n.me?' me':''}" data-n="${i}"><circle class="ring" r="${n.r+4}"/><circle r="${n.r}" fill="${c}"/>${u?`<image href="${u}" x="${-n.r}" y="${-n.r}" width="${2*n.r}" height="${2*n.r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#nc${i})"/>`:`<text class="ini" dy=".36em">${esc(n.t.slice(0,1).toUpperCase())}</text>`}<text class="lb" y="${n.r+17}">${esc(n.t.length>18?n.t.slice(0,17)+'…':n.t)}</text></g>`}).join('')}</g></g>`;
+  svg.innerHTML=`<defs>${N.map((n,i)=>`<clipPath id="nc${i}"><circle r="${n.r}"/></clipPath>`).join('')}${cols.map((c,i)=>`<marker id="ar${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs><g id="vp"><g id="eg">${d.edges.map(e=>{const c=RKC[e.k]||'#8e8e93';return `<path fill="none" stroke="${c}"${FWD[e.k]?` marker-end="url(#ar${cols.indexOf(c)})"`:''}${e.ex?' stroke-dasharray="2 6" stroke-opacity=".55"':e.k==='Feind'||e.k==='Rivale'?' stroke-dasharray="6 5"':''}/>`}).join('')}</g><g id="elg">${d.edges.map(e=>`<text class="el" fill="${RKC[e.k]||'#8e8e93'}" dy=".35em">${esc((e.ex?'ehem. ':'')+(EDGEL[e.k]||RKD(e.k)))}</text>`).join('')}</g><g>${N.map((n,i)=>{const u=n.q?img(n.q.cover):'',c=n.q?tc(n.q.type):'#3a3a3c';return `<g class="nd${n.q?'':' miss'}${n.me?' me':''}" data-n="${i}"><circle class="ring" r="${n.r+4}"/><circle r="${n.r}" fill="${c}"/>${u?`<image href="${u}" x="${-n.r}" y="${-n.r}" width="${2*n.r}" height="${2*n.r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#nc${i})"/>`:`<text class="ini" dy=".36em">${esc(n.t.slice(0,1).toUpperCase())}</text>`}<text class="lb" y="${n.r+17}">${esc(n.t.length>18?n.t.slice(0,17)+'…':n.t)}</text></g>`}).join('')}</g></g>`;
   {const pc=new Map();for(const e of d.edges){const k=Math.min(e.a,e.b)+'|'+Math.max(e.a,e.b);pc.set(k,(pc.get(k)||[]).concat(e))}for(const L0 of pc.values())L0.forEach((e,i)=>e.off=i-(L0.length-1)/2)}
   const L=[...svg.querySelectorAll('#eg path')],T=[...svg.querySelectorAll('#elg text')],G=[...svg.querySelectorAll('.nd')],vp=svg.querySelector('#vp');
   const V={x:0,y:0,z:1},setV=()=>{vp.setAttribute('transform',`translate(${V.x},${V.y}) scale(${V.z})`);svg.classList.toggle('zl',V.z>=1.3)};
@@ -932,7 +943,8 @@ function secRefresh(sec){const P0=[...sec.querySelectorAll('.ipanel')],tab=P0.le
   P0.forEach((x,i)=>x.hidden=i!==cur)}
 const ctH=t=>`<div class="ctab"><div class="ssh"><input class="ctn" value="${esc(t.name)}" placeholder="Tab-Name, z. B. Geschichte" aria-label="Tab-Name"><button type="button" class="x" data-act="delx" aria-label="Tab entfernen">×</button></div><textarea class="ctb mdt" rows="6" placeholder="Inhalt … / für Befehle, [[ für Links" aria-label="Inhalt des Tabs">${esc(t.body)}</textarea></div>`;
 const segH=(id,opts,cur)=>{const i=Math.max(0,opts.findIndex(o=>o[0]===cur));return `<div class="seg" data-seg="${id}" style="--n:${opts.length};--i:${i}">${opts.map(([v,l],k)=>`<button type="button" class="${k===i?'on':''}" data-sv="${v}" data-i="${k}">${l}</button>`).join('')}</div>`};
-const relH=r=>`<div class="rel"><input class="rt" list="titles" value="${esc(r.t)}" placeholder="Seite, z. B. Zoro" aria-label="Verbundene Seite"><select class="rk" aria-label="Art der Beziehung">${(()=>{const o=k=>`<option${k===r.k?' selected':''}>${esc(k)}</option>`,all0=[...RKSEL.p,...RKSEL.g,...RKSEL.c,'Sonstiges'];return (r.k&&!all0.includes(r.k)?o(r.k):'')+(RKSEL.p.length?`<optgroup label="Personen">${RKSEL.p.map(o).join('')}</optgroup>`:'')+(RKSEL.g.length?`<optgroup label="Gruppen, Orte, Gegenstände">${RKSEL.g.map(o).join('')}</optgroup>`:'')+(RKSEL.c.length?`<optgroup label="Eigene">${RKSEL.c.map(o).join('')}</optgroup>`:'')+o('Sonstiges')})()}</select><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="rn" value="${esc(r.n||'')}" placeholder="Zusatz (optional), z. B. Schwester" aria-label="Zusatz"><label class="exl"><input type="checkbox" class="rex"${r.ex?' checked':''}><span>ehemalig</span></label></div>`;
+const relH=r=>`<div class="rel"><input class="rt" list="titles" value="${esc(r.t)}" placeholder="Seite, z. B. Zoro" aria-label="Verbundene Seite"><select class="rk" aria-label="Art der Beziehung">${(()=>{const all0=[...RKSEL.p,...RKSEL.g,...RKSEL.c,'Sonstiges'],cnt={};for(const k of all0){const d=norm(RKD(k));cnt[d]=(cnt[d]||0)+1}
+    const o=k=>`<option value="${esc(k)}"${k===r.k?' selected':''}>${esc(RKD(k))}${cnt[norm(RKD(k))]>1&&RREV[k]?' ↔ '+esc(RKD(RREV[k])):''}</option>`;return (r.k&&!all0.includes(r.k)?o(r.k):'')+(RKSEL.p.length?`<optgroup label="Personen">${RKSEL.p.map(o).join('')}</optgroup>`:'')+(RKSEL.g.length?`<optgroup label="Gruppen, Orte, Gegenstände">${RKSEL.g.map(o).join('')}</optgroup>`:'')+(RKSEL.c.length?`<optgroup label="Eigene">${RKSEL.c.map(o).join('')}</optgroup>`:'')+o('Sonstiges')})()}</select><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="rn" value="${esc(r.n||'')}" placeholder="Zusatz (optional), z. B. Schwester" aria-label="Zusatz"><label class="exl"><input type="checkbox" class="rex"${r.ex?' checked':''}><span>ehemalig</span></label></div>`;
 const evH=e=>`<div class="evr"><input class="ew" value="${esc(e.w)}" placeholder="Wann? z. B. Folge 12" aria-label="Zeitpunkt"><input class="eo" type="number" step="any" inputmode="decimal" value="${esc(e.o)}" placeholder="Sortierzahl" aria-label="Sortierzahl"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="et2" value="${esc(e.t)}" placeholder="Was passiert?" aria-label="Ereignis"><textarea class="ex" rows="2" placeholder="Details (optional, [[Links]] gehen)" aria-label="Details">${esc(e.x)}</textarea></div>`;
 const epH=e=>`<div class="ep"${e.seen?' data-seen="1"':''}><input class="en" value="${esc(e.n)}" placeholder="Nr." aria-label="Nummer"><input class="et" value="${esc(e.t)}" placeholder="Titel" aria-label="Titel"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="ed2" value="${esc(e.d)}" placeholder="Kurzbeschreibung (optional)" aria-label="Kurzbeschreibung"></div>`;
 const ssH=s=>`<div class="ssn"><div class="ssh"><input class="sn" value="${esc(s.name)}" placeholder="Name, z. B. Staffel 1 oder Arc 1" aria-label="Name"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button></div><div class="eps">${(s.eps||[]).map(epH).join('')}</div><div class="acts"><button type="button" class="btn" data-act="addep">＋ Eintrag</button><button type="button" class="btn" data-act="addeps">＋ Mehrere</button></div></div>`;
@@ -1045,7 +1057,7 @@ function fillSearch(raw){
     for(const f of p.info||[])if(f.v)src.push([f.k||'Infobox',plain(f.v),'ib']);
     if(p.parent)src.push(['Gehört zu',p.parent,'']);
     for(const x of p.tags||[])src.push(['Tag',x,'']);for(const x of p.cats||[])src.push(['Kategorie',x,'']);
-    for(const x of p.rels||[])if(x.t)src.push([x.k||'Beziehung',x.t+(x.n?' – '+x.n:''),'rel']);
+    for(const x of p.rels||[])if(x.t)src.push([RKD(x.k)||'Beziehung',x.t+(x.n?' – '+x.n:''),'rel']);
     src.push(['Text',plain(p.body),'body']);(p.tabs||[]).forEach((x,i)=>src.push([x.name||'Tab '+(i+1),plain(x.body),'c'+i]));
     const F=src.map(x=>foldS(x[1]));if(!T.every(t=>F.some(f=>f.includes(t))))continue;
     const ft=F[0];let s=0;const full=foldS(raw).trim();
