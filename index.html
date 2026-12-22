@@ -390,6 +390,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .ibsh{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;margin-bottom:10px}.ibsh .iss{grid-column:1/-1}
 .ibsh .ist{font-weight:600}
 .rel .rn{grid-column:1/2}.exl{grid-column:2/4;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:var(--fill);font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;min-height:44px}.exl input{width:20px;height:20px;accent-color:var(--acc);margin:0}.exl:has(input:checked){color:var(--ink);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.bpr{display:flex;flex-wrap:wrap;gap:8px}.bpr .btn{flex:1 1 auto}#ibempty .rqc{margin-top:8px}.bpl{margin:12px 0 0;text-align:left;max-height:46vh;overflow:auto}.bpl button.on{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 .rhint{grid-column:1/-1;margin:2px 4px 0;font-size:12.5px;color:var(--mut);line-height:1.4}.rhint:empty{display:none}.rhint b{color:var(--ink);font-weight:600}
 .rh i.ex{opacity:.45}.rel{padding-bottom:8px;margin-bottom:8px;border-bottom:.5px solid var(--line)}
 .istabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px}.istabs::-webkit-scrollbar{display:none}.istabs[hidden]{display:none}
@@ -626,6 +627,30 @@ function applyRK(){const H=LS.get('kioku-hrk',[]);CR=CR.filter(c=>c&&typeof c.n=
   for(const k in RREV)delete RREV[k];Object.assign(RREV,FWD,Object.fromEntries(Object.entries(FWD).map(([a,b])=>[b,a])));
   RKSEL.p=RKP1.filter(k=>!H.includes(k));RKSEL.g=RKG.filter(k=>!H.includes(k));RKSEL.c=CR.flatMap(c=>c.rev?[c.kf,c.kr]:[c.kf]);
 }
+/* ---------- Infobox-Blueprints ---------- */
+let BPS=LS.get('kioku-ibbp',[]);if(!Array.isArray(BPS))BPS=[];BPS=BPS.filter(b=>b&&b.n&&Array.isArray(b.secs));
+const saveBPS=()=>LS.set('kioku-ibbp',BPS);
+const bpStrip=(secs,keep)=>{const sv=v=>keep?v:String(v||'').match(STRE)?.map(x=>x.replace(/\|(?:&gt;|>)\s*/g,'|').replace(/:(?:&gt;|>)\s*/,':')).join('\n')||'';
+  const cf=F=>(F||[]).filter(f=>(f.k||'').trim()||keep&&(f.v||'').trim()).map(f=>({k:(f.k||'').trim(),v:sv(f.v)}));
+  return secs.map(x=>x.tabs?{title:(x.title||'').trim(),tabs:x.tabs.map((t,i)=>({name:(t.name||'').trim()||'Tab '+(i+1),fields:cf(t.fields)}))}:{title:(x.title||'').trim(),fields:cf(x.fields)}).filter(x=>x.title||(x.tabs?x.tabs.some(t=>t.fields.length):x.fields.length))};
+const bpInfo=b=>{const n=b.secs.reduce((s,x)=>s+(x.tabs?x.tabs.reduce((a,t)=>a+t.fields.length,0):x.fields.length),0);return `${b.secs.length} ${b.secs.length===1?'Abschnitt':'Abschnitte'} · ${n} ${n===1?'Feld':'Felder'}`};
+function bpApply(b,mode){const ibs=$('#ibs');if(!ibs)return;const secs=JSON.parse(JSON.stringify(b.secs)).map(x=>x.tabs?x:{...x,fields:x.fields.length?x.fields:[{k:'',v:''}]});
+  if(mode==='replace')ibs.innerHTML='';$('#ibempty')?.remove();const start=ibs.children.length;ibs.insertAdjacentHTML('beforeend',secs.map(secH).join(''));
+  [...ibs.querySelectorAll('.ibsec')].slice(start).forEach(secRefresh);S.dirty=true;toast('„'+b.n+'“ eingesetzt')}
+function bpPick(){if(!BPS.length)return modal('Noch keine Blueprints','Bau eine Infobox so, wie du sie haben willst, und tipp dann auf „Als Blueprint speichern“. Danach kannst du sie bei jeder Seite einsetzen.','OK',()=>{});
+  const filled=$$('#ibs .row .k,#ibs .row .v,#ibs .ist').some(x=>x.value.trim());let sel=null;
+  modal('Blueprint einsetzen',filled?'Wähl einen Blueprint. Deine Infobox hat schon Inhalt – du kannst ihn ersetzen oder den Blueprint unten anhängen.':'Wähl einen Blueprint für diese Infobox.',filled?'Ersetzen':'Einsetzen',()=>{if(!sel){toast('Bitte einen Blueprint wählen');return false}bpApply(sel,'replace')},
+   `<ul class="lst bpl">${BPS.map((b,i)=>`<li><button type="button" data-bp="${i}"><span class="ic" style="--c:var(--acc)">▤</span><span><span class="t">${esc(b.n)}</span><span class="m">${bpInfo(b)}</span></span></button></li>`).join('')}</ul>${filled?'<button type="button" class="btn" id="bpapp" style="width:100%;margin-top:10px">Unten anhängen</button>':''}`);
+  $('.bpl').onclick=e=>{const x=e.target.closest('[data-bp]');if(!x)return;sel=BPS[+x.dataset.bp];$$('.bpl [data-bp]').forEach(y=>y.classList.toggle('on',y===x));if(!filled){bpApply(sel,'replace');$('#mo').innerHTML=''}};
+  $('#bpapp')&&($('#bpapp').onclick=()=>{if(!sel){toast('Bitte einen Blueprint wählen');return}bpApply(sel,'append');$('#mo').innerHTML=''})}
+function bpSave(){const secs=collect().ibox||[];if(!bpStrip(secs,true).length){toast('Die Infobox ist noch leer');return}
+  const sug=($('#f-type')?.value||'').trim();
+  modal('Als Blueprint speichern','Gespeichert wird der Aufbau: Abschnitte, Unter-Tabs und Feldnamen. Stufen-Skalen bleiben dabei, nur ohne gewählte Stufe.','Speichern',()=>{
+    const n=$('#bp-n').value.trim().slice(0,40);if(!n){toast('Bitte einen Namen eingeben');return false}const keep=$('#bp-v').checked,b={n,secs:bpStrip(secs,keep)};
+    const i=BPS.findIndex(x=>norm(x.n)===norm(n));if(i>=0)BPS[i]=b;else BPS.push(b);saveBPS();toast(i>=0?'Blueprint aktualisiert':'Blueprint gespeichert')},
+   `<div style="text-align:left;margin-top:14px;display:grid;gap:12px"><input id="bp-n" value="${esc(sug)}" placeholder="Name, z. B. Charakter oder Item" aria-label="Name des Blueprints" maxlength="40" list="bpnames"><datalist id="bpnames">${BPS.map(b=>`<option value="${esc(b.n)}">`).join('')}</datalist>
+    <label class="exl" style="justify-content:flex-start"><input type="checkbox" id="bp-v"><span>Ausgefüllte Werte mitspeichern</span></label></div>`);
+  setTimeout(()=>$('#bp-n')?.select(),50)}
 function relHint(row){const h=row.querySelector('.rhint');if(!h)return;const t=row.querySelector('.rt').value.trim(),k=row.querySelector('.rk').value,me=($('#f-title')?.value||'').trim()||'diese Seite';
   if(!t||!k){h.textContent='';return}const rk=RREV[k]||k,ex=row.querySelector('.rex')?.checked;
   h.innerHTML=`Hier: <b>${ex?'ehem. ':''}${esc(RKD(k))}</b>: ${esc(t)} · Bei ${esc(t)}: <b>${ex?'ehem. ':''}${esc(RKD(rk))}</b>: ${esc(me)}`}
@@ -1014,7 +1039,7 @@ function vEdit(v){
   </div>
   </div>
   <div class="epane" data-pane="ib"${(v.pane||'inh')==='ib'?'':' hidden'}>
-  <div class="box2"><b>Infobox</b><p class="hint">Abschnitte mit Überschrift, mehrere Werte je eine Zeile, Zusätze in (Klammern). In den Feldern gehen Fett, Durchstreichen, Fußnoten, Links und Farben – über die Leiste unten oder mit /. „＋ Unter-Tab“ macht einen Abschnitt umschaltbar.</p><div id="ibs">${d.ibox.map(secH).join('')}</div>${d.ibox.length?'':'<p class="hint" id="ibempty">Noch keine Abschnitte – leg den ersten an.</p>'}<button type="button" class="btn" data-act="addsec">＋ Abschnitt</button>
+  <div class="box2"><b>Infobox</b><p class="hint">Abschnitte mit Überschrift, mehrere Werte je eine Zeile, Zusätze in (Klammern). In den Feldern gehen Fett, Durchstreichen, Fußnoten, Links und Farben – über die Leiste unten oder mit /. „＋ Unter-Tab“ macht einen Abschnitt umschaltbar.</p><div id="ibs">${d.ibox.map(secH).join('')}</div>${d.ibox.length?'':`<div id="ibempty"><p class="hint">Noch keine Abschnitte – leg den ersten an${BPS.length?' oder nimm einen Blueprint':''}.</p>${BPS.length?`<div class="rqc">${BPS.map((b,i)=>`<button type="button" class="chip" data-act="bpq" data-i="${i}">▤ ${esc(b.n)}</button>`).join('')}</div>`:''}</div>`}<div class="bpr"><button type="button" class="btn" data-act="addsec">＋ Abschnitt</button><button type="button" class="btn" data-act="bpuse">▤ Blueprint</button><button type="button" class="btn" data-act="bpsave">Als Blueprint speichern</button></div>
    <div class="ibrow"><span><b>Beziehungen in der Infobox</b></span><input type="hidden" id="f-ibrel" value="${(d.ibrel||{}).show===false?0:1}"><button type="button" class="swi${(d.ibrel||{}).show===false?'':' on'}" role="switch" aria-checked="${(d.ibrel||{}).show!==false}" aria-label="Beziehungen in der Infobox zeigen" data-act="ibrelsw"><i></i></button></div>
    <input id="f-ibrelt" value="${esc((d.ibrel||{}).title||'')}" placeholder="Überschrift dafür (Standard: Beziehungen)" aria-label="Überschrift des Beziehungen-Abschnitts" maxlength="40"></div>
   </div>
@@ -1138,6 +1163,7 @@ function vHelp(){
     const cu=CT.map((t,i)=>`<li class="nt"><div class="hrow"><span class="ic" style="--c:${esc(TC[t.n])}">${esc(t.n.slice(0,1).toUpperCase())}</span><span class="t">${esc(t.n)}<span class="m" style="display:block">Eigener Typ${cnt(t.n)?' · '+cnt(t.n)+' Seiten':''}</span></span><button class="mv" data-act="tedit" data-i="${i}" aria-label="${esc(t.n)} bearbeiten">✎</button><button class="mv dan" data-act="tdel" data-i="${i}" aria-label="${esc(t.n)} löschen">×</button></div></li>`).join('');
     return cu+bi+`<li class="nt"><button data-act="tnew"><span class="ic" style="--c:var(--acc)">＋</span><span class="t" style="color:var(--acc)">Neuer Seitentyp</span></button></li>`+(HT.length?`<li class="nt"><button data-act="trestore"><span class="ic" style="--c:#8e8e93">↺</span><span class="t">Entfernte Standard-Typen zurückholen (${HT.length})</span></button></li>`:'')})()}</ul>
   <p class="gf">Entfernte Typen verschwinden nur aus der Auswahl – Seiten mit diesem Typ bleiben erhalten.</p>
+  <h2 class="gh">Infobox-Blueprints</h2><ul class="lst">${BPS.map((b,i)=>`<li class="nt"><div class="hrow"><span class="ic" style="--c:var(--acc)">▤</span><span class="t">${esc(b.n)}<span class="m" style="display:block">${bpInfo(b)}</span></span><button class="mv" data-act="bpren" data-i="${i}" aria-label="${esc(b.n)} umbenennen">✎</button><button class="mv dan" data-act="bpdel" data-i="${i}" aria-label="${esc(b.n)} löschen">×</button></div></li>`).join('')||'<li class="nt"><div class="hrow"><span class="t" style="color:var(--mut)">Noch keine. Im Editor unter Infobox → „Als Blueprint speichern“.</span></div></li>'}</ul>
   <h2 class="gh">Beziehungsarten</h2><ul class="lst">${(()=>{const H=LS.get('kioku-hrk',[]),used=k=>{let n=0;for(const p of all())for(const r of p.rels||[])if(r.k===k)n++;return n};
     const cu=CR.map((c,i)=>`<li class="nt"><div class="hrow"><span class="ic" style="--c:${esc(RKC[c.n])}">${esc(c.n.slice(0,1).toUpperCase())}</span><span class="t">${esc(c.n)}${c.rev?' ↔ '+esc(c.rev):''}<span class="m" style="display:block">Eigene Art</span></span><button class="mv" data-act="rkedit" data-i="${i}" aria-label="${esc(c.n)} bearbeiten">✎</button><button class="mv dan" data-act="rkdel" data-i="${i}" aria-label="${esc(c.n)} löschen">×</button></div></li>`).join('');
     const revs=Object.values(FWD0),bi=[...RKP1,...RKG].filter(k=>!H.includes(k)&&!revs.includes(k)).map(k=>{const u=used(k)+(FWD0[k]?used(FWD0[k]):0);return `<li class="nt"><div class="hrow"><span class="ic" style="--c:${RKC[k]||'#8e8e93'}">${esc(k.slice(0,1))}</span><span class="t">${esc(k)}${FWD0[k]?' ↔ '+esc(FWD0[k]):''}<span class="m" style="display:block">Standard${u?' · '+u+'× benutzt':''}</span></span><button class="mv dan" data-act="rkhide" data-k="${esc(k)}" aria-label="${esc(k)} entfernen">×</button></div></li>`}).join('');
@@ -1411,6 +1437,11 @@ document.addEventListener('click',e=>{
   if(a==='del'){const p=S.pages.get(el.dataset.id);return modal('„'+p.title+'“ löschen?','Die Seite wird endgültig gelöscht. Links darauf werden rot.','Endgültig löschen',async()=>{try{await S.db.doc('pages/'+p.id).delete();S.pages.delete(p.id);reindex();S.view={v:'home'};render();toast('Gelöscht')}catch(er){toast('Löschen fehlgeschlagen');return false}})}
   if(a==='cancel')return S.hist.length?back():go({v:'home'},false);
   if(a==='addrow'){const rw=el.closest('.ibsec').querySelector('.ipanel:not([hidden]) .rows');rw.insertAdjacentHTML('beforeend',rowH({k:'',v:''}));rw.lastElementChild.querySelector('.k').focus();S.dirty=true;return}
+  if(a==='bpuse')return bpPick();
+  if(a==='bpsave')return bpSave();
+  if(a==='bpq'){const b=BPS[+el.dataset.i];if(b)bpApply(b,'replace');return}
+  if(a==='bpren'){const b=BPS[+el.dataset.i];return modal('Blueprint umbenennen','','Speichern',()=>{const n=$('#bpr-n').value.trim().slice(0,40);if(!n)return false;if(BPS.some(x=>x!==b&&norm(x.n)===norm(n))){toast('Diesen Namen gibt es schon');return false}b.n=n;saveBPS();const y=scrollY;render();scrollTo(0,y)},`<input id="bpr-n" value="${esc(b.n)}" aria-label="Name" maxlength="40" style="margin-top:12px">`)}
+  if(a==='bpdel'){const b=BPS[+el.dataset.i];return modal('„'+b.n+'“ löschen?','Seiten, die du damit gebaut hast, bleiben so wie sie sind.','Löschen',()=>{BPS=BPS.filter(x=>x!==b);saveBPS();const y=scrollY;render();scrollTo(0,y)})}
   if(a==='addsec'){$('#ibempty')?.remove();$('#ibs').insertAdjacentHTML('beforeend',secH({title:'',fields:[{k:'',v:''}]}));secRefresh($('#ibs .ibsec:last-child'));$('#ibs .ibsec:last-child .ist').focus();S.dirty=true;return}
   if(a==='pmenu'){const id=el.dataset.id;$('#mo').innerHTML=`<div class="mo sh" data-close="1"><div class="sheet" role="dialog" aria-label="Aktionen"><div class="sgrp"><button data-act="hist" data-id="${esc(id)}">Verlauf</button><button data-act="sub" data-id="${esc(id)}">＋ Unterseite anlegen</button><button class="dan" data-act="del" data-id="${esc(id)}">Seite löschen</button></div><div class="sgrp"><button data-close="1"><b>Abbrechen</b></button></div></div></div>`;return}
   if(a==='epane'){S.view.pane=el.dataset.v;const sg=$('#edtabs');sg.style.setProperty('--i',el.dataset.i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});$$('.epane').forEach(p=>{const on=p.dataset.pane===el.dataset.v;p.hidden=!on;if(on){p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}});return}
@@ -1525,7 +1556,7 @@ async function exportAll(){
   toast('Sicherung wird erstellt …');
   const im=await tx('images','readonly',o=>o.getAll()),images={};
   for(const x of im)images[x.id]=await toData(x.blob);
-  const blob=new Blob([JSON.stringify({app:'mein-wiki',v:2,date:Date.now(),pages:all(),images,settings:{acc:ACCUR,mode:MODE,home:homeCfg(),types:CT,htypes:LS.get('kioku-htypes',[]),rkinds:CR,hrk:LS.get('kioku-hrk',[])}})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'mein-wiki',v:2,date:Date.now(),pages:all(),images,settings:{acc:ACCUR,mode:MODE,home:homeCfg(),types:CT,htypes:LS.get('kioku-htypes',[]),rkinds:CR,hrk:LS.get('kioku-hrk',[]),ibbp:BPS}})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kioku-sicherung-'+new Date().toLocaleDateString('sv')+'.json';document.body.append(a);a.click();a.remove();
   toast('Sicherung heruntergeladen');
 }
@@ -1537,7 +1568,7 @@ document.addEventListener('change',async e=>{
   modal('Sicherung laden?',pages.length+' Seiten und '+Object.keys(images).length+' Bilder werden geladen. Seiten mit gleicher ID werden überschrieben.','Laden',async()=>{
     for(const [id,u] of Object.entries(images)){if(!sid(id)||typeof u!=='string'||!u.startsWith('data:image/'))continue;const [h,b64]=u.split(',');const bin=atob(b64),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);const blob=new Blob([arr],{type:h.slice(5).split(';')[0]});await tx('images','readwrite',o=>o.put({id,blob}));S.urls.set(id,URL.createObjectURL(blob))}
     let c=0;for(const p of pages){if(!p||typeof p.title!=='string'||!sid(p.id))continue;const {id,...rest}=p;await ref(id).set(rest);c++}
-    const st=d&&d.settings;if(st){if(Array.isArray(st.htypes))LS.set('kioku-htypes',st.htypes);if(Array.isArray(st.hrk))LS.set('kioku-hrk',st.hrk);if(Array.isArray(st.rkinds)){CR=st.rkinds;LS.set('kioku-rkinds',CR)}applyRK();if(Array.isArray(st.types)){CT=st.types;LS.set('kioku-types',CT)}applyTypes();if(Array.isArray(st.home))LS.set('kioku-home',st.home);if(['dark','light','system'].includes(st.mode)){MODE=st.mode;LS.set('kioku-mode',MODE);applyMode()}if(ACC.some(a=>a[0]===st.acc)){ACCUR=st.acc;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}}}
+    const st=d&&d.settings;if(st){if(Array.isArray(st.htypes))LS.set('kioku-htypes',st.htypes);if(Array.isArray(st.hrk))LS.set('kioku-hrk',st.hrk);if(Array.isArray(st.ibbp)){BPS=st.ibbp;saveBPS()}if(Array.isArray(st.rkinds)){CR=st.rkinds;LS.set('kioku-rkinds',CR)}applyRK();if(Array.isArray(st.types)){CT=st.types;LS.set('kioku-types',CT)}applyTypes();if(Array.isArray(st.home))LS.set('kioku-home',st.home);if(['dark','light','system'].includes(st.mode)){MODE=st.mode;LS.set('kioku-mode',MODE);applyMode()}if(ACC.some(a=>a[0]===st.acc)){ACCUR=st.acc;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}}}
     render();toast(c+' Seiten geladen');
   });
 });
