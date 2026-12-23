@@ -1,0 +1,107 @@
+// Kleiner Browser-Test für Kioku. Aufruf: node tests/browser-test.js (braucht Playwright)
+// Prüft: Seite anlegen, verlinken, umbenennen, Sicherung herunterladen und laden,
+// und dass alte Daten (mit Staffeln, Folgen und eigenem Stand) weiter funktionieren.
+const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const { chromium } = require('playwright');
+const ROOT = path.join(__dirname, '..');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
+
+// So sahen Seiten vor dem 18.12.2026 aus, als es Folgen zum Abhaken und "Mein Stand" noch gab.
+const ALT = {
+  id: 'alt1', title: 'Alte Serie', type: 'Serie', parent: '', body: 'Alter Text', cats: ['Test'], tags: [], gallery: [], rels: [], events: [],
+  info: [{ k: 'Studio', v: 'Altes Studio' }], status: 'Dabei', progress: 'Ep. 1/2', rating: 8, created: 1, updated: 1,
+  seasons: [{ name: 'Staffel 1', eps: [{ n: '1', t: 'Anfang', d: 'Kurz', seen: true }, { n: '2', t: 'Weiter', d: '', seen: false }] }],
+};
+
+const server = http.createServer((q, r) => {
+  const f = path.join(ROOT, q.url === '/' ? 'index.html' : path.normalize(q.url.split('?')[0]));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
+  r.end(fs.readFileSync(f));
+});
+
+const store = (page, name) => page.evaluate(n => new Promise((ok, no) => {
+  const o = indexedDB.open('mein-wiki', 2);
+  o.onerror = () => no(o.error);
+  o.onsuccess = () => { const g = o.result.transaction(n).objectStore(n).getAll(); g.onsuccess = () => { o.result.close(); ok(g.result); }; };
+}), name);
+
+(async () => {
+  await new Promise(ok => server.listen(0, ok));
+  const URL0 = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch(), errors = [];
+  const open = async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(8000);
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(URL0);
+    await page.locator('.nb.plus').waitFor();
+    return page;
+  };
+  const save = async page => { await page.click('#sv'); await page.locator('#ef').waitFor({ state: 'detached' }); };
+  const create = async (page, title, body) => {
+    await page.click('.nb.plus');
+    await page.fill('#f-title', title);
+    await page.fill('#f-type', 'Serie');
+    await page.fill('#f-body', body);
+    await save(page);
+  };
+  const more = page => page.click('#nav [data-nav="more"]');
+  const load = async (page, file) => {
+    await more(page);
+    await page.setInputFiles('#impf', file);
+    await page.locator('#mo').getByRole('button', { name: 'Laden', exact: true }).click();
+    await page.getByText(/\d+ Seiten geladen/).waitFor();
+  };
+  const step = n => console.log('ok  ' + n);
+  try {
+    const page = await open();
+    await create(page, 'Ziel', 'Text der Zielseite');
+    await create(page, 'Quelle', 'Siehe [[Ziel]] und [[Ziel|dort]].');
+    assert.equal((await store(page, 'pages')).length, 2);
+    step('Seiten anlegen');
+
+    await page.locator('#main a.wl', { hasText: 'Ziel' }).click();
+    await page.getByText('Text der Zielseite').first().waitFor();
+    step('Link öffnet die Zielseite');
+
+    await page.locator('#main [data-act="edit"]').first().click();
+    await page.fill('#f-title', 'Neues Ziel');
+    await save(page);
+    await page.waitForFunction(() => new Promise(ok => {
+      const o = indexedDB.open('mein-wiki', 2);
+      o.onsuccess = () => { const g = o.result.transaction('pages').objectStore('pages').getAll(); g.onsuccess = () => { o.result.close(); ok(g.result.some(p => p.body === 'Siehe [[Neues Ziel]] und [[Neues Ziel|dort]].')); }; };
+    }));
+    step('Umbenennen passt die Links an');
+
+    await more(page);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="exp"]')]);
+    const file = await dl.path(), backup = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(backup.pages.length, 2);
+    const before = await store(page, 'pages');
+    const page2 = await open();
+    assert.equal((await store(page2, 'pages')).length, 0);
+    await load(page2, { name: 'sicherung.json', mimeType: 'application/json', buffer: fs.readFileSync(file) });
+    assert.deepEqual(await store(page2, 'pages'), before);
+    assert.equal((await store(page2, 'history')).length, (await store(page, 'history')).length);
+    await page2.reload();
+    await page2.getByText('Neues Ziel').first().waitFor();
+    step('Sicherung herunterladen und in leerem Browser laden');
+
+    const page3 = await open();
+    await load(page3, { name: 'alt.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([ALT])) });
+    await page3.reload();
+    await page3.locator('[data-id="alt1"]').first().click();
+    await page3.getByText('Alter Text').first().waitFor();
+    await page3.getByText('Altes Studio').first().waitFor();
+    assert.deepEqual(await store(page3, 'pages'), [ALT]);
+    await page3.locator('#main [data-act="edit"]').first().click();
+    await page3.locator('#ef').waitFor();
+    assert.equal(await page3.inputValue('#f-body'), 'Alter Text');
+    step('Alte Daten werden unverändert geladen');
+
+    assert.deepEqual(errors, []);
+    step('Keine JavaScript-Fehler');
+  } finally { await browser.close(); server.close(); }
+})().catch(e => { console.error('FEHLER', e); process.exitCode = 1; server.close(); });

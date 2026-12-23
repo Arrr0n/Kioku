@@ -166,9 +166,6 @@ main{padding-bottom:calc(120px + var(--sab))}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .3s}
 .lb img{max-width:100%;max-height:100%;border-radius:14px;animation:pop2 .45s var(--spring)}
 /* Folgen */
-.pbar{height:6px;background:var(--fill);border-radius:99px;overflow:hidden;max-width:620px}
-.pbar div{height:100%;background:var(--acc);border-radius:99px;box-shadow:0 0 12px var(--acc);transition:width .6s var(--spring)}
-#epc{margin:8px 0 0}
 .ssv{background:var(--card);border-radius:18px;margin:14px 0;overflow:hidden;max-width:760px}
 .ssv summary{list-style:none;cursor:pointer;padding:15px 16px;font-weight:600;display:flex;align-items:center;gap:8px}
 .ssv summary::-webkit-details-marker{display:none}
@@ -177,11 +174,6 @@ main{padding-bottom:calc(120px + var(--sab))}
 .epl{list-style:none;margin:0;padding:0}
 .epl li{display:flex;gap:14px;align-items:center;padding:10px 16px;border-top:.5px solid var(--line)}
 .epl li p{margin:2px 0 0;color:var(--mut);font-size:14px}
-.epl li.seen b{color:var(--mut)}
-.ck{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--mut2);background:none;color:#fff;font-size:15px;font-weight:700;display:grid;place-items:center;padding:0;transition:background .3s,border-color .3s}
-.seen .ck{color:var(--on);background:var(--acc);border-color:var(--acc);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 50%,transparent)}
-.ck.pop{animation:pop .45s var(--spring)}
-@keyframes pop{40%{transform:scale(1.3)}}
 /* Zeitleiste */
 .tl{list-style:none;margin:8px 0;padding:0 0 0 26px;position:relative;max-width:720px}
 .tl::before{content:'';position:absolute;left:7px;top:10px;bottom:10px;width:2px;border-radius:2px;background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 8%,transparent))}
@@ -598,9 +590,7 @@ function typeForm(t){
 }
 
 const FONTS={serif:['Serif',"'Lora',Georgia,serif"],rund:['Rund',"'Nunito',system-ui,sans-serif"],elegant:['Elegant',"'Playfair Display',Georgia,serif"],tech:['Technisch',"'Space Grotesk',system-ui,sans-serif"],hand:['Handschrift',"'Caveat',cursive"]};
-const STAT=['Geplant','Dabei','Abgeschlossen','Pausiert','Abgebrochen'];
 const UNIT=t=>['Anime','Serie'].includes(t)?['Staffel','Folge','Folgen']:['Manga','Manhwa','Manhua','Light Novel','Buch'].includes(t)?['Band / Arc','Kapitel','Kapitel']:['Teil','Abschnitt','Abschnitte'];
-const VERB=t=>['Anime','Serie','Film'].includes(t)?'gesehen':t==='Spiel'?'gespielt':'gelesen';
 const RKP1=['Freund','Familie','Partner','Liebe','Verbündeter','Mentor','Schüler','Rivale','Feind'],RKG=['Anführer','Anführer von','Gründer','Gründer von','Mitglied','Mitglied von','Herrscher','Herrscht über','Bewohner','Wohnort','Besitzer','Besitzt'];
 const RK=[...RKP1,...RKG,'Sonstiges'];
 const FWD={Mentor:'Schüler',Anführer:'Anführer von',Gründer:'Gründer von',Mitglied:'Mitglied von',Herrscher:'Herrscht über',Bewohner:'Wohnort',Besitzer:'Besitzt'};
@@ -821,7 +811,6 @@ function relsOf(p){const me=norm(p.title),m=new Map();
   return[...m.values()]}
 const ord=e=>{if(e.o!==''&&e.o!=null&&isFinite(+e.o))return +e.o;const m=String(e.w||'').match(/-?\d+(?:[.,]\d+)?/);return m?+m[0].replace(',','.'):Infinity};
 function evsOf(p){const o=[];for(const s of [p,...tree(p)])for(const e of s.events||[])o.push({...e,src:s});return o.sort((a,b)=>ord(a)-ord(b))}
-function epStats(p){let n=0,s=0;for(const x of p.seasons||[])for(const e of x.eps||[]){n++;if(e.seen)s++}return{n,s}}
 function pTabs(p){const t=[['info','Übersicht']];(p.tabs||[]).forEach((x,i)=>t.push(['c'+i,x.name||'Tab '+(i+1)]));if(evsOf(p).length)t.push(['time','Zeitleiste']);if(relsOf(p).length||netData(p).edges.length)t.push(['rel','Beziehungen']);return t}
 function netData(p){
   const pages=[p,...tree(p)],inT=new Set(pages.map(s=>norm(s.title))),ids=new Map(),nodes=[],edges=[],seen=new Set();
@@ -967,7 +956,7 @@ function backH(p){const me=norm(p.title),back=all().filter(x=>x.id!==p.id&&pageL
   return `<section class="gc gcs"><h2 class="gh2">Erwähnt in</h2><div class="pch">${back.map(q=>`<button class="pchip" data-id="${esc(q.id)}">${cover(q,'th')}<span>${esc(q.title)}</span></button>`).join('')}</div></section>`}
 function pBody(p,tab){S.fn=[];S.fnSeen=new Set();const h=pBody0(p,tab);return h+fnList()}
 function pBody0(p,tab){
-  const ps=all(),me=norm(p.title),med=MEDIA.includes(p.type),U=UNIT(p.type),st=epStats(p),u=img(p.cover);
+  const ps=all(),me=norm(p.title),u=img(p.cover);
   if(tab==='time')return `<ol class="tl">${evsOf(p).map((e,i)=>`<li style="--d:${Math.min(i,12)}">${e.w?`<span class="tw">${esc(e.w)}</span>`:''}<b>${esc(e.t)}</b>${e.x?`<p>${inl(esc(e.x))}</p>`:''}${e.src.id!==p.id?`<button class="src" data-id="${esc(e.src.id)}">${bdg(e.src.type)} ${esc(e.src.title)}</button>`:''}</li>`).join('')}</ol>`;
   if(tab==='rel'){
     return netHTML(p)+relGroups(p).map(g=>`<h3 class="rh">${g.ks.map(k=>`<i style="--c:${RKC[k.replace(/^ehem:/,'')]||'#8e8e93'}"${k.startsWith('ehem:')?' class="ex"':''}></i>`).join('')}${esc(relLabel(g.ks))}</h3><div class="rg">${g.items.sort((a,b)=>a.t.localeCompare(b.t,'de')).map(r=>{const q=P(r.t);return q?`<button class="rc" data-id="${esc(q.id)}">${cover(q,'th')}<span><b>${esc(q.title)}</b><small>${r.ns.length?esc(r.ns.join(', ')):esc(q.type)+(q.parent?' · '+esc(q.parent):'')}</small></span></button>`:`<button class="rc" data-t="${esc(r.t)}"><div class="th"></div><span><b class="red">${esc(r.t)}</b><small>noch keine Seite – antippen</small></span></button>`}).join('')}</div>`).join('')}
@@ -1007,12 +996,12 @@ const segH=(id,opts,cur)=>{const i=Math.max(0,opts.findIndex(o=>o[0]===cur));ret
 const relH=r=>`<div class="rel"><input class="rt" list="titles" value="${esc(r.t)}" placeholder="Seite, z. B. Zoro" aria-label="Verbundene Seite"><select class="rk" aria-label="Art der Beziehung">${(()=>{const all0=[...RKSEL.p,...RKSEL.g,...RKSEL.c,'Sonstiges'],cnt={};for(const k of all0){const d=norm(RKD(k));cnt[d]=(cnt[d]||0)+1}
     const o=k=>`<option value="${esc(k)}"${k===r.k?' selected':''}>${esc(RKD(k))}${cnt[norm(RKD(k))]>1&&RREV[k]?' ↔ '+esc(RKD(RREV[k])):''}</option>`;return (r.k&&!all0.includes(r.k)?o(r.k):'')+(RKSEL.p.length?`<optgroup label="Personen">${RKSEL.p.map(o).join('')}</optgroup>`:'')+(RKSEL.g.length?`<optgroup label="Gruppen, Orte, Gegenstände">${RKSEL.g.map(o).join('')}</optgroup>`:'')+(RKSEL.c.length?`<optgroup label="Eigene">${RKSEL.c.map(o).join('')}</optgroup>`:'')+o('Sonstiges')})()}</select><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="rn" value="${esc(r.n||'')}" placeholder="Zusatz (optional), z. B. Schwester" aria-label="Zusatz"><label class="exl"><input type="checkbox" class="rex"${r.ex?' checked':''}><span>ehemalig</span></label><p class="rhint" aria-live="polite"></p></div>`;
 const evH=e=>`<div class="evr"><input class="ew" value="${esc(e.w)}" placeholder="Wann? z. B. Folge 12" aria-label="Zeitpunkt"><input class="eo" type="number" step="any" inputmode="decimal" value="${esc(e.o)}" placeholder="Sortierzahl" aria-label="Sortierzahl"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="et2" value="${esc(e.t)}" placeholder="Was passiert?" aria-label="Ereignis"><textarea class="ex" rows="2" placeholder="Details (optional, [[Links]] gehen)" aria-label="Details">${esc(e.x)}</textarea></div>`;
-const epH=e=>`<div class="ep"${e.seen?' data-seen="1"':''}><input class="en" value="${esc(e.n)}" placeholder="Nr." aria-label="Nummer"><input class="et" value="${esc(e.t)}" placeholder="Titel" aria-label="Titel"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="ed2" value="${esc(e.d)}" placeholder="Kurzbeschreibung (optional)" aria-label="Kurzbeschreibung"></div>`;
+const epH=e=>`<div class="ep"><input class="en" value="${esc(e.n)}" placeholder="Nr." aria-label="Nummer"><input class="et" value="${esc(e.t)}" placeholder="Titel" aria-label="Titel"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button><input class="ed2" value="${esc(e.d)}" placeholder="Kurzbeschreibung (optional)" aria-label="Kurzbeschreibung"></div>`;
 const ssH=s=>`<div class="ssn"><div class="ssh"><input class="sn" value="${esc(s.name)}" placeholder="Name, z. B. Staffel 1 oder Arc 1" aria-label="Name"><button type="button" class="x" data-act="delx" aria-label="Entfernen">×</button></div><div class="eps">${(s.eps||[]).map(epH).join('')}</div><div class="acts"><button type="button" class="btn" data-act="addep">＋ Eintrag</button><button type="button" class="btn" data-act="addeps">＋ Mehrere</button></div></div>`;
 const galH=x=>`<div data-gid="${esc(x.id)}"><img src="${img(x.id)}" alt=""><input value="${esc(x.cap)}" placeholder="Bildunterschrift" aria-label="Bildunterschrift"><button type="button" class="x" data-act="delgal" aria-label="Bild entfernen">×</button></div>`;
 function vEdit(v){
   const src=v.draft||(v.id&&S.pages.get(v.id))||{title:v.pre?.title||'',type:v.pre?.type??'',parent:v.pre?.parent||''};
-  const d={info:null,cats:[],tags:[],gallery:[],rels:[],events:[],seasons:[],tabs:[],design:{},body:'',status:'',progress:'',rating:'',cover:'',...src};
+  const d={info:null,cats:[],tags:[],gallery:[],rels:[],events:[],seasons:[],tabs:[],design:{},body:'',cover:'',...src};
   d.ibox=d.ibox&&d.ibox.length?normIbox(d.ibox):d.info?normIbox([{title:'',fields:d.info}]):presec(d.type);
   const isNew=!v.id,D=d.design||{};
   return `<form class="wrap ed" id="ef" autocomplete="off">
@@ -1084,7 +1073,7 @@ function listData(v){
   const so={az:byTitle,neu:(a,b)=>(b.updated||0)-(a.updated||0)};
   return{h,ps:ps.sort(so[S.sort]||byTitle)};
 }
-const listBody=v=>{const {ps}=listData(v);return ps.length?(v.k==='media'||v.k==='status'?`<div class="grid">${ps.map((p,i)=>card(p,i,v.k==='type')).join('')}</div>`:`<ul class="lst">${ps.map((p,i)=>li(p,i,v.k==='type')).join('')}</ul>`):'<p class="hint">Noch keine Seiten hier.</p>'};
+const listBody=v=>{const {ps}=listData(v);return ps.length?(v.k==='media'?`<div class="grid">${ps.map((p,i)=>card(p,i,v.k==='type')).join('')}</div>`:`<ul class="lst">${ps.map((p,i)=>li(p,i,v.k==='type')).join('')}</ul>`):'<p class="hint">Noch keine Seiten hier.</p>'};
 function vList(v){
   const {h,ps}=listData(v),si=Math.max(0,SORTS.findIndex(x=>x[0]===S.sort));
   return `<div class="wrap"><h1 class="lt">${esc(h)}</h1><p class="sub">${ps.length} ${ps.length===1?'Seite':'Seiten'}</p>
@@ -1191,7 +1180,7 @@ function render(){
   else h=({home:vHome,page:vPage,edit:vEdit,list:vList,cats:vCats,search:vSearch,help:vHelp,hist:vHist,fmt:vFmt}[v.v]||vHome)(v);
   const m=$('#main');m.innerHTML=h;{const l=m.querySelector('.pbgl'),t=$('#pbg');if(l){t.className=l.className;t.style.cssText=l.getAttribute('style')||'';t.innerHTML=l.innerHTML;l.remove()}else{t.className='';t.style.cssText='';t.innerHTML=''}}m.classList.remove('in');void m.offsetWidth;m.classList.add('in');
   $('#back').hidden=!S.hist.length;
-  const nk=v.v==='home'?'home':v.v==='cats'?'cats':v.v==='help'||v.v==='fmt'?'more':v.v==='search'?'search':v.v==='list'&&(v.k==='media'||v.k==='status')?'werke':'';
+  const nk=v.v==='home'?'home':v.v==='cats'?'cats':v.v==='help'||v.v==='fmt'?'more':v.v==='search'?'search':v.v==='list'&&v.k==='media'?'werke':'';
   const nav=$('#nav');if(nk){nav.style.setProperty('--i',NAVI[nk]);nav.style.setProperty('--o',1)}else nav.style.setProperty('--o',0);
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===nk));
   document.body.classList.toggle('editing',v.v==='edit');
@@ -1482,11 +1471,6 @@ document.addEventListener('click',e=>{
   if(a==='hist')return go({v:'hist',id:el.dataset.id});
   if(a==='hview'){const h=S.hc.get(+el.dataset.h),box=el.closest('.hi').querySelector('.hv');box.hidden=!box.hidden;if(!box.hidden)box.innerHTML=md(h.data.body||'').html||'<p class="hint">Kein Text.</p>';return}
   if(a==='hrest'){const h=S.hc.get(+el.dataset.h),pid=S.view.id;return modal('Diese Fassung wiederherstellen?','Die aktuelle Fassung wird dabei im Verlauf aufgehoben.','Wiederherstellen',async()=>{const {id,...d}=h.data;d.updated=Date.now();const dup=P(d.title);if(dup&&dup.id!==pid){toast('Der Titel ist inzwischen vergeben');return false}await ref(pid).set(d);const top=S.hist[S.hist.length-1];if(top&&top.v==='page'&&top.id===pid)S.hist.pop();S.view={v:'page',id:pid};render();scrollTo(0,0);toast('Wiederhergestellt')})}
-  if(a==='seen'){const p=S.pages.get(S.view.id),ss=JSON.parse(JSON.stringify(p.seasons||[])),e=ss[+el.dataset.s]?.eps[+el.dataset.e];if(!e)return;e.seen=!e.seen;
-    el.textContent=e.seen?'✓':'';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');el.setAttribute('aria-pressed',e.seen);el.closest('li').classList.toggle('seen',e.seen);
-    const np={...p,seasons:ss};S.pages.set(p.id,np);tx('pages','readwrite',o=>o.put(np)).catch(()=>toast('Speichern fehlgeschlagen'));
-    const st=epStats(np);$('#pbf').style.width=Math.round(st.s/st.n*100)+'%';$('#epc').textContent=st.s+' von '+st.n+' '+UNIT(p.type)[2]+' '+VERB(p.type);
-    const sm=el.closest('details').querySelector('summary .hint'),se=ss[+el.dataset.s].eps;sm.textContent=se.filter(x=>x.seen).length+'/'+se.length;return}
   if(a==='etab'){S.etab=+el.dataset.i;S.view.etab=S.etab;etRender();return}
   if(a==='etadd'){const ta=document.createElement('textarea');ta.className='ctb mdt et-ta';ta.dataset.name='';ta.placeholder='Inhalt dieses Tabs … / für Befehle, [[ für Links';ta.hidden=true;$('#pv').before(ta);S.etab=etList().length-1;S.view.etab=S.etab;etRender();$('#etn').focus();S.dirty=true;return}
   if(a==='etdel'){const L=etList(),t=L[S.etab];if(!t)return;const nm=t.dataset.name||'Tab '+(S.etab+1);return modal('„'+nm+'“ löschen?',t.value.trim()?'Der Inhalt dieses Tabs wird beim Speichern entfernt.':'Der Tab ist leer.','Löschen',()=>{t.remove();S.etab=-1;S.view.etab=-1;etRender();S.dirty=true})}
@@ -1518,7 +1502,6 @@ document.addEventListener('click',e=>{
   if(a==='fold'){if(e.target.closest('a,button,.sp'))return;const sec=el.parentElement,sh=!sec.classList.contains('shut');sec.classList.add('fanim');sec.classList.toggle('shut',sh);el.setAttribute('aria-expanded',String(!sh));sh?FOLD.add(el.dataset.k):FOLD.delete(el.dataset.k);if(FOLD.size>600)FOLD.delete(FOLD.values().next().value);LS.set('kioku-fold',[...FOLD]);clearTimeout(sec._ft);sec._ft=setTimeout(()=>sec.classList.remove('fanim'),460);return}
   if(a==='ftype'){S.ftype=el.dataset.v;$$('[data-act=ftype]').forEach(b=>b.classList.toggle('on',b===el));const media=all().filter(p=>MEDIA.includes(p.type)&&(!S.ftype||p.type===S.ftype)).sort(byTitle);$('#wgrid').innerHTML=media.map((p,i)=>card(p,i,!!S.ftype)).join('');return}
   if(a==='sort'){S.sort=el.dataset.v;const sg=$('#sseg');sg.style.setProperty('--i',el.dataset.i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));const lb=$('#lbody');lb.innerHTML=listBody(S.view);lb.classList.remove('in');void lb.offsetWidth;lb.classList.add('in');return}
-  if(a==='stat0')return go({v:'list',k:'media'},false);
   if(a==='list')return go({v:'list',k:el.dataset.k,val:el.dataset.v});
   if(a==='exp'){exportAll();return}
   if(a==='imclean'){cleanImgs();return}
