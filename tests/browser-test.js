@@ -156,6 +156,59 @@ const store = (page, name) => page.evaluate(n => new Promise((ok, no) => {
     }
     step('Folgen eintragen, Links darin umbenennen und über die Suche finden');
 
+    const page4 = await open(), relPage = (id, title, rels) => ({ ...ALT, id, title, body: 'Text', seasons: [], rels });
+    const REL = [relPage('r1', 'Ruffy', [{ t: 'Zoro', k: 'Freund' }, { t: 'Rayleigh', k: 'Mentor' }]), relPage('r2', 'Zoro', [{ t: 'Ruffy', k: 'Freund' }]), relPage('r3', 'Rayleigh', [{ t: 'Ruffy', k: 'Schüler' }])];
+    await load(page4, { name: 'rel.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(REL)) });
+    const dlg = page4.locator('#mo'), ok = () => dlg.getByRole('button', { name: 'Speichern', exact: true }).click();
+    const shot4 = async n => { if (process.env.BILDER) { await page4.waitForTimeout(2500); await page4.screenshot({ path: path.join(process.env.BILDER, n + '.png') }); } };
+    await sub(page4, 'rels');
+    await page4.click('[data-act="rkstd"][data-k="Freund"]');
+    assert.equal(await page4.locator('#rk-r').count(), 0);
+    await page4.fill('#rk-n', 'Feind');
+    await ok();
+    await page4.getByText('Diese Beziehung gibt es schon').waitFor();
+    await page4.fill('#rk-n', 'Kumpel');
+    await ok();
+    await dlg.locator('.mo').waitFor({ state: 'detached' });
+    await page4.click('[data-act="rkstd"][data-k="Mentor"]');
+    await page4.fill('#rk-n', 'Meister');
+    await page4.fill('#rk-r', '');
+    await ok();
+    await page4.getByText('Bitte auch das Gegenstück eintragen').waitFor();
+    await page4.fill('#rk-r', 'Lehrling');
+    await page4.click('[data-act="rkcol"][data-v="#30d158"]');
+    await shot4('beziehung-formular');
+    await ok();
+    await dlg.locator('.mo').waitFor({ state: 'detached' });
+    await shot4('beziehung-liste');
+    const [dl4] = await Promise.all([page4.waitForEvent('download'), (async () => { await sub(page4, 'data'); await page4.click('[data-act="exp"]'); })()]);
+    const page5 = await open();
+    await load(page5, { name: 's.json', mimeType: 'application/json', buffer: fs.readFileSync(await dl4.path()) });
+    for (const p of [page4, page5]) {
+      await p.reload();
+      const see = async (id, yes) => {
+        await p.click('#nav [data-nav="home"]');
+        await p.locator(`#main [data-id="${id}"]`).first().click();
+        await p.locator('#ptabs').getByRole('tab', { name: 'Beziehungen' }).click();
+        await p.locator('.rh').first().waitFor();
+        const h = (await p.locator('.rh').allTextContents()).map(x => x.trim());
+        assert.deepEqual(h, yes);
+      };
+      await see('r1', ['Kumpel', 'Meister']);
+      if (p === page4) await shot4('beziehung-seite');
+      await see('r3', ['Lehrling']);
+    }
+    await page4.locator('#main [data-act="edit"]').first().click();
+    await page4.click('#edtabs [data-v="rel"]');
+    assert.equal(await page4.locator('.rel .rk option:checked').textContent(), 'Lehrling');
+    await save(page4);
+    assert.deepEqual((await store(page4, 'pages')).map(p => [p.id, p.rels]), REL.map(p => [p.id, p.rels]));
+    await sub(page4, 'rels');
+    await page4.click('[data-act="rkstd"][data-k="Mentor"]');
+    await page4.click('[data-act="rkstdreset"]');
+    await page4.getByText('Mentor ↔ Schüler').waitFor();
+    step('Standard-Beziehungen ändern, sichern und zurücksetzen, ohne Einträge zu verlieren');
+
     assert.deepEqual(errors, []);
     step('Keine JavaScript-Fehler');
   } finally { await browser.close(); server.close(); }

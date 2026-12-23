@@ -606,8 +606,10 @@ const kxI=kx=>RK.indexOf(kx.replace(/^ehem:/,''))+(kx.startsWith('ehem:')?.5:0);
 function relGroups(p){const byT=new Map();for(const r of relsOf(p)){const k=norm(r.t),kx=(r.ex?'ehem:':'')+r.k;const o=byT.get(k)||{t:r.t,ks:[],ns:[]};if(!o.ks.includes(kx))o.ks.push(kx);if(r.n&&!o.ns.includes(r.n))o.ns.push(r.n);byT.set(k,o)}
   const G=new Map();for(const o of byT.values()){o.ks.sort((a,b)=>kxI(a)-kxI(b));const key=o.ks.join('|');const g=G.get(key)||{ks:o.ks,items:[]};g.items.push(o);G.set(key,g)}
   return[...G.values()].sort((a,b)=>kxI(a.ks[0])-kxI(b.ks[0])||a.ks.length-b.ks.length)}
-const RKD=k=>String(k??'').split('¦')[0];
-const relLabel=ks=>{const P0=ks.map(x=>({ex:x.startsWith('ehem:'),k:x.replace(/^ehem:/,'')})).map(x=>({ex:x.ex,k:RKP[x.k]?x.k:RKD(x.k)})),one=P0.length===1;
+/* geänderte Standard-Arten: auf den Seiten bleibt der alte Name als fester Schlüssel stehen, nur Anzeige und Farbe wechseln */
+const RKN={};
+const RKD=k=>RKN[k]||String(k??'').split('¦')[0];
+const relLabel=ks=>{const P0=ks.map(x=>({ex:x.startsWith('ehem:'),k:x.replace(/^ehem:/,'')})).map(x=>({ex:x.ex,k:RKD(x.k)})),one=P0.length===1;
   const base=a=>one?(RKP[a[0]]||a[0]):a.every(k=>/ von$/.test(k))?a.map(k=>k.replace(/ von$/,'')).join(' & ')+' von':a.join(' & ');
   const cur=P0.filter(x=>!x.ex).map(x=>x.k),old=P0.filter(x=>x.ex).map(x=>x.k),parts=[];if(cur.length)parts.push(base(cur));if(old.length)parts.push((cur.length?'ehem. ':'Ehem. ')+base(old));return parts.join(' & ')};
 const RREV={...FWD,...Object.fromEntries(Object.entries(FWD).map(([a,b])=>[b,a]))};
@@ -615,11 +617,20 @@ const RREV={...FWD,...Object.fromEntries(Object.entries(FWD).map(([a,b])=>[b,a])
 const RK0=[...RK],FWD0={...FWD},EDGEL0={...EDGEL},RKC0={...RKC};
 let CR=LS.get('kioku-rkinds',[]);if(!Array.isArray(CR))CR=[];
 const RKSEL={p:[],g:[],c:[]};
+let RKS=LS.get('kioku-rkstd',{});
+const rkBad=x=>typeof x!=='string'||!x||x.length>30||/[\[\]|{}<>¦]/.test(x);
+const rkStd=k=>({n:RKD(k),rev:FWD0[k]?RKD(FWD0[k]):'',c:RKC[k]||'#8e8e93'});
 function applyRK(){const H=LS.get('kioku-hrk',[]);CR=CR.filter(c=>c&&typeof c.n==='string'&&c.n.trim());
   for(const c of CR){if(!c.kf)c.kf=c.n;if(c.rev&&!c.kr)c.kr=c.rev;if(!c.rev)delete c.kr}
   RK.length=0;RK.push(...RK0.filter(k=>k!=='Sonstiges'),...CR.flatMap(c=>c.rev?[c.kf,c.kr]:[c.kf]),'Sonstiges');
   for(const k in FWD)delete FWD[k];Object.assign(FWD,FWD0);for(const k in EDGEL)delete EDGEL[k];Object.assign(EDGEL,EDGEL0);
   for(const k in RKC)delete RKC[k];Object.assign(RKC,RKC0);
+  if(!RKS||typeof RKS!=='object'||Array.isArray(RKS))RKS={};
+  for(const k in RKN)delete RKN[k];
+  for(const k of RK0){const o=RKS[k],b=FWD0[k];if(!o||k==='Sonstiges')continue;
+    if(!rkBad(o.n)&&o.n!==k)RKN[k]=o.n;if(b&&!rkBad(o.rev)&&o.rev!==b)RKN[b]=o.rev;
+    if(/^#[0-9a-f]{6}$/i.test(o.c)){RKC[k]=o.c;if(b)RKC[b]=o.c}
+    if(b)EDGEL[k]=EDGEL0[k]===b?RKD(b):RKN[k]||EDGEL0[k]}
   for(const c of CR){const col=/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#8e8e93';RKC[c.kf]=col;if(c.rev){FWD[c.kf]=c.kr;RKC[c.kr]=col;EDGEL[c.kf]=c.n}}
   for(const k in RREV)delete RREV[k];Object.assign(RREV,FWD,Object.fromEntries(Object.entries(FWD).map(([a,b])=>[b,a])));
   RKSEL.p=RKP1.filter(k=>!H.includes(k));RKSEL.g=RKG.filter(k=>!H.includes(k));RKSEL.c=CR.flatMap(c=>c.rev?[c.kf,c.kr]:[c.kf]);
@@ -653,14 +664,19 @@ function relHint(row){const h=row.querySelector('.rhint');if(!h)return;const t=r
   h.innerHTML=`Hier: <b>${ex?'ehem. ':''}${esc(RKD(k))}</b>: ${esc(t)} · Bei ${esc(t)}: <b>${ex?'ehem. ':''}${esc(RKD(rk))}</b>: ${esc(me)}`}
 document.addEventListener('input',e=>{const r=e.target.closest?.('.rel');if(r)relHint(r);if(e.target.id==='f-title')$$('.rel').forEach(relHint)});
 document.addEventListener('change',e=>{const r=e.target.closest?.('.rel');if(r)relHint(r)});
-function rkForm(c){const cur=c||{n:'',rev:'',c:'#bf5af2'};
-  modal(c?'Beziehungsart bearbeiten':'Neue Beziehungsart','Gibt es ein Gegenstück (z. B. Meister ↔ Lehrling), trag es ein. Sonst leer lassen – dann heißt es auf beiden Seiten gleich (z. B. Erzfeind). Namen dürfen doppelt sein, wenn das Gegenstück ein anderes ist.',c?'Speichern':'Anlegen',async()=>{
-    const n=$('#rk-n').value.trim().replace(/\s+/g,' '),rev=$('#rk-r').value.trim().replace(/\s+/g,' '),col=$('#rk-c').value;
-    const bad=x=>!x||x.length>30||/[\[\]|{}<>¦]/.test(x);if(bad(n)||(rev&&bad(rev))){toast('Bitte einen gültigen Namen eingeben');return false}
+/* gibt es dieses Paar schon (außer bei der Art, die gerade bearbeitet wird)? */
+function rkTaken(n,rev,c,std){const pk=(a,b)=>norm(a)+'⇄'+norm(b||a),pairs=new Set();
+  for(const k of RK0)if(k!=='Sonstiges'&&!(std&&(k===std||k===FWD0[std]))){const f=FWD0[k]??Object.keys(FWD0).find(x=>FWD0[x]===k)??k;pairs.add(pk(RKD(k),RKD(f)))}
+  for(const o of CR)if(o!==c){pairs.add(pk(o.n,o.rev));if(o.rev)pairs.add(pk(o.rev,o.n))}
+  return pairs.has(pk(n,rev))}
+function rkForm(c,std){const cur=std?rkStd(std):c||{n:'',rev:'',c:'#bf5af2'},solo=std&&!FWD0[std];
+  modal(c||std?'Beziehungsart bearbeiten':'Neue Beziehungsart',std?'Der neue Name gilt sofort auf allen Seiten. Deine eingetragenen Beziehungen bleiben erhalten.':'Gibt es ein Gegenstück (z. B. Meister ↔ Lehrling), trag es ein. Sonst leer lassen – dann heißt es auf beiden Seiten gleich (z. B. Erzfeind). Namen dürfen doppelt sein, wenn das Gegenstück ein anderes ist.',c||std?'Speichern':'Anlegen',async()=>{
+    const n=$('#rk-n').value.trim().replace(/\s+/g,' '),rev=($('#rk-r')?.value||'').trim().replace(/\s+/g,' '),col=$('#rk-c').value;
+    if(rkBad(n)||(rev&&rkBad(rev))){toast('Bitte einen gültigen Namen eingeben');return false}
+    if(std&&!solo&&!rev){toast('Bitte auch das Gegenstück eintragen');return false}
     if(rev&&norm(rev)===norm(n)){toast('Name und Gegenstück müssen verschieden sein');return false}
-    const pk=(a,b)=>norm(a)+'⇄'+norm(b||a),pairs=new Set();for(const k of RK0){if(k==='Sonstiges')continue;const f=FWD0[k]??Object.keys(FWD0).find(x=>FWD0[x]===k)??k;pairs.add(pk(k,f))}
-    for(const o of CR)if(o!==c){pairs.add(pk(o.n,o.rev));if(o.rev)pairs.add(pk(o.rev,o.n))}
-    if(pairs.has(pk(n,rev))){toast(rev?'Genau dieses Paar gibt es schon':'Diese Beziehung gibt es schon');return false}
+    if(rkTaken(n,rev,c,std)){toast(rev?'Genau dieses Paar gibt es schon':'Diese Beziehung gibt es schon');return false}
+    if(std){const b=FWD0[std]||'';if(n===std&&rev===b&&col===RKC0[std])delete RKS[std];else RKS[std]={n,rev,c:col};return rkStdSave('Gespeichert')}
     const usedK=new Set([...RK0,...CR.filter(o=>o!==c).flatMap(o=>[o.kf,o.kr].filter(Boolean))].map(norm));
     const mkK=(a,b)=>usedK.has(norm(a))?a+'¦'+(b||a):a;
     const old=c?{kf:c.kf,kr:c.kr}:null,same=c&&c.n===n&&(c.rev||'')===rev;
@@ -669,8 +685,9 @@ function rkForm(c){const cur=c||{n:'',rev:'',c:'#bf5af2'};
     LS.set('kioku-rkinds',CR);applyRK();
     if(old&&!same){const mp={[old.kf]:kf};if(old.kr)mp[old.kr]=kr||kf;for(const p of all())if((p.rels||[]).some(r=>mp[r.k])){const np={...p,rels:p.rels.map(r=>mp[r.k]?{...r,k:mp[r.k]}:r)};S.pages.set(p.id,np);await tx('pages','readwrite',o=>o.put(np))}}
     const y=scrollY;render();scrollTo(0,y);toast(c?'Gespeichert':'Beziehungsart angelegt')},
-  `<div style="text-align:left;margin-top:14px;display:grid;gap:10px"><input id="rk-n" value="${esc(cur.n)}" placeholder="Name, z. B. Meister oder Erzfeind" aria-label="Name" maxlength="30"><input id="rk-r" value="${esc(cur.rev||'')}" placeholder="Gegenstück (optional), z. B. Lehrling" aria-label="Gegenstück" maxlength="30">
-   <input type="hidden" id="rk-c" value="${esc(cur.c)}"><div class="sw sws" style="justify-content:center">${ACC.map(([v,l])=>`<button type="button" class="dot${v===cur.c?' on':''}" style="--c:${v}" data-act="rkcol" data-v="${v}" aria-label="${l}"></button>`).join('')}</div></div>`)}
+  `<div style="text-align:left;margin-top:14px;display:grid;gap:10px"><input id="rk-n" value="${esc(cur.n)}" placeholder="Name, z. B. Meister oder Erzfeind" aria-label="Name" maxlength="30">${solo?'':`<input id="rk-r" value="${esc(cur.rev||'')}" placeholder="Gegenstück${std?'':' (optional)'}, z. B. Lehrling" aria-label="Gegenstück" maxlength="30">`}
+   <input type="hidden" id="rk-c" value="${esc(cur.c)}"><div class="sw sws" style="justify-content:center">${(ACC.some(a=>a[0]===cur.c)?ACC:[[cur.c,'Bisherige Farbe'],...ACC]).map(([v,l])=>`<button type="button" class="dot${v===cur.c?' on':''}" style="--c:${esc(v)}" data-act="rkcol" data-v="${esc(v)}" aria-label="${l}"></button>`).join('')}</div>${std&&RKS[std]?`<button type="button" class="btn" data-act="rkstdreset" data-k="${esc(std)}">Zurück zu „${esc(std)}${solo?'':' ↔ '+esc(FWD0[std])}“</button>`:''}</div>`)}
+function rkStdSave(msg){LS.set('kioku-rkstd',RKS);applyRK();const y=scrollY;render();scrollTo(0,y);toast(msg)}
 applyRK();
 const when=ts=>new Date(ts).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
 const bdg=t=>`<span class="bdg" style="--c:${tc(t)}">${esc(t||'Seite')}</span>`;
@@ -1164,8 +1181,8 @@ function vHelp(v){
     return cu+bi+`<li class="nt"><button data-act="tnew"><span class="ic" style="--c:var(--acc)">＋</span><span class="t" style="color:var(--acc)">Neuer Seitentyp</span></button></li>`+(HT.length?`<li class="nt"><button data-act="trestore"><span class="ic" style="--c:#8e8e93">↺</span><span class="t">Entfernte Standard-Typen zurückholen (${HT.length})</span></button></li>`:'')})()}</ul>
   <p class="gf">Entfernte Typen verschwinden nur aus der Auswahl – Seiten mit diesem Typ bleiben erhalten.</p>`],
   rels:['Beziehungsarten',()=>`<ul class="lst">${(()=>{const H=LS.get('kioku-hrk',[]),used=k=>{let n=0;for(const p of all())for(const r of p.rels||[])if(r.k===k)n++;return n};
-    const cu=CR.map((c,i)=>`<li class="nt"><div class="hrow"><span class="ic" style="--c:${esc(RKC[c.n])}">${esc(c.n.slice(0,1).toUpperCase())}</span><span class="t">${esc(c.n)}${c.rev?' ↔ '+esc(c.rev):''}<span class="m" style="display:block">Eigene Art</span></span><button class="mv" data-act="rkedit" data-i="${i}" aria-label="${esc(c.n)} bearbeiten">✎</button><button class="mv dan" data-act="rkdel" data-i="${i}" aria-label="${esc(c.n)} löschen">×</button></div></li>`).join('');
-    const revs=Object.values(FWD0),bi=[...RKP1,...RKG].filter(k=>!H.includes(k)&&!revs.includes(k)).map(k=>{const u=used(k)+(FWD0[k]?used(FWD0[k]):0);return `<li class="nt"><div class="hrow"><span class="ic" style="--c:${RKC[k]||'#8e8e93'}">${esc(k.slice(0,1))}</span><span class="t">${esc(k)}${FWD0[k]?' ↔ '+esc(FWD0[k]):''}<span class="m" style="display:block">Standard${u?' · '+u+'× benutzt':''}</span></span><button class="mv dan" data-act="rkhide" data-k="${esc(k)}" aria-label="${esc(k)} entfernen">×</button></div></li>`}).join('');
+    const cu=CR.map((c,i)=>`<li class="nt"><div class="hrow"><span class="ic" style="--c:${esc(RKC[c.kf])}">${esc(c.n.slice(0,1).toUpperCase())}</span><span class="t">${esc(c.n)}${c.rev?' ↔ '+esc(c.rev):''}<span class="m" style="display:block">Eigene Art</span></span><button class="mv" data-act="rkedit" data-i="${i}" aria-label="${esc(c.n)} bearbeiten">✎</button><button class="mv dan" data-act="rkdel" data-i="${i}" aria-label="${esc(c.n)} löschen">×</button></div></li>`).join('');
+    const revs=Object.values(FWD0),bi=[...RKP1,...RKG].filter(k=>!H.includes(k)&&!revs.includes(k)).map(k=>{const u=used(k)+(FWD0[k]?used(FWD0[k]):0);return `<li class="nt"><div class="hrow"><span class="ic" style="--c:${RKC[k]||'#8e8e93'}">${esc(RKD(k).slice(0,1).toUpperCase())}</span><span class="t">${esc(RKD(k))}${FWD0[k]?' ↔ '+esc(RKD(FWD0[k])):''}<span class="m" style="display:block">Standard${RKS[k]?' · geändert':''}${u?' · '+u+'× benutzt':''}</span></span><button class="mv" data-act="rkstd" data-k="${esc(k)}" aria-label="${esc(RKD(k))} bearbeiten">✎</button><button class="mv dan" data-act="rkhide" data-k="${esc(k)}" aria-label="${esc(RKD(k))} entfernen">×</button></div></li>`}).join('');
     return cu+bi+`<li class="nt"><button data-act="rknew"><span class="ic" style="--c:var(--acc)">＋</span><span class="t" style="color:var(--acc)">Neue Beziehungsart</span></button></li>`+(H.length?`<li class="nt"><button data-act="rkrestore"><span class="ic" style="--c:#8e8e93">↺</span><span class="t">Entfernte Standard-Arten zurückholen (${H.filter(k=>!revs.includes(k)).length})</span></button></li>`:'')})()}</ul>
   <p class="gf">Entfernte Arten verschwinden nur aus der Auswahl – eingetragene Beziehungen bleiben erhalten.</p>`],
   bps:['Infobox-Blueprints',()=>`<ul class="lst">${BPS.map((b,i)=>`<li class="nt"><div class="hrow"><span class="ic" style="--c:var(--acc)">▤</span><span class="t">${esc(b.n)}<span class="m" style="display:block">${bpInfo(b)}</span></span><button class="mv" data-act="bpren" data-i="${i}" aria-label="${esc(b.n)} umbenennen">✎</button><button class="mv dan" data-act="bpdel" data-i="${i}" aria-label="${esc(b.n)} löschen">×</button></div></li>`).join('')||'<li class="nt"><div class="hrow"><span class="t" style="color:var(--mut)">Noch keine. Im Editor unter Infobox → „Als Blueprint speichern“.</span></div></li>'}</ul>`],
@@ -1473,8 +1490,10 @@ document.addEventListener('click',e=>{
   if(a==='tedit')return typeForm(CT[+el.dataset.i]);
   if(a==='rknew')return rkForm(null);
   if(a==='rkedit'){const c=CR[+el.dataset.i],old={...c};rkForm(c);return}
+  if(a==='rkstd')return rkForm(null,el.dataset.k);
+  if(a==='rkstdreset'){const k=el.dataset.k;if(rkTaken(k,FWD0[k]||'',null,k)){toast('Den alten Namen benutzt schon eine andere Art');return}delete RKS[k];$('#mo').innerHTML='';rkStdSave('Zurückgesetzt');return}
   if(a==='rkdel'){const c=CR[+el.dataset.i];return modal('„'+c.n+'“ löschen?','Eingetragene Beziehungen dieser Art bleiben erhalten, werden aber grau angezeigt.','Löschen',()=>{CR.splice(CR.indexOf(c),1);LS.set('kioku-rkinds',CR);applyRK();const y=scrollY;render();scrollTo(0,y)})}
-  if(a==='rkhide'){const k=el.dataset.k;return modal('„'+k+'“ entfernen?','Die Art verschwindet aus der Auswahl. Eingetragene Beziehungen bleiben erhalten.','Entfernen',()=>{const H=LS.get('kioku-hrk',[]);if(!H.includes(k))H.push(k);const fw=FWD0[k]||Object.keys(FWD0).find(x=>FWD0[x]===k);if(fw){const pair=FWD0[k]?FWD0[k]:fw;if(!H.includes(pair))H.push(pair)}LS.set('kioku-hrk',H);applyRK();const y=scrollY;render();scrollTo(0,y)})}
+  if(a==='rkhide'){const k=el.dataset.k;return modal('„'+RKD(k)+'“ entfernen?','Die Art verschwindet aus der Auswahl. Eingetragene Beziehungen bleiben erhalten.','Entfernen',()=>{const H=LS.get('kioku-hrk',[]);if(!H.includes(k))H.push(k);const fw=FWD0[k]||Object.keys(FWD0).find(x=>FWD0[x]===k);if(fw){const pair=FWD0[k]?FWD0[k]:fw;if(!H.includes(pair))H.push(pair)}LS.set('kioku-hrk',H);applyRK();const y=scrollY;render();scrollTo(0,y)})}
   if(a==='rkrestore'){LS.set('kioku-hrk',[]);applyRK();const y=scrollY;render();scrollTo(0,y);toast('Standard-Arten sind wieder da');return}
   if(a==='rkcol'){$('#rk-c').value=el.dataset.v;$$('[data-act=rkcol]').forEach(b=>b.classList.toggle('on',b===el));return}
   if(a==='thide'){const t=el.dataset.n;return modal('„'+t+'“ entfernen?','Der Typ verschwindet aus der Auswahl. Seiten mit diesem Typ bleiben erhalten.','Entfernen',()=>{const H=LS.get('kioku-htypes',[]);if(!H.includes(t))H.push(t);LS.set('kioku-htypes',H);applyTypes();const y=scrollY;render();scrollTo(0,y)})}
@@ -1561,7 +1580,7 @@ async function exportAll(){
   const im=await tx('images','readonly',o=>o.getAll()),images={};
   for(const x of im)images[x.id]=await toData(x.blob);
   const hist=(await tx('history','readonly',o=>o.getAll())).filter(h=>S.pages.has(h.pageId)).map(({pageId,ts,data})=>({pageId,ts,data}));
-  const blob=new Blob([JSON.stringify({app:'mein-wiki',v:2,date:Date.now(),pages:all(),images,history:hist,settings:{acc:ACCUR,mode:MODE,home:homeCfg(),types:CT,htypes:LS.get('kioku-htypes',[]),rkinds:CR,hrk:LS.get('kioku-hrk',[]),ibbp:BPS,scales:SCALES,fold:[...FOLD],rq:RQ}})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'mein-wiki',v:2,date:Date.now(),pages:all(),images,history:hist,settings:{acc:ACCUR,mode:MODE,home:homeCfg(),types:CT,htypes:LS.get('kioku-htypes',[]),rkinds:CR,rkstd:RKS,hrk:LS.get('kioku-hrk',[]),ibbp:BPS,scales:SCALES,fold:[...FOLD],rq:RQ}})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kioku-sicherung-'+new Date().toLocaleDateString('sv')+'.json';document.body.append(a);a.click();a.remove();
   toast('Sicherung heruntergeladen');
 }
@@ -1604,7 +1623,7 @@ document.addEventListener('change',async e=>{
     for(const [id,u] of Object.entries(images)){if(!sid(id)||typeof u!=='string'||!u.startsWith('data:image/'))continue;const [h,b64]=u.split(',');const bin=atob(b64),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);const blob=new Blob([arr],{type:h.slice(5).split(';')[0]});await tx('images','readwrite',o=>o.put({id,blob}));S.urls.set(id,URL.createObjectURL(blob))}
     let c=0;for(const p of pages){if(!p||typeof p.title!=='string'||!sid(p.id))continue;const {id,...rest}=p;await ref(id).set(rest);c++}
     if(Array.isArray(d.history))await mergeHist(d.history);
-    const st=d&&d.settings;if(st){if(Array.isArray(st.htypes))LS.set('kioku-htypes',st.htypes);if(Array.isArray(st.hrk))LS.set('kioku-hrk',st.hrk);if(Array.isArray(st.ibbp)){BPS=st.ibbp;saveBPS()}if(Array.isArray(st.scales)){SCALES=st.scales.filter(x=>Array.isArray(x)&&x.length&&x.every(y=>typeof y==='string'));LS.set('kioku-scales',SCALES)}if(Array.isArray(st.fold)){FOLD.clear();for(const k of st.fold)if(typeof k==='string')FOLD.add(k);LS.set('kioku-fold',[...FOLD])}if(Array.isArray(st.rq)){RQ=st.rq.filter(x=>typeof x==='string');LS.set('kioku-rq',RQ)}if(Array.isArray(st.rkinds)){CR=st.rkinds;LS.set('kioku-rkinds',CR)}applyRK();if(Array.isArray(st.types)){CT=st.types;LS.set('kioku-types',CT)}applyTypes();if(Array.isArray(st.home))LS.set('kioku-home',st.home);if(['dark','light','system'].includes(st.mode)){MODE=st.mode;LS.set('kioku-mode',MODE);applyMode()}if(ACC.some(a=>a[0]===st.acc)){ACCUR=st.acc;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}}}
+    const st=d&&d.settings;if(st){if(Array.isArray(st.htypes))LS.set('kioku-htypes',st.htypes);if(Array.isArray(st.hrk))LS.set('kioku-hrk',st.hrk);if(Array.isArray(st.ibbp)){BPS=st.ibbp;saveBPS()}if(Array.isArray(st.scales)){SCALES=st.scales.filter(x=>Array.isArray(x)&&x.length&&x.every(y=>typeof y==='string'));LS.set('kioku-scales',SCALES)}if(Array.isArray(st.fold)){FOLD.clear();for(const k of st.fold)if(typeof k==='string')FOLD.add(k);LS.set('kioku-fold',[...FOLD])}if(Array.isArray(st.rq)){RQ=st.rq.filter(x=>typeof x==='string');LS.set('kioku-rq',RQ)}if(Array.isArray(st.rkinds)){CR=st.rkinds;LS.set('kioku-rkinds',CR)}if(st.rkstd&&typeof st.rkstd==='object'){RKS=st.rkstd;LS.set('kioku-rkstd',RKS)}applyRK();if(Array.isArray(st.types)){CT=st.types;LS.set('kioku-types',CT)}applyTypes();if(Array.isArray(st.home))LS.set('kioku-home',st.home);if(['dark','light','system'].includes(st.mode)){MODE=st.mode;LS.set('kioku-mode',MODE);applyMode()}if(ACC.some(a=>a[0]===st.acc)){ACCUR=st.acc;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}}}
     render();toast(c+' Seiten geladen');
   }finally{S.imp=0}});
 });
