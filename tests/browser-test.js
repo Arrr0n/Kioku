@@ -101,6 +101,60 @@ const store = (page, name) => page.evaluate(n => new Promise((ok, no) => {
     assert.equal(await page3.inputValue('#f-body'), 'Alter Text');
     step('Alte Daten werden unverändert geladen');
 
+    const eps = [{ name: 'Staffel 1', eps: [{ n: '1', t: 'Anfang', d: 'Kurz' }, { n: '2', t: 'Weiter', d: '' }] }];
+    const alt = async () => (await store(page3, 'pages')).find(p => p.id === 'alt1');
+    const tab = page3.locator('#ptabs').getByRole('tab', { name: 'Folgen' });
+    await save(page3);
+    assert.deepEqual((await alt()).seasons, eps);
+    await tab.click();
+    await page3.getByText('1 · Anfang').waitFor();
+    assert.equal(await page3.locator('.ssv button, .ssv input').count(), 0);
+    step('Alte Folgenliste bleibt beim Speichern und steht ohne Häkchen auf der Seite');
+
+    const toggle = async () => {
+      await page3.locator('#main [data-act="edit"]').first().click();
+      await page3.click('#edtabs [data-v="more"]');
+      await page3.click('[data-act="epssw"]');
+      await save(page3);
+    };
+    await toggle();
+    assert.equal(await tab.count(), 0);
+    assert.deepEqual((await alt()).seasons, eps);
+    await toggle();
+    assert.equal(await tab.count(), 1);
+    assert.deepEqual((await alt()).seasons, eps);
+    step('Folgenliste aus- und einblenden, ohne Einträge zu verlieren');
+
+    await page3.locator('#main [data-act="edit"]').first().click();
+    await page3.click('#edtabs [data-v="more"]');
+    await page3.click('#addssnb');
+    const neu = page3.locator('#ssns .ssn').last();
+    await neu.locator('[data-act="addep"]').click();
+    await neu.locator('.et').fill('Neustart');
+    await neu.locator('.ed2').fill('Mit [[Held]]');
+    await save(page3);
+    assert.deepEqual((await alt()).seasons, [...eps, { name: 'Staffel 2', eps: [{ n: '1', t: 'Neustart', d: 'Mit [[Held]]' }] }]);
+    await create(page3, 'Held', 'Text');
+    assert.equal(await tab.count(), 0);
+    await page3.locator('#main [data-act="edit"]').first().click();
+    await page3.fill('#f-title', 'Heldin');
+    await save(page3);
+    await page3.getByText(/an den neuen Namen angepasst/).waitFor();
+    assert.equal((await alt()).seasons[1].eps[0].d, 'Mit [[Heldin]]');
+    await page3.click('#nav [data-nav="search"]');
+    await page3.locator('#main input').first().fill('neustart');
+    await page3.locator('#sres [data-id="alt1"]').click();
+    await page3.getByText('Neustart').first().waitFor();
+    if (process.env.BILDER) {
+      const shot = n => page3.screenshot({ path: path.join(process.env.BILDER, n + '.png') });
+      await page3.waitForTimeout(900); await shot('seite');
+      await page3.locator('#main [data-act="edit"]').first().click();
+      await page3.click('#edtabs [data-v="more"]');
+      await page3.locator('#epsbox').scrollIntoViewIfNeeded();
+      await page3.waitForTimeout(600); await shot('editor');
+    }
+    step('Folgen eintragen, Links darin umbenennen und über die Suche finden');
+
     assert.deepEqual(errors, []);
     step('Keine JavaScript-Fehler');
   } finally { await browser.close(); server.close(); }
