@@ -1556,9 +1556,17 @@ async function exportAll(){
   toast('Sicherung wird erstellt …');
   const im=await tx('images','readonly',o=>o.getAll()),images={};
   for(const x of im)images[x.id]=await toData(x.blob);
-  const blob=new Blob([JSON.stringify({app:'mein-wiki',v:2,date:Date.now(),pages:all(),images,settings:{acc:ACCUR,mode:MODE,home:homeCfg(),types:CT,htypes:LS.get('kioku-htypes',[]),rkinds:CR,hrk:LS.get('kioku-hrk',[]),ibbp:BPS}})],{type:'application/json'});
+  const hist=(await tx('history','readonly',o=>o.getAll())).filter(h=>S.pages.has(h.pageId)).map(({pageId,ts,data})=>({pageId,ts,data}));
+  const blob=new Blob([JSON.stringify({app:'mein-wiki',v:2,date:Date.now(),pages:all(),images,history:hist,settings:{acc:ACCUR,mode:MODE,home:homeCfg(),types:CT,htypes:LS.get('kioku-htypes',[]),rkinds:CR,hrk:LS.get('kioku-hrk',[]),ibbp:BPS,scales:SCALES,fold:[...FOLD],rq:RQ}})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kioku-sicherung-'+new Date().toLocaleDateString('sv')+'.json';document.body.append(a);a.click();a.remove();
   toast('Sicherung heruntergeladen');
+}
+/* Verlauf aus der Sicherung mit dem vorhandenen zusammenführen: nichts doppelt, nach Zeit sortiert, max. 30 pro Seite */
+async function mergeHist(list){
+  const G=new Map();for(const h of list)if(h&&sid(h.pageId)&&S.pages.has(h.pageId)&&Number.isFinite(h.ts)&&typeof h.data?.title==='string'){if(!G.has(h.pageId))G.set(h.pageId,[]);G.get(h.pageId).push({pageId:h.pageId,ts:h.ts,data:h.data})}
+  for(const [id,neu] of G){const old=await tx('history','readonly',o=>o.index('page').getAll(id)),seen=new Set(),L=[];
+    for(const h of [...old,...neu]){const k=h.ts+JSON.stringify(Object.entries(h.data).filter(x=>x[0]!=='id').sort((a,b)=>a[0]<b[0]?-1:1));if(seen.has(k))continue;seen.add(k);L.push({pageId:id,ts:h.ts,data:h.data})}
+    L.sort((a,b)=>a.ts-b.ts);await tx('history','readwrite',o=>{for(const h of old)o.delete(h.hid);for(const h of L.slice(-30))o.add(h)})}
 }
 document.addEventListener('change',async e=>{
   if(e.target.id!=='impf')return;const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1568,7 +1576,8 @@ document.addEventListener('change',async e=>{
   modal('Sicherung laden?',pages.length+' Seiten und '+Object.keys(images).length+' Bilder werden geladen. Seiten mit gleicher ID werden überschrieben.','Laden',async()=>{
     for(const [id,u] of Object.entries(images)){if(!sid(id)||typeof u!=='string'||!u.startsWith('data:image/'))continue;const [h,b64]=u.split(',');const bin=atob(b64),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);const blob=new Blob([arr],{type:h.slice(5).split(';')[0]});await tx('images','readwrite',o=>o.put({id,blob}));S.urls.set(id,URL.createObjectURL(blob))}
     let c=0;for(const p of pages){if(!p||typeof p.title!=='string'||!sid(p.id))continue;const {id,...rest}=p;await ref(id).set(rest);c++}
-    const st=d&&d.settings;if(st){if(Array.isArray(st.htypes))LS.set('kioku-htypes',st.htypes);if(Array.isArray(st.hrk))LS.set('kioku-hrk',st.hrk);if(Array.isArray(st.ibbp)){BPS=st.ibbp;saveBPS()}if(Array.isArray(st.rkinds)){CR=st.rkinds;LS.set('kioku-rkinds',CR)}applyRK();if(Array.isArray(st.types)){CT=st.types;LS.set('kioku-types',CT)}applyTypes();if(Array.isArray(st.home))LS.set('kioku-home',st.home);if(['dark','light','system'].includes(st.mode)){MODE=st.mode;LS.set('kioku-mode',MODE);applyMode()}if(ACC.some(a=>a[0]===st.acc)){ACCUR=st.acc;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}}}
+    if(Array.isArray(d.history))await mergeHist(d.history);
+    const st=d&&d.settings;if(st){if(Array.isArray(st.htypes))LS.set('kioku-htypes',st.htypes);if(Array.isArray(st.hrk))LS.set('kioku-hrk',st.hrk);if(Array.isArray(st.ibbp)){BPS=st.ibbp;saveBPS()}if(Array.isArray(st.scales)){SCALES=st.scales.filter(x=>Array.isArray(x)&&x.length&&x.every(y=>typeof y==='string'));LS.set('kioku-scales',SCALES)}if(Array.isArray(st.fold)){FOLD.clear();for(const k of st.fold)if(typeof k==='string')FOLD.add(k);LS.set('kioku-fold',[...FOLD])}if(Array.isArray(st.rq)){RQ=st.rq.filter(x=>typeof x==='string');LS.set('kioku-rq',RQ)}if(Array.isArray(st.rkinds)){CR=st.rkinds;LS.set('kioku-rkinds',CR)}applyRK();if(Array.isArray(st.types)){CT=st.types;LS.set('kioku-types',CT)}applyTypes();if(Array.isArray(st.home))LS.set('kioku-home',st.home);if(['dark','light','system'].includes(st.mode)){MODE=st.mode;LS.set('kioku-mode',MODE);applyMode()}if(ACC.some(a=>a[0]===st.acc)){ACCUR=st.acc;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}}}
     render();toast(c+' Seiten geladen');
   });
 });
