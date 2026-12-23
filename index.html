@@ -1094,7 +1094,7 @@ function vCats(){
   const ty=TYPES.map(t=>({v:t,n:all().filter(p=>p.type===t).length})).filter(x=>x.n),ca=countBy(p=>p.cats),ta=countBy(p=>p.tags);
   const ch=(k,a,pre='')=>a.length?`<div class="tags" style="margin-top:0">${a.map(x=>`<button class="chip" data-act="list" data-k="${k}" data-v="${esc(x.v)}">${pre}${esc(x.v)}<small>${x.n}</small></button>`).join('')}</div>`:'<p class="hint">Noch keine – du vergibst sie beim Bearbeiten einer Seite.</p>';
   return `<div class="wrap"><h1 class="lt">Kategorien</h1><p class="sub">Alles nach Typ, Kategorie und Tag sortiert.</p>
-  <h2 class="sh">Seitentypen</h2>${ty.length?`<ul class="lst">${ty.map(x=>`<li class="nt"><button data-act="list" data-k="type" data-v="${esc(x.v)}"><span class="ic" style="--c:${tc(x.v)}">${esc(x.v.slice(0,1))}</span><span class="t">${esc(PL[x.v]||x.v)}</span><span class="m" style="margin-left:auto">${x.n}</span></button></li>`).join('')}</ul>`:'<p class="hint">Noch keine Seiten.</p>'}
+  <h2 class="sh">Seitentypen</h2>${ty.length?`<ul class="lst">${ty.map(x=>`<li class="nt"><button data-act="list" data-k="type" data-v="${esc(x.v)}"><span class="ic" style="--c:${tc(x.v)}">${esc(x.v.slice(0,1))}</span><span class="t">${esc(PL[x.v]||x.v)}</span><span class="m rv" style="font-variant-numeric:tabular-nums">${x.n}</span></button></li>`).join('')}</ul>`:'<p class="hint">Noch keine Seiten.</p>'}
   <h2 class="sh">Kategorien</h2>${ch('cat',ca)}<h2 class="sh">Tags</h2>${ch('tag',ta,'#')}</div>`;
 }
 function vSearch(v){return `<div class="wrap"><h1 class="lt">Suche</h1><div class="sbar">${SV(ICO.search)}<input id="sq" type="search" value="${esc(v.q||'')}" placeholder="Titel, Text, Infobox, Tags …" autocomplete="off" aria-label="Wiki durchsuchen"></div><div id="sres"></div></div>`}
