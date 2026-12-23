@@ -252,6 +252,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink);b
 .mo p{margin:0;font-size:14px;color:var(--mut)}
 .mo textarea,.mo input{margin-top:14px;text-align:center}
 .mo .acts{flex-wrap:nowrap;margin-top:18px}.mo .acts .btn{flex:1}
+.imcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin-top:14px;max-height:190px;overflow-y:auto}.imcl img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
 @keyframes fade{from{opacity:0}}
 @keyframes pop2{from{opacity:0;transform:scale(1.12)}}
 .net{position:relative;height:min(62vh,520px);background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 70%),var(--card);border-radius:22px;overflow:hidden;border:.5px solid color-mix(in srgb,var(--ink) 8%,transparent);margin-bottom:10px}
@@ -555,7 +556,7 @@ const TC={Anime:'#ff375f',Manga:'#bf5af2',Manhwa:'#64d2ff',Manhua:'#ff9f0a','Lig
 const tc=t=>TC[t]||'#868e96';
 const PL={Charakter:'Charaktere',Ort:'Orte',Fraktion:'Fraktionen',Fähigkeit:'Fähigkeiten',Gegenstand:'Gegenstände',Ereignis:'Ereignisse',Sonstiges:'Weitere Seiten'};
 const PRE={Anime:['Studio','Staffeln','Episoden','Erstausstrahlung','Genre','Vorlage'],Manga:['Autor','Verlag','Bände','Kapitel','Erscheinungsjahr','Genre'],Manhwa:['Autor','Zeichner','Plattform','Kapitel','Genre'],Manhua:['Autor','Plattform','Kapitel','Genre'],'Light Novel':['Autor','Illustrator','Bände','Genre'],Serie:['Sender / Streaming','Staffeln','Episoden','Erstausstrahlung','Genre'],Film:['Regie','Studio','Erscheinungsjahr','Laufzeit','Genre'],Spiel:['Entwickler','Publisher','Plattformen','Erscheinungsjahr','Genre'],Buch:['Autor','Verlag','Erscheinungsjahr','Genre'],Charakter:['Auch bekannt als','Alter','Geschlecht','Zugehörigkeit','Fähigkeiten','Synchronstimme','Erster Auftritt','Status'],Ort:['Region','Bewohner','Erster Auftritt'],Fraktion:['Anführer','Mitglieder','Hauptquartier'],Fähigkeit:['Nutzer','Art','Erster Auftritt'],Gegenstand:['Besitzer','Art','Erster Auftritt'],Ereignis:['Zeitpunkt','Beteiligte','Ort'],Sonstiges:[]};
-const _x=0;const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,ICO={search:'<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4-4"/>',all:'<path d="M4 6h16M4 12h16M4 18h10"/>',rand:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',down:'<path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/>',up:'<path d="M12 21V9m0 0-5 5m5-5 5 5M5 3h14"/>'};
+const _x=0;const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,ICO={search:'<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4-4"/>',all:'<path d="M4 6h16M4 12h16M4 18h10"/>',rand:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',down:'<path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/>',up:'<path d="M12 21V9m0 0-5 5m5-5 5 5M5 3h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'};
 const ACC=[['#ff375f','Pink'],['#ff453a','Rot'],['#ff9f0a','Orange'],['#ffd60a','Gelb'],['#30d158','Grün'],['#66d4cf','Mint'],['#64d2ff','Hellblau'],['#0a84ff','Blau'],['#5e5ce6','Indigo'],['#bf5af2','Lila'],['#a2845e','Braun'],['#ffffff','Weiß'],['#c7c7cc','Silber'],['#8e8e93','Grau'],['#48484a','Graphit']];
 const DARKON=['#ffd60a','#66d4cf','#64d2ff','#30d158','#ff9f0a','#ffffff','#c7c7cc'];
 const LIGHTSWAP={'#ffffff':'#1c1c1e','#c7c7cc':'#636366'};
@@ -1170,7 +1171,7 @@ function vHelp(){
     return cu+bi+`<li class="nt"><button data-act="rknew"><span class="ic" style="--c:var(--acc)">＋</span><span class="t" style="color:var(--acc)">Neue Beziehungsart</span></button></li>`+(H.length?`<li class="nt"><button data-act="rkrestore"><span class="ic" style="--c:#8e8e93">↺</span><span class="t">Entfernte Standard-Arten zurückholen (${H.filter(k=>!revs.includes(k)).length})</span></button></li>`:'')})()}</ul>
   <p class="gf">Entfernte Arten verschwinden nur aus der Auswahl – eingetragene Beziehungen bleiben erhalten.</p>
   <h2 class="gh">Daten</h2>
-  <ul class="lst">${row('data-act="exp"',ICO.down,'#30d158','Sicherung herunterladen')}<li class="nt"><label class="lr" for="impf"><span class="ic" style="--c:#ff9f0a">${SV(ICO.up)}</span><span class="t">Sicherung laden</span></label><input type="file" id="impf" accept=".json,application/json"></li></ul>
+  <ul class="lst">${row('data-act="exp"',ICO.down,'#30d158','Sicherung herunterladen')}<li class="nt"><label class="lr" for="impf"><span class="ic" style="--c:#ff9f0a">${SV(ICO.up)}</span><span class="t">Sicherung laden</span></label><input type="file" id="impf" accept=".json,application/json"></li>${row('data-act="imclean"',ICO.trash,'#ff453a','Unbenutzte Bilder löschen')}</ul>
   <p class="gf">Nur auf diesem Gerät gespeichert – lade regelmäßig eine Sicherung herunter.</p>
   <h2 class="gh">Hilfe</h2><ul class="lst">${row('data-nav="fmt"','<path d="M4 7V5h16v2M9 19h6M12 5v14"/>','#8e8e93','Formatierung & Aufbau')}</ul>
   <p class="gf" style="text-align:center;margin-top:28px">Kioku 記憶</p></div>`;
@@ -1520,6 +1521,7 @@ document.addEventListener('click',e=>{
   if(a==='stat0')return go({v:'list',k:'media'},false);
   if(a==='list')return go({v:'list',k:el.dataset.k,val:el.dataset.v});
   if(a==='exp'){exportAll();return}
+  if(a==='imclean'){cleanImgs();return}
   if(el.dataset.id){if(el.dataset.hl)addRQ(el.dataset.hl);return go({v:'page',id:el.dataset.id,...(el.dataset.hl?{hl:el.dataset.hl}:{}),...(el.dataset.tab?{tab:el.dataset.tab}:{})})}
   if(el.dataset.t)return openT(el.dataset.t);
 });
@@ -1561,6 +1563,29 @@ async function exportAll(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kioku-sicherung-'+new Date().toLocaleDateString('sv')+'.json';document.body.append(a);a.click();a.remove();
   toast('Sicherung heruntergeladen');
 }
+/* ---------- Unbenutzte Bilder ---------- */
+/* Liefert alle Bilder, deren ID nirgends mehr vorkommt: in keiner Seite, keiner früheren Fassung einer vorhandenen Seite und keiner Einstellung (z. B. Blueprints).
+   Mit del (Set von IDs) werden sie gelöscht. Prüfen und Löschen laufen in einer Transaktion, damit dazwischen nichts gespeichert werden kann. */
+const unusedImgs=del=>new Promise((ok,no)=>{
+  const t=IDB.transaction(['pages','history','images'],del?'readwrite':'readonly'),get=n=>t.objectStore(n).getAll(),ps=get('pages'),hs=get('history'),im=get('images');let out=[];
+  im.onsuccess=()=>{const used=new Set(),walk=v=>{if(typeof v==='string')for(const w of v.match(/[\w-]+/g)||[])used.add(w);else if(v&&typeof v==='object')Object.values(v).forEach(walk)};
+    const ids=new Set(ps.result.map(p=>p.id));walk(ps.result);walk(hs.result.filter(h=>ids.has(h.pageId)));walk(BPS);
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);walk(localStorage.getItem(k));walk(LS.get(k,null))}
+    out=im.result.filter(x=>!used.has(x.id)&&(!del||del.has(x.id)));
+    if(del)for(const x of out)t.objectStore('images').delete(x.id)};
+  t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>no(t.error)});
+async function cleanImgs(){
+  if(!S.loaded||S.imp)return toast('Bitte warte, bis alles geladen ist');
+  let L;try{L=await unusedImgs()}catch(e){return toast('Bilder konnten nicht geprüft werden')}
+  if(!L.length)return toast('Keine unbenutzten Bilder gefunden');
+  const n=c=>c+(c===1?' Bild':' Bilder'),mb=L.reduce((a,x)=>a+(x.blob?.size||0),0)/1048576;
+  modal((L.length===1?'1 unbenutztes Bild':L.length+' unbenutzte Bilder')+' löschen?',(L.length===1?'Es kommt':'Sie kommen')+' auf keiner Seite, in keiner früheren Fassung und in keinem Blueprint vor. Das macht '+(mb<.1?'weniger als 0,1':mb.toFixed(1).replace('.',','))+' MB frei und lässt sich nicht rückgängig machen.','Endgültig löschen',async()=>{
+    if(S.imp){toast('Bitte warte, bis alles geladen ist');return false}
+    let D;try{D=await unusedImgs(new Set(L.map(x=>x.id)))}catch(e){toast('Löschen fehlgeschlagen');return false}
+    for(const x of D){URL.revokeObjectURL(S.urls.get(x.id));S.urls.delete(x.id)}
+    toast(n(D.length)+' gelöscht')},
+   `<div class="imcl">${L.map(x=>`<img src="${img(x.id)}" alt="" loading="lazy">`).join('')}</div>`);
+}
 /* Verlauf aus der Sicherung mit dem vorhandenen zusammenführen: nichts doppelt, nach Zeit sortiert, max. 30 pro Seite */
 async function mergeHist(list){
   const G=new Map();for(const h of list)if(h&&sid(h.pageId)&&S.pages.has(h.pageId)&&Number.isFinite(h.ts)&&typeof h.data?.title==='string'){if(!G.has(h.pageId))G.set(h.pageId,[]);G.get(h.pageId).push({pageId:h.pageId,ts:h.ts,data:h.data})}
@@ -1573,13 +1598,13 @@ document.addEventListener('change',async e=>{
   let d;try{d=JSON.parse(await f.text())}catch(er){return toast('Das ist keine gültige Sicherung')}
   const pages=Array.isArray(d)?d:d.pages,images=Array.isArray(d)?{}:(d.images||{});
   if(!Array.isArray(pages))return toast('Das ist keine gültige Sicherung');
-  modal('Sicherung laden?',pages.length+' Seiten und '+Object.keys(images).length+' Bilder werden geladen. Seiten mit gleicher ID werden überschrieben.','Laden',async()=>{
+  modal('Sicherung laden?',pages.length+' Seiten und '+Object.keys(images).length+' Bilder werden geladen. Seiten mit gleicher ID werden überschrieben.','Laden',async()=>{S.imp=1;try{
     for(const [id,u] of Object.entries(images)){if(!sid(id)||typeof u!=='string'||!u.startsWith('data:image/'))continue;const [h,b64]=u.split(',');const bin=atob(b64),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);const blob=new Blob([arr],{type:h.slice(5).split(';')[0]});await tx('images','readwrite',o=>o.put({id,blob}));S.urls.set(id,URL.createObjectURL(blob))}
     let c=0;for(const p of pages){if(!p||typeof p.title!=='string'||!sid(p.id))continue;const {id,...rest}=p;await ref(id).set(rest);c++}
     if(Array.isArray(d.history))await mergeHist(d.history);
     const st=d&&d.settings;if(st){if(Array.isArray(st.htypes))LS.set('kioku-htypes',st.htypes);if(Array.isArray(st.hrk))LS.set('kioku-hrk',st.hrk);if(Array.isArray(st.ibbp)){BPS=st.ibbp;saveBPS()}if(Array.isArray(st.scales)){SCALES=st.scales.filter(x=>Array.isArray(x)&&x.length&&x.every(y=>typeof y==='string'));LS.set('kioku-scales',SCALES)}if(Array.isArray(st.fold)){FOLD.clear();for(const k of st.fold)if(typeof k==='string')FOLD.add(k);LS.set('kioku-fold',[...FOLD])}if(Array.isArray(st.rq)){RQ=st.rq.filter(x=>typeof x==='string');LS.set('kioku-rq',RQ)}if(Array.isArray(st.rkinds)){CR=st.rkinds;LS.set('kioku-rkinds',CR)}applyRK();if(Array.isArray(st.types)){CT=st.types;LS.set('kioku-types',CT)}applyTypes();if(Array.isArray(st.home))LS.set('kioku-home',st.home);if(['dark','light','system'].includes(st.mode)){MODE=st.mode;LS.set('kioku-mode',MODE);applyMode()}if(ACC.some(a=>a[0]===st.acc)){ACCUR=st.acc;setAcc(ACCUR);try{localStorage.setItem('kioku-acc',ACCUR)}catch(er){}}}
     render();toast(c+' Seiten geladen');
-  });
+  }finally{S.imp=0}});
 });
 /* ---------- System-Zurück (Android) ---------- */
 try{history.replaceState({k:'root'},'');history.pushState({k:'app'},'')}catch(e){}
