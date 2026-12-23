@@ -1167,11 +1167,12 @@ function vHelp(){
 }
 /* ---------- Steuerung ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=true;void t.offsetWidth;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+const saveErr=(e,was='Speichern')=>e?.name==='QuotaExceededError'?'Speicher voll – lösch alte Seiten oder Bilder.':was+' fehlgeschlagen ('+(e?.message||e?.name||'Fehler')+')';
 function modal(title,text,ok,fn,extra=''){
   $('#mo').innerHTML=`<div class="mo"><div role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt"></h3><p id="mx"></p>${extra}<div class="acts"><button class="btn" id="mc">Abbrechen</button><button class="btn pri" id="mk"></button></div></div></div>`;
   $('#mt').textContent=title;$('#mx').textContent=text;$('#mk').textContent=ok;
   const close=()=>$('#mo').innerHTML='';$('#mc').onclick=close;$('.mo').onclick=e=>{if(e.target.classList.contains('mo'))close()};
-  $('#mk').onclick=async()=>{const r=await fn();if(r!==false)close()};$('#mk').focus();
+  $('#mk').onclick=async()=>{let r;try{r=await fn()}catch(e){return toast(saveErr(e))}if(r!==false)close()};$('#mk').focus();
 }
 const NAVI={home:0,werke:1,search:2,cats:3,more:4};
 function render(){
@@ -1244,7 +1245,7 @@ async function up(fl){
   if(!S.as){toast('Bilder hochladen ist hier nicht möglich');return''}
   if(!/^image\//.test(fl.type)){toast('Bitte eine Bilddatei wählen');return''}
   toast('Lade „'+fl.name+'“ hoch …');
-  try{const r=await S.as.upload(fl);toast('Bild hochgeladen');return sid(r.id)}catch(e){toast(e?.code==='quota_exceeded'?'Speicher voll – lösch alte Bilder oder Seiten.':(e?.message||'Hochladen fehlgeschlagen'));return''}
+  try{const r=await S.as.upload(fl);toast('Bild hochgeladen');return sid(r.id)}catch(e){toast(saveErr(e,'Hochladen'));return''}
 }
 function ins(a,b){const t=TA(),s=t.selectionStart,e=t.selectionEnd,sel=t.value.slice(s,e);t.setRangeText(a+sel+b,s,e,'end');if(!sel)t.selectionStart=t.selectionEnd=s+a.length;t.focus();S.dirty=true}
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -1254,7 +1255,7 @@ async function syncRels(me,oldRels){
   const touched=new Map();const get=q=>{if(!touched.has(q.id))touched.set(q.id,JSON.parse(JSON.stringify(q.rels||[])));return touched.get(q.id)};
   for(const [k,r] of N)if(!O.has(k)){const q=P(r.t);if(!q||q.id===me.id)continue;const rk=RREV[r.k]||r.k,L=get(q);if(!L.some(x=>relKey(x.t,x.k,x.ex)===relKey(me.title,rk,r.ex)))L.push({t:me.title,k:rk,...(r.ex?{ex:1}:{})})}
   for(const [k,r] of O)if(!N.has(k)){const q=P(r.t);if(!q||q.id===me.id)continue;const rk=RREV[r.k]||r.k,L=get(q);const i=L.findIndex(x=>relKey(x.t,x.k,x.ex)===relKey(me.title,rk,r.ex));if(i>=0)L.splice(i,1)}
-  for(const [id,L] of touched){const q=S.pages.get(id);if(JSON.stringify(L)!==JSON.stringify(q.rels||[])){try{await ref(id).update({rels:L})}catch(e){}}}
+  for(const [id,L] of touched){const q=S.pages.get(id);if(JSON.stringify(L)!==JSON.stringify(q.rels||[])){try{await ref(id).update({rels:L})}catch(e){toast(saveErr(e))}}}
 }
 async function syncAllRels(){let c=0;for(const p of all())for(const r of p.rels||[]){const q=P(r.t);if(!q||q.id===p.id)continue;const rk=RREV[r.k]||r.k;if(!(q.rels||[]).some(x=>relKey(x.t,x.k,x.ex)===relKey(p.title,rk,r.ex))){try{await ref(q.id).update({rels:[...(q.rels||[]),{t:p.title,k:rk,...(r.ex?{ex:1}:{})}]});c++}catch(e){}}}return c}
 async function save(){
@@ -1274,7 +1275,7 @@ async function save(){
   const btn=$('#sv');btn.disabled=true;btn.textContent='Speichert …';
   if(!old){for(const x of all())for(const r of x.rels||[])if(norm(r.t)===norm(title)){const rk=RREV[r.k]||r.k;if(!body.rels.some(y=>relKey(y.t,y.k,y.ex)===relKey(x.title,rk,r.ex)))body.rels.push({t:x.title,k:rk,...(r.ex?{ex:1}:{})})}}
   const ref=d.id?S.db.doc('pages/'+d.id):S.db.collection('pages').doc();
-  try{await ref.set(body)}catch(e){btn.disabled=false;btn.textContent='Speichern';return toast(e?.code==='quota_exceeded'?'Speicher voll – lösch alte Seiten oder Bilder.':'Speichern fehlgeschlagen ('+(e?.code||e?.message||'Fehler')+')')}
+  try{await ref.set(body)}catch(e){btn.disabled=false;btn.textContent='Speichern';return toast(saveErr(e))}
   S.pages.set(ref.id,{...body,id:ref.id});reindex();S.dirty=false;
   const top=S.hist[S.hist.length-1];if(top&&top.v==='page'&&top.id===ref.id)S.hist.pop();
   S.view={v:'page',id:ref.id};render();scrollTo(0,0);toast('Gespeichert');
@@ -1285,7 +1286,7 @@ async function renameLinks(o,n,self){
   const re=new RegExp('\\[\\[((?:Zitat:|Karte:)?)'+reEsc(o)+'\\s*(\\||\\]\\])','gi');let c=0;
   for(const p of all()){if(p.id===self)continue;
     const nb=String(p.body||'').replace(re,'[[$1'+n+'$2'),ni=(p.info||[]).map(r=>({k:r.k,v:String(r.v).replace(re,'[[$1'+n+'$2')})),rf=F=>(F||[]).map(f=>({k:f.k,v:String(f.v||'').replace(re,'[[$1'+n+'$2')})),nbx=Array.isArray(p.ibox)?p.ibox.map(x=>x.tabs?{...x,tabs:x.tabs.map(t=>({...t,fields:rf(t.fields)}))}:{...x,fields:rf(x.fields)}):undefined,np=norm(p.parent)===norm(o)?n:p.parent||'',nr=(p.rels||[]).map(r=>norm(r.t)===norm(o)?{...r,t:n}:r),nt=(p.tabs||[]).map(t=>({...t,body:String(t.body||'').replace(re,'[[$1'+n+'$2')})),ne=(p.events||[]).map(e=>({...e,x:String(e.x||'').replace(re,'[[$1'+n+'$2')}));
-    if(nb!==p.body||np!==(p.parent||'')||JSON.stringify(ni)!==JSON.stringify(p.info||[])||JSON.stringify(nbx)!==JSON.stringify(p.ibox)||JSON.stringify(nr)!==JSON.stringify(p.rels||[])||JSON.stringify(ne)!==JSON.stringify(p.events||[])||JSON.stringify(nt)!==JSON.stringify(p.tabs||[])){try{await S.db.doc('pages/'+p.id).update({...(nbx?{ibox:nbx}:{}),body:nb,info:ni,parent:np,rels:nr,events:ne,tabs:nt});c++}catch(e){}}}
+    if(nb!==p.body||np!==(p.parent||'')||JSON.stringify(ni)!==JSON.stringify(p.info||[])||JSON.stringify(nbx)!==JSON.stringify(p.ibox)||JSON.stringify(nr)!==JSON.stringify(p.rels||[])||JSON.stringify(ne)!==JSON.stringify(p.events||[])||JSON.stringify(nt)!==JSON.stringify(p.tabs||[])){try{await S.db.doc('pages/'+p.id).update({...(nbx?{ibox:nbx}:{}),body:nb,info:ni,parent:np,rels:nr,events:ne,tabs:nt});c++}catch(e){return toast(saveErr(e))}}}
   if(c)toast(c+(c>1?' Seiten':' Seite')+' an den neuen Namen angepasst');
 }
 
@@ -1514,7 +1515,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='sq'&&e.key==='Enter'){
 
 /* ---------- Daten (IndexedDB im Browser) ---------- */
 let IDB;
-const tx=(st,mode,fn)=>new Promise((ok,no)=>{const t=IDB.transaction(st,mode),o=t.objectStore(st);let r;const q=fn(o);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)});
+const tx=(st,mode,fn)=>new Promise((ok,no)=>{const t=IDB.transaction(st,mode),o=t.objectStore(st);let r;const q=fn(o);t.oncomplete=()=>ok(q&&q.result);t.onabort=()=>no(t.error)}); // onabort statt onerror: erst dort steht der Grund in t.error
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 async function prune(id){const k=(await tx('history','readonly',o=>o.index('page').getAllKeys(id))).sort((a,b)=>a-b);if(k.length>30){const del=k.slice(0,k.length-30);await tx('history','readwrite',o=>{for(const x of del)o.delete(x)})}}
 function ref(id){return{id,
