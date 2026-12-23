@@ -48,8 +48,9 @@ const store = (page, name) => page.evaluate(n => new Promise((ok, no) => {
     await save(page);
   };
   const more = page => page.click('#nav [data-nav="more"]');
+  const sub = async (page, k) => { await more(page); await page.click(`[data-act="msub"][data-k="${k}"]`); };
   const load = async (page, file) => {
-    await more(page);
+    await sub(page, 'data');
     await page.setInputFiles('#impf', file);
     await page.locator('#mo').getByRole('button', { name: 'Laden', exact: true }).click();
     await page.getByText(/\d+ Seiten geladen/).waitFor();
@@ -75,7 +76,7 @@ const store = (page, name) => page.evaluate(n => new Promise((ok, no) => {
     }));
     step('Umbenennen passt die Links an');
 
-    await more(page);
+    await sub(page, 'data');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="exp"]')]);
     const file = await dl.path(), backup = JSON.parse(fs.readFileSync(file, 'utf8'));
     assert.equal(backup.pages.length, 2);
